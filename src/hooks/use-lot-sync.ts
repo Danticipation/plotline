@@ -158,20 +158,22 @@ export function useLotSync() {
         return;
       }
 
-      if (local.configured && local.activeLotId == null && !local.cloudSync) {
+      if (catalog.length === 0) {
+        if (local.configured) {
+          if (local.activeLotId) {
+            usePlot.getState().setActiveLotId(null);
+            localStorage.removeItem(ACTIVE_LOT_KEY);
+          }
+          setImportOffer(true);
+          pauseCloudWrites();
+          return;
+        }
+        usePlot.getState().setCloudSync(true);
         syncReady.current = true;
         return;
       }
 
       usePlot.getState().setCloudSync(true);
-
-      if (catalog.length === 0) {
-        if (local.configured) {
-          setImportOffer(true);
-        }
-        syncReady.current = true;
-        return;
-      }
 
       const preferred = localStorage.getItem(ACTIVE_LOT_KEY);
       const activeId =
@@ -286,17 +288,16 @@ export function useLotSync() {
       const catalog = await listLots();
       usePlot.getState().setLotSummaries(catalog);
       syncReady.current = true;
+      setImportOffer(false);
     } catch (error) {
       console.error("import lot failed", error);
-    } finally {
-      setImportOffer(false);
     }
   }, []);
 
   const dismissImport = useCallback(() => {
+    pauseCloudWrites();
     setImportOffer(false);
-    syncReady.current = true;
-  }, []);
+  }, [pauseCloudWrites]);
 
   const keepDeviceLot = useCallback(async () => {
     const offer = replaceOfferRef.current;
