@@ -13,10 +13,7 @@ export const ACTIVE_LOT_KEY = "plotline.activeLotId";
 function resolveUpsertLotId(state: ReturnType<typeof usePlot.getState>): string | undefined {
   if (state.activeLotId) return state.activeLotId;
   if (!state.cloudSync || state.lotSummaries.length !== 1) return undefined;
-  const id = state.lotSummaries[0]!.id;
-  usePlot.getState().setActiveLotId(id);
-  localStorage.setItem(ACTIVE_LOT_KEY, id);
-  return id;
+  return state.lotSummaries[0]?.id;
 }
 /** Chrome refuses keepalive bodies above 64KB. Stay under that and use a normal POST. */
 const KEEPALIVE_BODY_LIMIT = 60_000;
@@ -245,7 +242,14 @@ export function useLotSync() {
             return;
           }
           await response.text().catch(() => undefined);
-          if (data.id || usePlot.getState().activeLotId) return;
+          if (data.id) {
+            if (!usePlot.getState().activeLotId) {
+              usePlot.getState().setActiveLotId(data.id);
+              localStorage.setItem(ACTIVE_LOT_KEY, data.id);
+            }
+            return;
+          }
+          if (usePlot.getState().activeLotId) return;
           const previousIds = new Set(usePlot.getState().lotSummaries.map((item) => item.id));
           const catalog = await listLots();
           usePlot.getState().setLotSummaries(catalog);
@@ -396,6 +400,8 @@ export function useLotSync() {
           await switchLot(catalog[0].id);
         } else {
           usePlot.getState().reset();
+          usePlot.getState().setActiveLotId(null);
+          localStorage.removeItem(ACTIVE_LOT_KEY);
           usePlot.getState().setCloudSync(true);
           syncReady.current = true;
         }
