@@ -184,23 +184,26 @@ export const auth = betterAuth({
   // local loopback variants, or clients get "Invalid origin".
   trustedOrigins,
 
-  // Encrypt broker-issued OAuth tokens at rest, and treat the broker's upstreams
-  // as trusted first-party identities. The broker owns identity and X emails are
-  // synthetic/unverified, so WITHOUT this a login can fail with
-  // `account_not_linked` (Better Auth refuses to attach an untrusted, unverified
-  // identity to an existing user). Google and X carry DISTINCT emails, so this
-  // never merges them into one user — they stay separate identities.
+  // Encrypt broker-issued OAuth tokens at rest.
+  //
+  // Email/password sign-up persists `emailVerified: false` (no mailer is
+  // configured). Implicit linking must not attach Google, X, or the gate to
+  // that row: an attacker who pre-registers the victim's address would keep
+  // password access after the victim signs in, including cloud lots and Ask
+  // quota. `requireLocalEmailVerified` is Better Auth's default for this
+  // reason; a collision returns `account_not_linked` instead of linking.
+  //
+  // Google and X are not trusted providers, so an unverified provider email
+  // cannot attach to an existing user either. First-time sign-in and return
+  // visits (same provider account id) do not use this path. The gate stays
+  // trusted because its token is first-party; the local-verified check still
+  // refuses to link it onto an unverified password account.
   account: {
     encryptOAuthTokens: true,
     accountLinking: {
       enabled: true,
-      trustedProviders: [
-        ...GROK_PROVIDERS.map((p) => p.providerId),
-        GATE_PROVIDER_ID,
-      ],
-      // X's synthetic email is never "verified", so don't gate linking on the
-      // local user's email-verified state.
-      requireLocalEmailVerified: false,
+      trustedProviders: [GATE_PROVIDER_ID],
+      requireLocalEmailVerified: true,
     },
   },
 
