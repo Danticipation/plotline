@@ -1,6 +1,6 @@
 import { climateLabel, getPlace, zoneRank } from "@/lib/climate";
-import { getPlant, type Plant } from "@/lib/plants";
-import type { Lot, Placed, Spot, SpotKind, Sun, Verdict } from "@/lib/types";
+import { PLANTS, getPlant, type Plant } from "@/lib/plants";
+import type { Lot, PlantKind, Placed, Spot, SpotKind, Sun, Verdict } from "@/lib/types";
 
 export type Advice = {
   verdict: Verdict;
@@ -121,6 +121,143 @@ export function climateVerdict(plant: Plant, lot: Lot): Verdict {
   if (issues.some((issue) => issue.level === "no")) return "no";
   if (issues.some((issue) => issue.level === "marginal")) return "marginal";
   return "yes";
+}
+
+/** Plants one Ask prompt may see. The cap does not grow with the catalog. */
+export const PROMPT_PLANT_CAP = 28;
+
+const PROMPT_KIND_ORDER = [
+  "tree",
+  "evergreen",
+  "shrub",
+  "perennial",
+  "grass",
+  "ground",
+  "edible",
+] as const satisfies readonly PlantKind[];
+
+type _PromptKindsCovered =
+  Exclude<PlantKind, (typeof PROMPT_KIND_ORDER)[number]> extends never ? true : never;
+const _promptKindsCovered: _PromptKindsCovered = true;
+void _promptKindsCovered;
+
+/**
+ * Climate "yes" first, then "marginal". "No" stays out.
+ * Kinds take turns. A long yes-list is sampled from front to back
+ * so later rows are not stuck behind the first few of that kind.
+ */
+export function plantsForPrompt(lot: Lot, limit = PROMPT_PLANT_CAP): Plant[] {
+  const cap = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 0;
+  if (cap === 0) return [];
+
+  const yes = new Map<PlantKind, Plant[]>();
+  const marginal = new Map<PlantKind, Plant[]>();
+  for (const kind of PROMPT_KIND_ORDER) {
+    yes.set(kind, []);
+    marginal.set(kind, []);
+  }
+  for (const plant of PLANTS) {
+    const verdict = climateVerdict(plant, lot);
+    switch (verdict) {
+      case "yes":
+        yes.get(plant.kind)?.push(plant);
+        break;
+      case "marginal":
+        marginal.get(plant.kind)?.push(plant);
+        break;
+      case "no":
+        break;
+      default: {
+        const neverVerdict: never = verdict;
+        void neverVerdict;
+        break;
+      }
+    }
+  }
+
+  const available = new Map<PlantKind, number>();
+  for (const kind of PROMPT_KIND_ORDER) {
+    available.set(kind, (yes.get(kind)?.length ?? 0) + (marginal.get(kind)?.length ?? 0));
+  }
+  const counts = promptSlotCounts(available, cap);
+  const perKind = new Map<PlantKind, Plant[]>();
+  for (const kind of PROMPT_KIND_ORDER) {
+    perKind.set(
+      kind,
+      takeKindSample(yes.get(kind) ?? [], marginal.get(kind) ?? [], counts.get(kind) ?? 0),
+    );
+  }
+
+  const picked: Plant[] = [];
+  let round = 0;
+  let added = true;
+  while (picked.length < cap && added) {
+    added = false;
+    for (const kind of PROMPT_KIND_ORDER) {
+      const plant = perKind.get(kind)?.[round];
+      if (!plant) continue;
+      picked.push(plant);
+      added = true;
+    }
+    round += 1;
+  }
+  return picked;
+}
+
+function promptSlotCounts(
+  available: ReadonlyMap<PlantKind, number>,
+  cap: number,
+): Map<PlantKind, number> {
+  const counts = new Map<PlantKind, number>();
+  const active = PROMPT_KIND_ORDER.filter((kind) => (available.get(kind) ?? 0) > 0);
+  for (const kind of PROMPT_KIND_ORDER) counts.set(kind, 0);
+  if (active.length === 0 || cap <= 0) return counts;
+
+  let assigned = 0;
+  let cursor = 0;
+  let idle = 0;
+  while (assigned < cap && idle < active.length) {
+    const kind = active[cursor % active.length];
+    cursor += 1;
+    if (!kind) break;
+    const have = counts.get(kind) ?? 0;
+    if (have >= (available.get(kind) ?? 0)) {
+      idle += 1;
+      continue;
+    }
+    counts.set(kind, have + 1);
+    assigned += 1;
+    idle = 0;
+  }
+  return counts;
+}
+
+function takeKindSample(yes: readonly Plant[], marginal: readonly Plant[], count: number): Plant[] {
+  if (count <= 0) return [];
+  if (yes.length >= count) return spreadPlants(yes, count);
+  if (yes.length + marginal.length <= count) return [...yes, ...marginal];
+  return [...yes, ...spreadPlants(marginal, count - yes.length)];
+}
+
+function spreadPlants(plants: readonly Plant[], count: number): Plant[] {
+  if (count <= 0 || plants.length === 0) return [];
+  if (count >= plants.length) return plants.slice();
+  if (count === 1) return [plants[0]];
+  const used = new Set<number>();
+  const picked: Plant[] = [];
+  const last = plants.length - 1;
+  for (let i = 0; i < count; i++) {
+    let index = Math.round((i * last) / (count - 1));
+    if (used.has(index)) {
+      const forward = plants.findIndex((_, candidate) => candidate > index && !used.has(candidate));
+      index = forward >= 0 ? forward : plants.findIndex((_, candidate) => !used.has(candidate));
+    }
+    if (index < 0 || used.has(index)) continue;
+    used.add(index);
+    const plant = plants[index];
+    if (plant) picked.push(plant);
+  }
+  return picked;
 }
 
 function woody(plant: Plant) {

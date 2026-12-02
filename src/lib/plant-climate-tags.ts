@@ -8,10 +8,13 @@ import type { Climate } from "./types.ts";
  * wins for that climate. Two tags that disagree on the same climate fail
  * the import, so stack only tags whose copy does not overlap.
  *
- * Used on current rows: coastal, interior-west, cascade, large-tree,
- * drought-tolerant-mature.
- * Reserved (valid, not on a row yet): desert-native, pnw-native,
- * needs-acid, low-desert.
+ * On rows: desert-native, pnw-native, coastal, interior-west, cascade,
+ * large-tree, drought-tolerant-mature, needs-acid, low-desert, summer-rain.
+ * summer-rain is for eastern plants that want summer moisture. It avoids
+ * arid sites and cautions a long dry mediterranean summer. Stack it with
+ * large-tree only. It shares arid or mediterranean copy with coastal,
+ * cascade, pnw-native, needs-acid, and drought-tolerant-mature, and those
+ * pairs fail the import.
  * large-tree is a size flag and adds no climate copy.
  */
 export const CLIMATE_TAG_IDS = [
@@ -24,6 +27,7 @@ export const CLIMATE_TAG_IDS = [
   "drought-tolerant-mature",
   "needs-acid",
   "low-desert",
+  "summer-rain",
 ] as const;
 
 export type ClimateTag = (typeof CLIMATE_TAG_IDS)[number];
@@ -117,6 +121,14 @@ export const CLIMATE_TAG_NOTES: Record<ClimateTag, ClimateTagNotes> = {
       humid: "Humidity and poor drainage take it out.",
       continental: "Hard freezes split it.",
       tropical: "It still wants a dry season.",
+    },
+  },
+  "summer-rain": {
+    avoid: {
+      arid: "Dry heat and alkaline soil are outside a plant that wants summer rain.",
+    },
+    caution: {
+      mediterranean: "A long dry summer asks for irrigation it does not need in the East.",
     },
   },
 };
