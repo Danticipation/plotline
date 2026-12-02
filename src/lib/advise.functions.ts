@@ -169,10 +169,9 @@ export const askPlotline = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<AskResult> => {
     const quota = await consumeAskQuota(context.userId);
     if (!quota.ok) return { ok: false, error: quota.error };
-    const consumedCount = quota.used;
 
     async function failAfterConsume(error: string): Promise<AskResult> {
-      await releaseAskQuota(context.userId, consumedCount);
+      await releaseAskQuota(context.userId);
       return { ok: false, error };
     }
 

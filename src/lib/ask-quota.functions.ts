@@ -32,19 +32,18 @@ export async function consumeAskQuota(userId: string): Promise<{ ok: true; used:
   return { ok: true, used };
 }
 
-export async function releaseAskQuota(userId: string, consumedCount: number): Promise<void> {
+export async function releaseAskQuota(userId: string): Promise<void> {
   const sql = await getSql();
-  if (consumedCount <= 1) {
-    await sql`
-      delete from ask_usage
-      where user_id = ${userId} and usage_date = current_date and count = 1
-    `;
-    return;
-  }
-  await sql`
+  const rows = await sql<{ count: number }>`
     update ask_usage
     set count = count - 1
-    where user_id = ${userId} and usage_date = current_date and count = ${consumedCount}
+    where user_id = ${userId} and usage_date = current_date and count > 0
+    returning count
+  `;
+  if (rows[0]?.count !== 0) return;
+  await sql`
+    delete from ask_usage
+    where user_id = ${userId} and usage_date = current_date and count = 0
   `;
 }
 

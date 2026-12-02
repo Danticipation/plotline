@@ -225,10 +225,9 @@ export const suggestWithinBudget = createServerFn({ method: "POST" })
 
     const quota = await consumeBudgetAskQuota(context.userId);
     if (!quota.ok) return { ok: false, error: quota.error };
-    const consumedCount = quota.used;
 
     async function failAfterConsume(error: string): Promise<BudgetAskResult> {
-      await releaseBudgetAskQuota(context.userId, consumedCount);
+      await releaseBudgetAskQuota(context.userId);
       return { ok: false, error };
     }
 
