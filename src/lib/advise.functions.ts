@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { adviseAt, climateIssues, effectiveZone } from "@/lib/advice";
+import { adviseAt, effectiveZone, plantsForPrompt } from "@/lib/advice";
 import { climateLabel, getPlace } from "@/lib/climate";
-import { PLANTS, getPlant } from "@/lib/plants";
+import { getPlant } from "@/lib/plants";
 import type { Lot, Soil, Spot, SpotKind, Sun } from "@/lib/types";
 
 type AskSpot = {
@@ -164,8 +164,7 @@ export const askPlotline = createServerFn({ method: "POST" })
     if (!place) return { ok: false, error: "Unknown place" };
     const lot = asLot(data);
     const zone = effectiveZone(lot);
-    const catalog = PLANTS.filter((plant) => !climateIssues(plant, lot).some((issue) => issue.level === "no"))
-      .slice(0, 22)
+    const catalog = plantsForPrompt(lot)
       .map(
         (plant) =>
           `${plant.id}|${plant.name}|${plant.sun}|${plant.heightFt}x${plant.spreadFt}ft|${plant.water}`,
