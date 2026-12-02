@@ -37,17 +37,24 @@ export async function consumeAskQuota(
 
 export async function releaseAskQuota(userId: string, usageDate: string): Promise<void> {
   const sql = await getSql();
-  // Relative decrement of the row this consume incremented. One statement,
-  // so the row lock applies it to the live count and another Ask's +1 is kept.
-  await sql`
+  // One decrement. Do not match the consume snapshot: a later Ask changes
+  // count, and that compare skips the refund.
+  const decremented = await sql<{ count: number }>`
     update ask_usage
     set count = count - 1
     where user_id = ${userId}
       and usage_date = ${usageDate}
-      and count > 0
+      and count > 1
+    returning count
+  `;
+  if (decremented.length > 0) return;
+  await sql`
+    delete from ask_usage
+    where user_id = ${userId}
+      and usage_date = ${usageDate}
+      and count = 1
   `;
 }
-
 export const getAskQuota = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }): Promise<AskQuota> => {
