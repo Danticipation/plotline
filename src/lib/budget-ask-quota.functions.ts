@@ -11,41 +11,40 @@ export type BudgetAskQuota = {
 
 export async function consumeBudgetAskQuota(
   userId: string,
-): Promise<{ ok: true; used: number } | { ok: false; error: string }> {
+): Promise<{ ok: true; used: number; usageDate: string } | { ok: false; error: string }> {
   const limit = askDailyLimit();
   const sql = await getSql();
   // One statement inserts the day's row or increments it only while under the cap.
   // The primary key serializes concurrent Asks, so both cannot pass the limit.
-  const rows = await sql<{ count: number }>`
+  const rows = await sql<{ count: number; usage_date: string }>`
     insert into budget_ask_usage (user_id, usage_date, count)
     values (${userId}, current_date, 1)
     on conflict (user_id, usage_date)
     do update set count = budget_ask_usage.count + 1
     where budget_ask_usage.count < ${limit}
-    returning count
+    returning count, usage_date::text as usage_date
   `;
   const used = rows[0]?.count;
-  if (used == null) {
+  const usageDate = rows[0]?.usage_date;
+  if (used == null || usageDate == null) {
     return {
       ok: false,
       error: `You have used all ${limit} budget suggestions for today. Come back tomorrow or upgrade when Pro is available.`,
     };
   }
-  return { ok: true, used };
+  return { ok: true, used, usageDate };
 }
 
-export async function releaseBudgetAskQuota(userId: string): Promise<void> {
+export async function releaseBudgetAskQuota(userId: string, usageDate: string): Promise<void> {
   const sql = await getSql();
-  const rows = await sql<{ count: number }>`
+  // Single statement. A follow-up delete races a concurrent consume: the
+  // increment can land and then be removed, so the daily cap no longer counts it.
+  await sql`
     update budget_ask_usage
     set count = count - 1
-    where user_id = ${userId} and usage_date = current_date and count > 0
-    returning count
-  `;
-  if (rows[0]?.count !== 0) return;
-  await sql`
-    delete from budget_ask_usage
-    where user_id = ${userId} and usage_date = current_date and count = 0
+    where user_id = ${userId}
+      and usage_date = ${usageDate}
+      and count > 0
   `;
 }
 
