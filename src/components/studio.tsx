@@ -245,6 +245,27 @@ function Planner() {
           </div>
         </div>
       )}
+      {lotSync?.replaceOffer && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="replace-title">
+          <div className="w-full max-w-md space-y-4 border border-line bg-paper p-5 sm:rounded-lg">
+            <h2 id="replace-title" className="font-display text-2xl">This device has a different lot</h2>
+            <p className="text-sm text-muted">
+              Your account already has "{lotSync.replaceOffer.name}". Keep the plan on this device, or open the saved one. Keeping this device replaces that saved lot. Not now leaves this plan here and does not upload it.
+            </p>
+            <div className="flex flex-col gap-2">
+              <button type="button" className="h-11 rounded-md bg-moss text-sm text-paper" onClick={() => void lotSync.keepDeviceLot()}>
+                Keep this device
+              </button>
+              <button type="button" className="h-11 rounded-md border border-line text-sm" onClick={() => void lotSync.useAccountLot()}>
+                Open saved lot
+              </button>
+              <button type="button" className="h-11 rounded-md border border-line text-sm" onClick={lotSync.dismissReplace}>
+                Not now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {ghost && ghostPlant && (
         <div className="pointer-events-none fixed z-50 flex items-center gap-2 rounded-md border border-ink bg-paper px-2 py-1 text-sm" style={{ left: ghost.px + 14, top: ghost.py + 14 }}>
           <PlantMark kind={ghostPlant.kind} className="size-7" />

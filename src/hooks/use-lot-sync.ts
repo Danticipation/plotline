@@ -26,6 +26,25 @@ type LotWrite = {
   payload: ReturnType<typeof currentLotPayload>;
 };
 
+type SavedLotOffer = {
+  id: string;
+  name: string;
+};
+
+function whenPlotHydrated(): Promise<void> {
+  if (typeof window === "undefined" || usePlot.persist.hasHydrated()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const unsub = usePlot.persist.onFinishHydration(() => {
+      unsub();
+      resolve();
+    });
+    if (usePlot.persist.hasHydrated()) {
+      unsub();
+      resolve();
+    }
+  });
+}
+
 /**
  * pagehide discards the document before upsertLot's awaited serialization
  * reaches fetch. Post the same server-fn body synchronously with keepalive.
@@ -63,9 +82,22 @@ function postLotKeepalive(data: LotWrite): Promise<Response> | null {
 export function useLotSync() {
   const { user, isPending } = useCurrentUserState();
   const [importOffer, setImportOffer] = useState(false);
+  const [replaceOffer, setReplaceOffer] = useState<SavedLotOffer | null>(null);
+  const replaceOfferRef = useRef(replaceOffer);
   const syncReady = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bootstrapping = useRef(false);
+  const choosing = useRef(false);
+  replaceOfferRef.current = replaceOffer;
+
+  const pauseCloudWrites = useCallback(() => {
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+    syncReady.current = false;
+    usePlot.getState().setCloudSync(false);
+  }, []);
 
   const flushSave = useCallback(async () => {
     if (!authEnabled || !user) return;
@@ -109,10 +141,26 @@ export function useLotSync() {
     if (bootstrapping.current) return;
     bootstrapping.current = true;
     try {
-      const catalog = await listLots();
+      const catalogPromise = listLots();
+      await whenPlotHydrated();
+      const catalog = await catalogPromise;
       usePlot.getState().setLotSummaries(catalog);
 
       const local = usePlot.getState();
+      const linked = local.activeLotId != null && catalog.some((item) => item.id === local.activeLotId);
+      if (local.configured && !linked && catalog.length > 0) {
+        const preferred = localStorage.getItem(ACTIVE_LOT_KEY);
+        const cloud = (preferred ? catalog.find((item) => item.id === preferred) : undefined) ?? catalog[0];
+        if (!cloud) return;
+        if (local.activeLotId) {
+          usePlot.getState().setActiveLotId(null);
+          localStorage.removeItem(ACTIVE_LOT_KEY);
+        }
+        pauseCloudWrites();
+        setReplaceOffer({ id: cloud.id, name: cloud.name });
+        return;
+      }
+
       if (local.configured && local.activeLotId == null && !local.cloudSync) {
         syncReady.current = true;
         return;
@@ -143,7 +191,7 @@ export function useLotSync() {
     } finally {
       bootstrapping.current = false;
     }
-  }, []);
+  }, [pauseCloudWrites]);
 
   useEffect(() => {
     if (!authEnabled) return;
@@ -151,6 +199,8 @@ export function useLotSync() {
     if (!user) {
       syncReady.current = false;
       usePlot.getState().setCloudSync(false);
+      setImportOffer(false);
+      setReplaceOffer(null);
       return;
     }
     void bootstrap();
@@ -244,6 +294,51 @@ export function useLotSync() {
     syncReady.current = true;
   }, []);
 
+  const keepDeviceLot = useCallback(async () => {
+    const offer = replaceOfferRef.current;
+    if (!offer || choosing.current || !usePlot.getState().configured) return;
+    choosing.current = true;
+    try {
+      const record = await upsertLot({
+        data: { id: offer.id, payload: currentLotPayload() },
+      });
+      usePlot.getState().applyServerLot(record.id, record.payload);
+      localStorage.setItem(ACTIVE_LOT_KEY, record.id);
+      const catalog = await listLots();
+      usePlot.getState().setLotSummaries(catalog);
+      syncReady.current = true;
+      setReplaceOffer(null);
+    } catch (error) {
+      console.error("replace lot failed", error);
+    } finally {
+      choosing.current = false;
+    }
+  }, []);
+
+  const useAccountLot = useCallback(async () => {
+    const offer = replaceOfferRef.current;
+    if (!offer || choosing.current) return;
+    choosing.current = true;
+    try {
+      const record = await getLot({ data: { id: offer.id } });
+      if (!record) return;
+      usePlot.getState().applyServerLot(record.id, record.payload);
+      localStorage.setItem(ACTIVE_LOT_KEY, record.id);
+      syncReady.current = true;
+      setReplaceOffer(null);
+    } catch (error) {
+      console.error("load account lot failed", error);
+    } finally {
+      choosing.current = false;
+    }
+  }, []);
+
+  const dismissReplace = useCallback(() => {
+    if (choosing.current) return;
+    pauseCloudWrites();
+    setReplaceOffer(null);
+  }, [pauseCloudWrites]);
+
   const switchLot = useCallback(async (id: string) => {
     if (saveTimer.current) {
       clearTimeout(saveTimer.current);
@@ -313,6 +408,10 @@ export function useLotSync() {
     importOffer,
     importLocalLot,
     dismissImport,
+    replaceOffer,
+    keepDeviceLot,
+    useAccountLot,
+    dismissReplace,
     switchLot,
     createLot,
     removeLot,
