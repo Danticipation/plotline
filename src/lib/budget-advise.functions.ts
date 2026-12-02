@@ -225,9 +225,10 @@ export const suggestWithinBudget = createServerFn({ method: "POST" })
 
     const quota = await consumeBudgetAskQuota(context.userId);
     if (!quota.ok) return { ok: false, error: quota.error };
+    const consumedCount = quota.used;
 
     async function failAfterConsume(error: string): Promise<BudgetAskResult> {
-      await releaseBudgetAskQuota(context.userId);
+      await releaseBudgetAskQuota(context.userId, consumedCount);
       return { ok: false, error };
     }
 
@@ -244,6 +245,11 @@ export const suggestWithinBudget = createServerFn({ method: "POST" })
     const zone = effectiveZone(lot);
     const flags = { includeInstall: lot.budgetIncludesInstall };
     const before = estimateLotBudget(lot, flags);
+    if (lot.budgetTotalUsd != null && lot.budgetTotalUsd > 0 && before.totalLow > lot.budgetTotalUsd) {
+      return failAfterConsume(
+        "This lot already exceeds your budget. Raise the cap in Lot settings or remove plants before asking.",
+      );
+    }
 
     const spots = lot.spots
       .map(
@@ -318,9 +324,13 @@ ${placed || "(none)"}`;
         lot.budgetTotalUsd > 0 &&
         after.totalLow > lot.budgetTotalUsd
       ) {
-        return failAfterConsume(
-          "The suggestion exceeded your budget after checking prices. Narrow the ask or raise the budget in Lot settings.",
-        );
+        // Model already ran. Keep the quota unit; do not refund a finished call
+        // because the caller's cap was too small for the suggestion.
+        return {
+          ok: false,
+          error:
+            "The suggestion exceeded your budget after checking prices. Narrow the ask or raise the budget in Lot settings.",
+        };
       }
 
       return {

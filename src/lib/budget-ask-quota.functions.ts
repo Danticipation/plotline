@@ -34,26 +34,19 @@ export async function consumeBudgetAskQuota(
   return { ok: true, used };
 }
 
-export async function releaseBudgetAskQuota(userId: string): Promise<void> {
+export async function releaseBudgetAskQuota(userId: string, consumedCount: number): Promise<void> {
   const sql = await getSql();
-  const rows = await sql<{ count: number }>`
-    select count from budget_ask_usage
-    where user_id = ${userId} and usage_date = current_date
-  `;
-  const used = rows[0]?.count ?? 0;
-  if (used <= 0) return;
-  const next = used - 1;
-  if (next <= 0) {
+  if (consumedCount <= 1) {
     await sql`
       delete from budget_ask_usage
-      where user_id = ${userId} and usage_date = current_date
+      where user_id = ${userId} and usage_date = current_date and count = 1
     `;
     return;
   }
   await sql`
     update budget_ask_usage
-    set count = ${next}
-    where user_id = ${userId} and usage_date = current_date
+    set count = count - 1
+    where user_id = ${userId} and usage_date = current_date and count = ${consumedCount}
   `;
 }
 
