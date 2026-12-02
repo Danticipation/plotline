@@ -145,17 +145,22 @@ export function useLotSync() {
 
       const local = usePlot.getState();
       const linked = local.activeLotId != null && catalog.some((item) => item.id === local.activeLotId);
-      if (local.configured && !linked && catalog.length > 0) {
+      const needsChoice = local.configured && catalog.length > 0 && (!linked || !local.cloudSync);
+      if (needsChoice) {
         const preferred = localStorage.getItem(ACTIVE_LOT_KEY);
-        const cloud = (preferred ? catalog.find((item) => item.id === preferred) : undefined) ?? catalog[0];
-        if (!cloud) return;
-        if (local.activeLotId) {
-          usePlot.getState().setActiveLotId(null);
-          localStorage.removeItem(ACTIVE_LOT_KEY);
+        const cloud =
+          (local.activeLotId ? catalog.find((item) => item.id === local.activeLotId) : undefined) ??
+          (preferred ? catalog.find((item) => item.id === preferred) : undefined) ??
+          catalog[0];
+        if (cloud) {
+          if (local.activeLotId) {
+            usePlot.getState().setActiveLotId(null);
+            localStorage.removeItem(ACTIVE_LOT_KEY);
+          }
+          pauseCloudWrites();
+          setReplaceOffer({ id: cloud.id, name: cloud.name });
+          return;
         }
-        pauseCloudWrites();
-        setReplaceOffer({ id: cloud.id, name: cloud.name });
-        return;
       }
 
       if (catalog.length === 0) {

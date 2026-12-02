@@ -203,13 +203,13 @@ export const usePlot = create<PlotState>()(
         })),
       reset: () =>
         set((state) => {
-          const rebindCloudLot = state.cloudSync && state.activeLotId != null;
+          const keepBoundId = state.cloudSync && state.activeLotId != null;
           return {
             configured: false,
             selected: null,
             lot: emptyLot(),
-            activeLotId: rebindCloudLot ? state.activeLotId : null,
-            cloudSync: rebindCloudLot,
+            activeLotId: keepBoundId ? state.activeLotId : null,
+            cloudSync: state.cloudSync,
           };
         }),
       applyServerLot: (id, payload) =>
