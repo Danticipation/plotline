@@ -8,7 +8,16 @@ import { currentLotPayload } from "@/lib/lot-payload";
 import { usePlot } from "@/lib/store";
 
 const DEBOUNCE_MS = 1500;
-const ACTIVE_LOT_KEY = "plotline.activeLotId";
+export const ACTIVE_LOT_KEY = "plotline.activeLotId";
+
+function resolveUpsertLotId(state: ReturnType<typeof usePlot.getState>): string | undefined {
+  if (state.activeLotId) return state.activeLotId;
+  if (!state.cloudSync || state.lotSummaries.length !== 1) return undefined;
+  const id = state.lotSummaries[0]!.id;
+  usePlot.getState().setActiveLotId(id);
+  localStorage.setItem(ACTIVE_LOT_KEY, id);
+  return id;
+}
 /** Chrome refuses keepalive bodies above 64KB. Stay under that and use a normal POST. */
 const KEEPALIVE_BODY_LIMIT = 60_000;
 
@@ -63,14 +72,15 @@ export function useLotSync() {
     const state = usePlot.getState();
     if (!state.cloudSync || !state.configured) return;
     const payload = currentLotPayload();
+    const lotId = resolveUpsertLotId(state);
     try {
       const record = await upsertLot({
         data: {
-          id: state.activeLotId ?? undefined,
+          id: lotId,
           payload,
         },
       });
-      if (!state.activeLotId) {
+      if (!usePlot.getState().activeLotId) {
         usePlot.getState().setActiveLotId(record.id);
         localStorage.setItem(ACTIVE_LOT_KEY, record.id);
       }
@@ -101,10 +111,16 @@ export function useLotSync() {
     try {
       const catalog = await listLots();
       usePlot.getState().setLotSummaries(catalog);
+
+      const local = usePlot.getState();
+      if (local.configured && local.activeLotId == null && !local.cloudSync) {
+        syncReady.current = true;
+        return;
+      }
+
       usePlot.getState().setCloudSync(true);
 
       if (catalog.length === 0) {
-        const local = usePlot.getState();
         if (local.configured) {
           setImportOffer(true);
         }
@@ -164,7 +180,7 @@ export function useLotSync() {
       const state = usePlot.getState();
       if (!state.cloudSync || !state.configured) return;
       const data: LotWrite = {
-        id: state.activeLotId ?? undefined,
+        id: resolveUpsertLotId(state),
         payload: currentLotPayload(),
       };
       const sent = postLotKeepalive(data);

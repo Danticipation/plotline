@@ -202,11 +202,15 @@ export const usePlot = create<PlotState>()(
           selected: state.selected?.kind === "plant" ? null : state.selected,
         })),
       reset: () =>
-        set({
-          configured: false,
-          selected: null,
-          lot: emptyLot(),
-          activeLotId: null,
+        set((state) => {
+          const rebindCloudLot = state.cloudSync && state.activeLotId != null;
+          return {
+            configured: false,
+            selected: null,
+            lot: emptyLot(),
+            activeLotId: rebindCloudLot ? state.activeLotId : null,
+            cloudSync: rebindCloudLot,
+          };
         }),
       applyServerLot: (id, payload) =>
         set({

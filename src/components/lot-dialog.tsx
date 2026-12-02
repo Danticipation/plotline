@@ -9,6 +9,7 @@ import { currentLotPayload } from "@/lib/lot-payload";
 import { FREE_LOT_LIMIT } from "@/lib/plotline-limits";
 import { createShare, revokeShare } from "@/lib/share.functions";
 import { upsertLot } from "@/lib/lots.functions";
+import { ACTIVE_LOT_KEY } from "@/hooks/use-lot-sync";
 import { usePlot } from "@/lib/store";
 import type { Soil, Unit } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -315,7 +316,19 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
           ) : (
             <Button variant="ghost" onClick={() => setConfirmClear(true)}>Pull every plant</Button>
           )}
-          <Button variant="ghost" onClick={() => { reset(); onClose(); }}>Start a different lot</Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              const { cloudSync, activeLotId } = usePlot.getState();
+              reset();
+              if (!cloudSync || !activeLotId) {
+                localStorage.removeItem(ACTIVE_LOT_KEY);
+              }
+              onClose();
+            }}
+          >
+            Start a different lot
+          </Button>
         </div>
       </div>
     </div>
