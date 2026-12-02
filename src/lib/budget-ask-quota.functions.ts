@@ -37,8 +37,8 @@ export async function consumeBudgetAskQuota(
 
 export async function releaseBudgetAskQuota(userId: string, usageDate: string): Promise<void> {
   const sql = await getSql();
-  // Single statement. A follow-up delete races a concurrent consume: the
-  // increment can land and then be removed, so the daily cap no longer counts it.
+  // Relative decrement of the row this consume incremented. One statement,
+  // so the row lock applies it to the live count and another budget Ask's +1 is kept.
   await sql`
     update budget_ask_usage
     set count = count - 1
