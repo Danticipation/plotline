@@ -115,7 +115,7 @@ export function BudgetAskPanel({ onClose }: { onClose: () => void }) {
         {error && <p className="pt-3 text-sm text-clay">{error}</p>}
         {summary && (
           <div className="pt-4">
-            {estimateBand && <p className="text-xs text-muted">Suggested add-ons band: {estimateBand}</p>}
+            {estimateBand && <p className="text-xs text-muted">Projected total: {estimateBand}</p>}
             <p className="pt-2 text-sm leading-relaxed">{summary}</p>
             {moves.length > 0 && (
               <ul className="pt-3">

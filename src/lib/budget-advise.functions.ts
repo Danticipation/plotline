@@ -4,6 +4,7 @@ import { BUDGET_ASK_GATE_MESSAGE, budgetAskEnabledForUser } from "@/lib/budget-a
 import { authMiddleware } from "@/lib/auth/middleware";
 import { adviseAt, effectiveZone, plantsForPrompt } from "@/lib/advice";
 import { estimateLotBudget, formatUsdBand } from "@/lib/budget";
+import { placedAfterBudgetTrial, type BudgetTrialChange } from "@/lib/budget-trial";
 import { climateLabel, getPlace } from "@/lib/climate";
 import { HARDSCAPE_ECONOMICS } from "@/lib/hardscape-economics";
 import { getPlant } from "@/lib/plants";
@@ -299,14 +300,17 @@ ${placed || "(none)"}`;
       if (!parsed.summary)
         return failAfterConsume("The suggestion came back empty. Try once more.");
 
+      // Drop-on-the-lot appends these moves. The cap is the whole plan: plants
+      // already placed, plus the suggestion, plus hardscape.
+      const trialChanges: BudgetTrialChange[] = parsed.moves.map((move) => ({
+        op: "add",
+        plantId: move.plantId,
+        x: move.xFt,
+        y: move.yFt,
+      }));
       const trialLot: Lot = {
         ...lot,
-        placed: parsed.moves.map((move, index) => ({
-          id: `t${index}`,
-          plantId: move.plantId,
-          x: move.xFt,
-          y: move.yFt,
-        })),
+        placed: placedAfterBudgetTrial(lot.placed, trialChanges),
       };
       const after = estimateLotBudget(trialLot, flags);
       if (
