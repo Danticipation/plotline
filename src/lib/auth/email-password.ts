@@ -6,5 +6,12 @@
  * `authClient.signIn.email` from `@/lib/auth/client` (see the auth skill).
  *
  * Do NOT edit `server.ts` for this — that file is frozen pre-wired config.
+ *
+ * Security (no verification mailer): sign-up stores `emailVerified: false`. The
+ * pre-wired `server.ts` must keep implicit account linking fail-closed
+ * (`requireLocalEmailVerified: true`; Google/X not in `trustedProviders`) so an
+ * attacker cannot pre-register a victim's address and retain password access
+ * after the victim signs in with OAuth. `npm test` enforces this via
+ * `scripts/check-auth-account-linking.mjs`.
  */
 export const emailAndPasswordEnabled = true;
