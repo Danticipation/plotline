@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { authEnabled } from "@/lib/auth/client";
+import { TSS_CONTENT_TYPE_FRAMED, getDefaultSerovalPlugins } from "@tanstack/start-client-core";
+import { toJSON } from "seroval";
+import { authEnabled, getBearerToken } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { deleteLot, getLot, listLots, upsertLot } from "@/lib/lots.functions";
 import { currentLotPayload } from "@/lib/lot-payload";
@@ -7,6 +9,47 @@ import { usePlot } from "@/lib/store";
 
 const DEBOUNCE_MS = 1500;
 const ACTIVE_LOT_KEY = "plotline.activeLotId";
+/** Chrome refuses keepalive bodies above 64KB. Stay under that and use a normal POST. */
+const KEEPALIVE_BODY_LIMIT = 60_000;
+
+type LotWrite = {
+  id?: string;
+  payload: ReturnType<typeof currentLotPayload>;
+};
+
+/**
+ * pagehide discards the document before upsertLot's awaited serialization
+ * reaches fetch. Post the same server-fn body synchronously with keepalive.
+ */
+function postLotKeepalive(data: LotWrite): Promise<Response> | null {
+  let body: string;
+  try {
+    body = JSON.stringify(
+      toJSON(
+        {
+          data,
+          context: { bearerToken: getBearerToken() ?? undefined },
+        },
+        { plugins: getDefaultSerovalPlugins() },
+      ),
+    );
+  } catch (error) {
+    console.error("lot sync failed", error);
+    return null;
+  }
+  if (body.length > KEEPALIVE_BODY_LIMIT) return null;
+  return fetch(upsertLot.url, {
+    method: "POST",
+    keepalive: true,
+    credentials: "same-origin",
+    headers: {
+      "content-type": "application/json",
+      accept: `${TSS_CONTENT_TYPE_FRAMED}, application/x-ndjson, application/json`,
+      "x-tsr-serverFn": "true",
+    },
+    body,
+  });
+}
 
 export function useLotSync() {
   const { user, isPending } = useCurrentUserState();
@@ -38,10 +81,16 @@ export function useLotSync() {
     }
   }, [user]);
 
+  const flushSaveRef = useRef(flushSave);
+  const userRef = useRef(user);
+  flushSaveRef.current = flushSave;
+  userRef.current = user;
+
   const scheduleSave = useCallback(() => {
     if (!syncReady.current) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
+      saveTimer.current = null;
       void flushSave();
     }, DEBOUNCE_MS);
   }, [flushSave]);
@@ -107,8 +156,48 @@ export function useLotSync() {
   }, [authEnabled, scheduleSave, user]);
 
   useEffect(() => {
+    const flushPending = () => {
+      if (!saveTimer.current) return;
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+      if (!authEnabled || !userRef.current) return;
+      const state = usePlot.getState();
+      if (!state.cloudSync || !state.configured) return;
+      const data: LotWrite = {
+        id: state.activeLotId ?? undefined,
+        payload: currentLotPayload(),
+      };
+      const sent = postLotKeepalive(data);
+      if (!sent) {
+        void flushSaveRef.current();
+        return;
+      }
+      void sent
+        .then(async (response) => {
+          if (!response.ok) {
+            console.error("lot sync failed", response.status);
+            return;
+          }
+          await response.text().catch(() => undefined);
+          if (data.id || usePlot.getState().activeLotId) return;
+          const previousIds = new Set(usePlot.getState().lotSummaries.map((item) => item.id));
+          const catalog = await listLots();
+          usePlot.getState().setLotSummaries(catalog);
+          const created = catalog.find((item) => !previousIds.has(item.id));
+          if (!created || usePlot.getState().activeLotId) return;
+          usePlot.getState().setActiveLotId(created.id);
+          localStorage.setItem(ACTIVE_LOT_KEY, created.id);
+        })
+        .catch((error) => {
+          console.error("lot sync failed", error);
+        });
+    };
+
+    const onPageHide = () => flushPending();
+    window.addEventListener("pagehide", onPageHide);
     return () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
+      window.removeEventListener("pagehide", onPageHide);
+      flushPending();
     };
   }, []);
 
