@@ -607,6 +607,8 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
   const plantMeshes = new Map<string, Mesh | Group>();
   const disposables: (() => void)[] = [];
   setSkyBackground(scene, disposables);
+  // Rebuilt on every drag move. Keep the live texture so the previous one is freed.
+  let grassTex: CanvasTexture | null = null;
 
   const hemi = new HemisphereLight(0xc8dff5, 0x6a9a62, 0.72);
   scene.add(hemi);
@@ -649,8 +651,8 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
   function rebuild(lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) {
     clearContent();
 
-    const grassTex = makeNoiseTexture(palette.moss, palette.mossDeep, 160, 26);
-    disposables.push(() => grassTex.dispose());
+    grassTex?.dispose();
+    grassTex = makeNoiseTexture(palette.moss, palette.mossDeep, 160, 26);
 
     const lotW = lot.widthFt * FT;
     const lotD = lot.depthFt * FT;
@@ -756,6 +758,8 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
 
   function dispose() {
     clearContent();
+    grassTex?.dispose();
+    grassTex = null;
     disposables.forEach((fn) => fn());
     scene.fog = null;
   }
