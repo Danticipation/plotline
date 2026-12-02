@@ -10,6 +10,9 @@ const SAFE_SERVER = `
       requireLocalEmailVerified: true,
     },
   },
+  plugins: [
+    claimUnverifiedLocalOnVerifiedOAuth(),
+  ],
 `;
 
 const VULNERABLE_SERVER = `
@@ -36,6 +39,23 @@ test("skips linkage checks when email/password is off", () => {
     serverSource: VULNERABLE_SERVER,
   });
   assert.equal(result.ok, true);
+});
+
+test("fails when fail-closed linking is on but unverified stubs are not replaced", () => {
+  const result = checkAuthAccountLinkingInvariant({
+    emailPasswordSource: "export const emailAndPasswordEnabled = true;",
+    serverSource: `
+      account: {
+        accountLinking: {
+          enabled: true,
+          trustedProviders: [GATE_PROVIDER_ID],
+          requireLocalEmailVerified: true,
+        },
+      },
+    `,
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.message, /claimUnverifiedLocalOnVerifiedOAuth/);
 });
 
 test("fails on the pre-fix trusted Google/X + unverified local pattern", () => {

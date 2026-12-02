@@ -3,8 +3,12 @@
  * Guard against pre-registration account takeover when local email/password is on.
  *
  * Sign-up stores `emailVerified: false` (no mailer). Trusting Google/X for
- * implicit linking, or linking onto an unverified local user, lets an attacker
- * keep password access after the victim signs in with OAuth on the same email.
+ * implicit linking onto a verified local user lets an attacker keep password
+ * access after the victim signs in with OAuth on the same email.
+ *
+ * Fail-closed linking also blocks the real owner when an attacker occupied
+ * that address with `emailVerified: false`. Verified Google/X must replace
+ * that password-only stub (`claimUnverifiedLocalOnVerifiedOAuth`).
  *
  * Run via `npm test` (see check-auth-account-linking.test.mjs). Exit 0 when
  * invariants hold, 1 when email/password is enabled without the linkage guard.
@@ -51,6 +55,11 @@ export function checkAuthAccountLinkingInvariant({
   if (/trustedProviders:\s*\[[\s\S]*?grok-google|grok-x/.test(serverSource)) {
     violations.push("Google/X provider ids must not be trusted for implicit account linking");
   }
+  if (!/claimUnverifiedLocalOnVerifiedOAuth\s*\(/.test(serverSource)) {
+    violations.push(
+      "claimUnverifiedLocalOnVerifiedOAuth() is required so verified Google/X can replace an unverified password-only occupancy",
+    );
+  }
 
   if (violations.length > 0) {
     return {
@@ -64,7 +73,7 @@ export function checkAuthAccountLinkingInvariant({
   return {
     ok: true,
     message:
-      "[auth-account-linking] email/password on with fail-closed implicit linking (verified local user required)",
+      "[auth-account-linking] email/password on with fail-closed implicit linking and unverified-stub replacement",
   };
 }
 

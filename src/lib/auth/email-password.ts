@@ -10,8 +10,10 @@
  * Security (no verification mailer): sign-up stores `emailVerified: false`. The
  * pre-wired `server.ts` must keep implicit account linking fail-closed
  * (`requireLocalEmailVerified: true`; Google/X not in `trustedProviders`) so an
- * attacker cannot pre-register a victim's address and retain password access
- * after the victim signs in with OAuth. `npm test` enforces this via
+ * attacker cannot attach a password onto a verified account, and cannot keep
+ * password access after the victim signs in with OAuth. A verified Google/X
+ * sign-in that matches an unverified password-only stub replaces that row
+ * instead of returning `account_not_linked`. `npm test` enforces this via
  * `scripts/check-auth-account-linking.mjs`.
  */
 export const emailAndPasswordEnabled = true;
