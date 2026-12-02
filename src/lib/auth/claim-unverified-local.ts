@@ -3,18 +3,25 @@
  * implicit linking then returns `account_not_linked` for every later Google, X,
  * or gate sign-in on that address — including the real owner.
  *
- * When a *verified* Google or X identity matches an unverified local user who
- * has only a password credential, replace that stub so the owner can sign in.
- * Verified local users stay fail-closed: Google/X are not trusted providers
- * and must not implicitly attach onto an already-verified account.
+ * When a *verified* Google, X, or gate identity matches an unverified
+ * password-only local user, park that stub's email so the provider can create
+ * a new user, then move lots / shares / Ask usage onto the new id and delete
+ * the old row (and its password). If sign-in does not finish, the parked email
+ * is restored and lots stay. Verified local users stay fail-closed: Google/X
+ * are not trusted providers and must not implicitly attach onto an
+ * already-verified account.
  */
-import type { BetterAuthPlugin } from "better-auth";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 /** Better Auth's provider id for email/password credentials. */
 export const PASSWORD_PROVIDER_ID = "credential";
 
-/** Google and X only — not the gate, and not a trustedProviders list. */
-export const CLAIMABLE_OAUTH_PROVIDER_IDS = ["grok-google", "grok-x"] as const;
+/** Google, X, and the gate — not a trustedProviders list. */
+export const CLAIMABLE_OAUTH_PROVIDER_IDS = [
+  "grok-google",
+  "grok-x",
+  "grok-gate",
+] as const;
 
 export type ClaimableAccount = { id: string; providerId: string };
 export type ClaimableUser = { id: string; emailVerified: boolean };
@@ -24,23 +31,35 @@ export type ClaimAdapter = {
     email: string,
     options?: { includeAccounts: boolean },
   ) => Promise<{ user: ClaimableUser; accounts: ClaimableAccount[] } | null>;
+  updateUser: (
+    userId: string,
+    data: { email?: string },
+  ) => Promise<unknown>;
   deleteUser: (userId: string) => Promise<void>;
 };
 
-type OAuthUserInfo = {
-  email?: string | null;
-  emailVerified?: unknown;
+export type ParkedClaim = {
+  oldUserId: string;
+  originalEmail: string;
+  parkedEmail: string;
 };
 
-type UserInfoResult = { user?: OAuthUserInfo } | null;
+type ClaimStore = { park?: ParkedClaim };
+
+const claimAls = new AsyncLocalStorage<ClaimStore>();
+const inflightByEmail = new Map<string, ParkedClaim>();
 
 export function oauthEmailIsVerified(emailVerified: unknown): boolean {
   return emailVerified === true || emailVerified === "true";
 }
 
+export function parkedEmailFor(userId: string): string {
+  return `unverified-claim.${userId}@invalid.local`;
+}
+
 /**
  * True when the local row is an unverified password-only occupancy: no other
- * identity is attached, so deleting it cannot unlink Google, X, or the gate.
+ * identity is attached, so replacing it cannot unlink Google, X, or the gate.
  */
 export function shouldReplaceUnverifiedLocalUser(input: {
   localEmailVerified: boolean;
@@ -53,69 +72,88 @@ export function shouldReplaceUnverifiedLocalUser(input: {
   );
 }
 
-export async function replaceUnverifiedPasswordOnlyUser(
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/** Frees `user.email` without deleting the row, so OAuth can create a new user. */
+export async function parkUnverifiedPasswordOnlyUser(
   adapter: ClaimAdapter,
   email: string,
-): Promise<"replaced" | "skipped"> {
-  const match = await adapter.findUserByEmail(email.toLowerCase(), {
+): Promise<ParkedClaim | null> {
+  const originalEmail = normalizeEmail(email);
+  const match = await adapter.findUserByEmail(originalEmail, {
     includeAccounts: true,
   });
-  if (!match) return "skipped";
+  if (!match) return null;
   if (
     !shouldReplaceUnverifiedLocalUser({
       localEmailVerified: match.user.emailVerified,
       accounts: match.accounts,
     })
   ) {
-    return "skipped";
+    return null;
   }
-  await adapter.deleteUser(match.user.id);
-  return "replaced";
+  const parkedEmail = parkedEmailFor(match.user.id);
+  await adapter.updateUser(match.user.id, { email: parkedEmail });
+  const park: ParkedClaim = {
+    oldUserId: match.user.id,
+    originalEmail,
+    parkedEmail,
+  };
+  inflightByEmail.set(originalEmail, park);
+  const store = claimAls.getStore();
+  if (store) store.park = park;
+  return park;
 }
 
-function wrapGetUserInfo<TArgs extends unknown[]>(
-  original: (...args: TArgs) => Promise<UserInfoResult>,
-  adapter: ClaimAdapter,
-): (...args: TArgs) => Promise<UserInfoResult> {
-  return async (...args: TArgs) => {
-    const result = await original(...args);
-    const user = result?.user;
-    if (
-      user?.email &&
-      oauthEmailIsVerified(user.emailVerified)
-    ) {
-      await replaceUnverifiedPasswordOnlyUser(adapter, user.email);
-    }
-    return result;
-  };
+export function enterClaimAls(): void {
+  claimAls.enterWith({});
+}
+
+export function parkedClaimEmailFromAls(): string | undefined {
+  return claimAls.getStore()?.park?.originalEmail;
 }
 
 /**
- * Runs after genericOAuth registers Google/X so those providers' `getUserInfo`
- * can replace an unverified password-only stub *before* Better Auth's
- * fail-closed linker returns `account_not_linked`.
+ * Runs only after the verified provider user row exists. Moves app data, then
+ * deletes the parked password-only user (credential account goes with it).
  */
-export function claimUnverifiedLocalOnVerifiedOAuth(): BetterAuthPlugin {
-  const claimable = new Set<string>(CLAIMABLE_OAUTH_PROVIDER_IDS);
-  return {
-    id: "claim-unverified-local-on-verified-oauth",
-    init(ctx) {
-      for (const provider of ctx.socialProviders) {
-        if (!claimable.has(provider.id)) continue;
-        const originalGetUserInfo = provider.getUserInfo.bind(provider);
-        provider.getUserInfo = wrapGetUserInfo(
-          originalGetUserInfo,
-          ctx.internalAdapter,
-        ) as typeof provider.getUserInfo;
-        if (provider.getUserInfoFromIdToken) {
-          const originalFromIdToken =
-            provider.getUserInfoFromIdToken.bind(provider);
-          provider.getUserInfoFromIdToken = wrapGetUserInfo(
-            originalFromIdToken,
-            ctx.internalAdapter,
-          ) as typeof provider.getUserInfoFromIdToken;
-        }
-      }
-    },
-  };
+export async function completeClaimAfterOAuthUser(
+  adapter: ClaimAdapter,
+  newUser: { id: string; email: string },
+  reassign: (fromUserId: string, toUserId: string) => Promise<void>,
+): Promise<"completed" | "skipped"> {
+  const email = normalizeEmail(newUser.email);
+  const park = inflightByEmail.get(email) ?? claimAls.getStore()?.park;
+  if (!park || park.originalEmail !== email) return "skipped";
+  if (park.oldUserId === newUser.id) {
+    inflightByEmail.delete(email);
+    return "skipped";
+  }
+  await reassign(park.oldUserId, newUser.id);
+  await adapter.deleteUser(park.oldUserId);
+  inflightByEmail.delete(email);
+  const store = claimAls.getStore();
+  if (store?.park?.originalEmail === email) store.park = undefined;
+  return "completed";
+}
+
+/** OAuth did not finish: put the original email back and keep lots. */
+export async function restoreParkedUnverifiedUser(
+  adapter: ClaimAdapter,
+  email: string,
+): Promise<"restored" | "skipped"> {
+  const originalEmail = normalizeEmail(email);
+  const park = inflightByEmail.get(originalEmail) ?? claimAls.getStore()?.park;
+  if (!park || park.originalEmail !== originalEmail) return "skipped";
+  await adapter.updateUser(park.oldUserId, { email: park.originalEmail });
+  inflightByEmail.delete(originalEmail);
+  const store = claimAls.getStore();
+  if (store?.park?.originalEmail === originalEmail) store.park = undefined;
+  return "restored";
+}
+
+export function clearInflightClaimsForTests(): void {
+  inflightByEmail.clear();
 }

@@ -36,7 +36,7 @@ import { getCookie } from "@tanstack/react-start/server";
 import { randomBytes } from "node:crypto";
 import { Pool } from "pg";
 import { ensureDbReady, getPglite } from "../db";
-import { claimUnverifiedLocalOnVerifiedOAuth } from "./claim-unverified-local";
+import { claimUnverifiedLocalOnVerifiedOAuth } from "./claim-unverified-plugin";
 import { emailAndPasswordEnabled } from "./email-password";
 import { GATE_PROVIDER_ID, gateIdentitySessions } from "./gate-session.server";
 import { GROK_PROVIDERS } from "./providers";
@@ -196,12 +196,13 @@ export const auth = betterAuth({
   // reason; Google and X are not trusted providers.
   //
   // The unverified password-only occupancy is the exception:
-  // `claimUnverifiedLocalOnVerifiedOAuth` deletes that stub when a verified
-  // Google or X sign-in matches it (no other identity), so the real owner is
-  // not stuck on `account_not_linked`. First-time sign-in and return visits
-  // (same provider account id) do not use this path. The gate stays trusted
-  // because its token is first-party; the local-verified check still refuses
-  // to link it onto an unverified password account.
+  // `claimUnverifiedLocalOnVerifiedOAuth` parks that stub's email so a
+  // verified Google, X, or gate sign-in can create a new user, then moves
+  // lots / shares / Ask usage onto the new id and deletes the old password
+  // row. If sign-in does not finish, the stub and its lots stay. First-time
+  // sign-in and return visits (same provider account id) do not use this
+  // path. The gate stays trusted because its token is first-party; Google/X
+  // still cannot implicitly attach onto a verified local user.
   account: {
     encryptOAuthTokens: true,
     accountLinking: {

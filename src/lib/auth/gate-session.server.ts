@@ -13,6 +13,14 @@ import {
   gateIdentityUserInfo,
   sessionBoundToGateIdentity,
 } from "./gate-identity.server";
+import {
+  completeClaimAfterOAuthUser,
+  oauthEmailIsVerified,
+  parkUnverifiedPasswordOnlyUser,
+  restoreParkedUnverifiedUser,
+  type ClaimAdapter,
+} from "./claim-unverified-local";
+import { reassignPlotlineUserRows } from "./claim-unverified-rows";
 import { GATE_SESSION_MARKER_COOKIE } from "./gate-session-marker";
 
 export const GATE_PROVIDER_ID = "grok-gate";
@@ -277,9 +285,14 @@ export function gateIdentitySessions() {
               }
             }
 
+            const userInfo = gateIdentityUserInfo(identity);
+            const adapter = ctx.context.internalAdapter as ClaimAdapter;
             try {
+              if (userInfo.email && oauthEmailIsVerified(userInfo.emailVerified)) {
+                await parkUnverifiedPasswordOnlyUser(adapter, userInfo.email);
+              }
               const result = await handleOAuthUserInfo(ctx, {
-                userInfo: gateIdentityUserInfo(identity),
+                userInfo,
                 account: {
                   providerId: GATE_PROVIDER_ID,
                   issuer: GATE_ACCOUNT_ISSUER,
@@ -287,6 +300,9 @@ export function gateIdentitySessions() {
                 } as GateAccount,
               });
               if (result.error || !result.data) {
+                if (userInfo.email) {
+                  await restoreParkedUnverifiedUser(adapter, userInfo.email);
+                }
                 console.error(`${LOG} handleOAuthUserInfo failed`, {
                   error: result.error,
                   hasData: Boolean(result.data),
@@ -294,6 +310,11 @@ export function gateIdentitySessions() {
                 });
                 return;
               }
+              await completeClaimAfterOAuthUser(
+                adapter,
+                result.data.user,
+                reassignPlotlineUserRows,
+              );
 
               // Persist session rows + internal newSession state.
               await setSessionCookie(ctx, result.data);
@@ -328,6 +349,16 @@ export function gateIdentitySessions() {
               removeRequestCookie(headers, sessionDataCookie.name);
               return { context: { headers } };
             } catch (err) {
+              if (userInfo.email) {
+                await restoreParkedUnverifiedUser(adapter, userInfo.email).catch(
+                  (restoreErr) => {
+                    console.error(
+                      `${LOG} restoreParkedUnverifiedUser failed`,
+                      restoreErr,
+                    );
+                  },
+                );
+              }
               console.error(`${LOG} gate identity session hook threw`, err);
               return;
             }

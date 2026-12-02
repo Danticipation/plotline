@@ -29,6 +29,7 @@ function readAuthFile(relativePath) {
 export function checkAuthAccountLinkingInvariant({
   emailPasswordSource = readAuthFile("src/lib/auth/email-password.ts"),
   serverSource = readAuthFile("src/lib/auth/server.ts"),
+  claimSource = readAuthFile("src/lib/auth/claim-unverified-local.ts"),
 } = {}) {
   const emailPasswordOn = /export\s+const\s+emailAndPasswordEnabled\s*=\s*true\b/.test(
     emailPasswordSource,
@@ -57,7 +58,12 @@ export function checkAuthAccountLinkingInvariant({
   }
   if (!/claimUnverifiedLocalOnVerifiedOAuth\s*\(/.test(serverSource)) {
     violations.push(
-      "claimUnverifiedLocalOnVerifiedOAuth() is required so verified Google/X can replace an unverified password-only occupancy",
+      "claimUnverifiedLocalOnVerifiedOAuth() is required so verified Google/X/gate can replace an unverified password-only occupancy",
+    );
+  }
+  if (!/CLAIMABLE_OAUTH_PROVIDER_IDS[\s\S]*grok-gate/.test(claimSource)) {
+    violations.push(
+      "CLAIMABLE_OAUTH_PROVIDER_IDS must include grok-gate so an unverified email stub cannot block the gate",
     );
   }
 

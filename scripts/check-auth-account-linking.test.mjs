@@ -72,6 +72,17 @@ test("passes when email/password is on and linking is fail-closed", () => {
   const result = checkAuthAccountLinkingInvariant({
     emailPasswordSource: "export const emailAndPasswordEnabled = true;",
     serverSource: SAFE_SERVER,
+    claimSource: `export const CLAIMABLE_OAUTH_PROVIDER_IDS = ["grok-google", "grok-x", "grok-gate"];`,
   });
   assert.equal(result.ok, true);
+});
+
+test("fails when grok-gate is not claimable", () => {
+  const result = checkAuthAccountLinkingInvariant({
+    emailPasswordSource: "export const emailAndPasswordEnabled = true;",
+    serverSource: SAFE_SERVER,
+    claimSource: `export const CLAIMABLE_OAUTH_PROVIDER_IDS = ["grok-google", "grok-x"];`,
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.message, /grok-gate/);
 });
