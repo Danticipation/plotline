@@ -1,60 +1,37 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { drawElevation, elevationLayout, hitElevation, unproject } from "@/lib/elevation";
 import { clamp, snapHalf } from "@/lib/format";
-import { readPalette } from "@/lib/plan-draw";
 import { usePlot } from "@/lib/store";
+const YardPreview3D = lazy(() =>
+  import("@/components/yard-preview-3d").then((mod) => ({ default: mod.YardPreview3D })),
+);
 
 export function LensView({ onClose }: { onClose: () => void }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const lot = usePlot((state) => state.lot);
   const selected = usePlot((state) => state.selected);
   const [camera, setCamera] = useState<"off" | "on" | "denied">("off");
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const liveRef = useRef<{ id: string; x: number; y: number } | null>(null);
-  const dragRef = useRef<{ id: string; moved: boolean } | null>(null);
+  const [live, setLive] = useState<{ id: string; x: number; y: number } | null>(null);
+  const liveCommitRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const dragMovedRef = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
     const measure = () => {
       const rect = wrap.getBoundingClientRect();
-      setSize({ w: rect.width, h: rect.height });
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      setSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(wrap);
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || size.w < 2 || size.h < 2) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const colors = readPalette();
-    canvas.width = Math.floor(size.w * dpr);
-    canvas.height = Math.floor(size.h * dpr);
-    drawElevation(
-      ctx,
-      lot,
-      size.w,
-      size.h,
-      dpr,
-      selected?.kind === "plant" ? selected.id : null,
-      liveRef.current,
-      camera === "on",
-      colors.ink,
-      colors.paper,
-      colors.moss,
-      colors.clay,
-      colors.muted,
-    );
-  }, [lot, selected, size, camera]);
 
   useEffect(() => {
     return () => {
@@ -82,49 +59,28 @@ export function LensView({ onClose }: { onClose: () => void }) {
     }
   }
 
-  function point(event: { clientX: number; clientY: number }) {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    const rect = canvas.getBoundingClientRect();
-    return { sx: event.clientX - rect.left, sy: event.clientY - rect.top };
-  }
-
-  function onPointerDown(event: PointerEvent<HTMLCanvasElement>) {
-    const local = point(event);
-    if (!local) return;
-    const layout = elevationLayout(size.w, size.h, lot.widthFt);
-    const id = hitElevation(lot, layout, local.sx, local.sy, liveRef.current);
-    if (!id) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { id, moved: false };
+  function onPointerDownPlant(id: string) {
+    dragMovedRef.current = false;
     usePlot.getState().select({ kind: "plant", id });
   }
 
-  function onPointerMove(event: PointerEvent<HTMLCanvasElement>) {
-    const drag = dragRef.current;
-    const local = point(event);
-    if (!drag || !local) return;
-    const layout = elevationLayout(size.w, size.h, lot.widthFt);
-    const world = unproject(layout, lot.widthFt, lot.depthFt, local.sx, local.sy);
-    const x = snapHalf(clamp(world.x, 0.5, lot.widthFt - 0.5));
-    const y = snapHalf(clamp(world.y, 0.5, lot.depthFt - 0.5));
-    drag.moved = true;
-    liveRef.current = { id: drag.id, x, y };
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const colors = readPalette();
-    drawElevation(ctx, lot, size.w, size.h, dpr, drag.id, liveRef.current, camera === "on", colors.ink, colors.paper, colors.moss, colors.clay, colors.muted);
+  function onDragPlant(id: string, x: number, y: number) {
+    dragMovedRef.current = true;
+    const snappedX = snapHalf(clamp(x, 0.5, lot.widthFt - 0.5));
+    const snappedY = snapHalf(clamp(y, 0.5, lot.depthFt - 0.5));
+    const next = { id, x: snappedX, y: snappedY };
+    liveCommitRef.current = next;
+    setLive(next);
   }
 
-  function onPointerUp() {
-    const drag = dragRef.current;
-    dragRef.current = null;
-    if (drag?.moved && liveRef.current) {
-      usePlot.getState().movePlant(drag.id, liveRef.current.x, liveRef.current.y);
+  function onDragEnd() {
+    const commit = liveCommitRef.current;
+    if (dragMovedRef.current && commit) {
+      usePlot.getState().movePlant(commit.id, commit.x, commit.y);
     }
-    liveRef.current = null;
+    liveCommitRef.current = null;
+    setLive(null);
+    dragMovedRef.current = false;
   }
 
   return (
@@ -132,7 +88,7 @@ export function LensView({ onClose }: { onClose: () => void }) {
       <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <div className="min-w-0 flex-1">
           <p className="font-display text-2xl leading-none">From the south edge</p>
-          <p className="text-xs text-muted">Looking north. Drag a plant nearer, farther, or sideways. The figure is 6 ft.</p>
+          <p className="text-xs text-muted">Looking north. Drag a plant nearer, farther, or sideways.</p>
         </div>
         <button type="button" onClick={toggleCamera} className="h-11 shrink-0 rounded-md border border-line px-3 text-sm">
           {camera === "on" ? "Close camera" : "Camera"}
@@ -146,13 +102,21 @@ export function LensView({ onClose }: { onClose: () => void }) {
       )}
       <div ref={wrapRef} className="relative min-h-0 flex-1">
         <video ref={videoRef} playsInline muted className={camera === "on" ? "absolute inset-0 h-full w-full object-cover" : "hidden"} />
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0 h-full w-full touch-none"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-        />
+        {size.w >= 2 && size.h >= 2 && (
+          <Suspense fallback={<p className="absolute inset-0 flex items-center justify-center text-sm text-muted">Loading preview…</p>}>
+            <YardPreview3D
+              lot={lot}
+              width={size.w}
+              height={size.h}
+              selectedPlantId={selected?.kind === "plant" ? selected.id : null}
+              live={live}
+              cameraOverlay={camera === "on"}
+              onPointerDownPlant={onPointerDownPlant}
+              onDragPlant={onDragPlant}
+              onDragEnd={onDragEnd}
+            />
+          </Suspense>
+        )}
       </div>
     </div>
   );

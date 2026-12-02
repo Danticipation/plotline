@@ -8,13 +8,14 @@ The plan is a top-down drawing, north up. Circles are mature spread, not nursery
 
 - Set a lot by name, size (feet or meters), soil, and city. Location can come from the browser and snaps to the nearest catalog city.
 - Start from a typical house, beds, and lawn, or draw your own.
-- Draw **beds**, **lawn**, **patio**, **path**, **water**, and the **house**. Drag to move them. North of a house is treated as shade.
-- Browse about 40 plants (trees, evergreens, shrubs, flowers, grasses, groundcovers, edibles). The rail is sorted by whether they belong in this climate.
+- Draw **beds**, **lawn**, **patio**, **path**, **water**, **driveway**, and buildings (**house**, **shop**, **shed**). Drag to move them. North of a house is treated as shade.
+- Browse 110 plants (trees, evergreens, shrubs, flowers, grasses, groundcovers, edibles). The rail is sorted by whether they belong in this climate.
 - Tap a plant to drop it in the best open spot, or drag it onto the plan. Positions snap to half a foot.
-- Open the **View** to see the same planting as an elevation. The camera, if you allow it, sits behind that drawing so you can stand in the yard and compare.
+- Open the **View** to see the same planting as an elevation, or as a 3D yard. The camera, if you allow it, sits behind the elevation so you can stand in the yard and compare.
+- Set a total budget in **Lot**. The bar estimates plants and hardscape on the device. **Suggest within budget** is a separate request and stays off unless the server enables it.
 - **Ask Plotline** for a short written layout and up to four suggested placements. The instant yes/no does not depend on that.
 
-Plans stay in this browser under the `plotline.v1` key. There is no account and no server copy of the lot.
+Sign in (Google, X, or email) to sync **one cloud lot** across devices. Guests still use `plotline.v1` in the browser. In **Lot** settings you can export a PNG or JSON backup, import a backup, and copy a **read-only share link** (`/s/...`).
 
 ## How a verdict is decided
 
@@ -34,7 +35,7 @@ The inspector states the reason in one sentence. The catalog and the rules live 
 
 **Ask** sends the current lot (place, zone, soil, spots, and what is already planted) to the xAI API and returns a short summary plus at most four moves. Suggested plants are limited to ones the climate rules do not already refuse. The model is `grok-4.5`.
 
-This needs `XAI_API_KEY` in the server environment. Without it, Ask says the assistant is unavailable. The yes / marginal / no under each plant still works.
+This needs `XAI_API_KEY` in the server environment. Without it, Ask says the assistant is unavailable. The yes / marginal / no under each plant still works. Signed-in free accounts get **3 Ask requests per day** (override with `ASK_DAILY_LIMIT`).
 
 ## Cities and plants
 
@@ -70,7 +71,7 @@ The dev server listens on port **8080**.
 
 Plant rows live in `data/plants.v1.json`. Edit that file and run `npm run plants:import` (or `npm run typecheck`, which imports first). Do not hand-edit `src/lib/plants.generated.ts`. Optional climate tags expand into avoid/caution; an explicit note on the row wins.
 
-The planner does not require a database. Auth and Postgres wiring in `src/lib` is unused by the lot itself.
+Guests can plan with no database. Sign-in, the cloud lot, Ask quota, and share links need Postgres (`DATABASE_URL`) and Better Auth.
 
 ### Layout
 

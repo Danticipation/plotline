@@ -242,7 +242,9 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
         const w = snapHalf(Math.abs(drag.x1 - drag.x0));
         const h = snapHalf(Math.abs(drag.y1 - drag.y0));
         draftRef.current = null;
-        if (w >= 3 && h >= 3) state.addSpot({ kind: drag.kind, x, y, w, h });
+        const minW = drag.kind === "driveway" ? 8 : 3;
+        const minH = 3;
+        if (w >= minW && h >= minH) state.addSpot({ kind: drag.kind, x, y, w, h });
       }
       paint();
     }

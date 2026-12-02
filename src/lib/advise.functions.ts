@@ -1,8 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
+import { consumeAskQuota, releaseAskQuota } from "@/lib/ask-quota.functions";
+import { authMiddleware } from "@/lib/auth/middleware";
 import { adviseAt, effectiveZone, plantsForPrompt } from "@/lib/advice";
 import { climateLabel, getPlace } from "@/lib/climate";
 import { getPlant } from "@/lib/plants";
-import type { Lot, Soil, Spot, SpotKind, Sun } from "@/lib/types";
+import {
+  isKnownSpotKind,
+  normalizeSpotKind,
+  type Lot,
+  Soil,
+  Spot,
+  SpotKind,
+  Sun,
+} from "@/lib/types";
 
 type AskSpot = {
   name: string;
@@ -30,8 +40,7 @@ export type AskInput = {
 export type AskMove = { plantId: string; name: string; xFt: number; yFt: number; note: string };
 
 export type AskResult =
-  | { ok: true; summary: string; moves: AskMove[] }
-  | { ok: false; error: string };
+  { ok: true; summary: string; moves: AskMove[] } | { ok: false; error: string };
 
 function isSoil(value: unknown): value is Soil {
   return value === "loam" || value === "clay" || value === "sand" || value === "unknown";
@@ -48,7 +57,10 @@ function validate(input: unknown): AskInput {
   if (!input || typeof input !== "object") throw new Error("Bad request");
   const data = input as Record<string, unknown>;
   if (typeof data.placeId !== "string" || !getPlace(data.placeId)) throw new Error("Unknown place");
-  if (data.zoneOverride != null && (typeof data.zoneOverride !== "string" || data.zoneOverride.length > 4)) {
+  if (
+    data.zoneOverride != null &&
+    (typeof data.zoneOverride !== "string" || data.zoneOverride.length > 4)
+  ) {
     throw new Error("Bad zone");
   }
   if (!isSoil(data.soil)) throw new Error("Bad soil");
@@ -61,16 +73,10 @@ function validate(input: unknown): AskInput {
     if (!spot || typeof spot !== "object") throw new Error("Bad spot");
     const row = spot as Record<string, unknown>;
     const kind = row.kind;
-    if (
-      kind !== "bed" &&
-      kind !== "lawn" &&
-      kind !== "patio" &&
-      kind !== "path" &&
-      kind !== "water" &&
-      kind !== "structure"
-    ) {
+    if (!isKnownSpotKind(kind)) {
       throw new Error("Bad spot");
     }
+    const spotKind = normalizeSpotKind(kind);
     const sun = row.sun;
     if (sun !== "full" && sun !== "part" && sun !== "shade") throw new Error("Bad sun");
     if (typeof row.name !== "string") throw new Error("Bad spot");
@@ -78,7 +84,7 @@ function validate(input: unknown): AskInput {
     const y = asNum(row.y, -50, 600);
     const w = asNum(row.w, 0, 600);
     const h = asNum(row.h, 0, 600);
-    return { name: row.name.slice(0, 40), kind, x, y, w, h, sun };
+    return { name: row.name.slice(0, 40), kind: spotKind, x, y, w, h, sun };
   });
   const placed: AskPlaced[] = data.placed.map((plant) => {
     if (!plant || typeof plant !== "object") throw new Error("Bad plant");
@@ -109,6 +115,8 @@ function asLot(input: AskInput): Lot {
     zoneOverride: input.zoneOverride,
     spots,
     placed: input.placed.map((plant, index) => ({ ...plant, id: `p${index}` })),
+    budgetTotalUsd: null,
+    budgetIncludesInstall: false,
   };
 }
 
@@ -118,7 +126,8 @@ function textOf(content: unknown) {
   return content
     .map((part) => {
       if (typeof part === "string") return part;
-      if (part && typeof part === "object" && "text" in part) return String((part as { text: unknown }).text);
+      if (part && typeof part === "object" && "text" in part)
+        return String((part as { text: unknown }).text);
       return "";
     })
     .join("");
@@ -155,13 +164,26 @@ function parseMoves(raw: string, lot: Lot): { summary: string; moves: AskMove[] 
 }
 
 export const askPlotline = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
   .validator(validate)
-  .handler(async ({ data }): Promise<AskResult> => {
+  .handler(async ({ data, context }): Promise<AskResult> => {
+    const quota = await consumeAskQuota(context.userId);
+    if (!quota.ok) return { ok: false, error: quota.error };
+
+    async function failAfterConsume(error: string): Promise<AskResult> {
+      await releaseAskQuota(context.userId);
+      return { ok: false, error };
+    }
+
     const apiKey = process.env.XAI_API_KEY;
-    if (!apiKey) return { ok: false, error: "The written layout needs the assistant, and it is not available right now." };
+    if (!apiKey) {
+      return failAfterConsume(
+        "The written layout needs the assistant, and it is not available right now.",
+      );
+    }
 
     const place = getPlace(data.placeId);
-    if (!place) return { ok: false, error: "Unknown place" };
+    if (!place) return failAfterConsume("Unknown place");
     const lot = asLot(data);
     const zone = effectiveZone(lot);
     const catalog = plantsForPrompt(lot)
@@ -171,7 +193,10 @@ export const askPlotline = createServerFn({ method: "POST" })
       )
       .join("\n");
     const spots = lot.spots
-      .map((spot) => `${spot.name} ${spot.kind} ${spot.sun} ${Math.round(spot.x)},${Math.round(spot.y)} ${Math.round(spot.w)}x${Math.round(spot.h)}`)
+      .map(
+        (spot) =>
+          `${spot.name} ${spot.kind} ${spot.sun} ${Math.round(spot.x)},${Math.round(spot.y)} ${Math.round(spot.w)}x${Math.round(spot.h)}`,
+      )
       .join("\n");
     const placed = lot.placed
       .map((plant) => {
@@ -212,17 +237,25 @@ ${catalog}`;
           messages: [{ role: "user", content: prompt }],
         }),
       });
-      if (!response.ok) return { ok: false, error: `The assistant did not answer (${response.status}). The yes or no on each plant still stands.` };
+      if (!response.ok) {
+        return failAfterConsume(
+          `The assistant did not answer (${response.status}). The yes or no on each plant still stands.`,
+        );
+      }
       const body = (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
       const text = textOf(body.choices?.[0]?.message?.content);
       const parsed = parseMoves(text, lot);
-      if (!parsed.summary) return { ok: false, error: "The layout came back empty. Try once more." };
+      if (!parsed.summary) return failAfterConsume("The layout came back empty. Try once more.");
       return { ok: true, summary: parsed.summary, moves: parsed.moves };
     } catch (error) {
       console.error("plotline ask failed", error);
       if (error instanceof Error && error.name === "TimeoutError") {
-        return { ok: false, error: "The layout took too long. The yes or no on each plant still stands." };
+        return failAfterConsume(
+          "The layout took too long. The yes or no on each plant still stands.",
+        );
       }
-      return { ok: false, error: "The assistant did not answer. The yes or no on each plant still stands." };
+      return failAfterConsume(
+        "The assistant did not answer. The yes or no on each plant still stands.",
+      );
     }
   });

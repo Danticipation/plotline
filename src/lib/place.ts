@@ -33,7 +33,7 @@ export function placeInBestSpot(plantId: string) {
     x = spot.x + ((col + 0.5) * spot.w) / cols;
     y = spot.y + Math.min(spot.h - 0.6, (row + 0.5) * Math.max(2.5, Math.min(spread, spot.h) * 0.45));
     if (tall && spot.kind === "lawn") {
-      const house = lot.spots.find((item) => item.kind === "structure");
+      const house = lot.spots.find((item) => item.kind === "house");
       if (house) {
         const clearance = Math.max(8, Math.min(16, spread * 0.45));
         const south = house.y + house.h + clearance;

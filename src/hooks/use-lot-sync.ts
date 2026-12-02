@@ -1,0 +1,215 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { authEnabled } from "@/lib/auth/client";
+import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { deleteLot, getLot, listLots, upsertLot } from "@/lib/lots.functions";
+import { currentLotPayload } from "@/lib/lot-payload";
+import { usePlot } from "@/lib/store";
+
+const DEBOUNCE_MS = 1500;
+const ACTIVE_LOT_KEY = "plotline.activeLotId";
+
+export function useLotSync() {
+  const { user, isPending } = useCurrentUserState();
+  const [importOffer, setImportOffer] = useState(false);
+  const syncReady = useRef(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bootstrapping = useRef(false);
+
+  const flushSave = useCallback(async () => {
+    if (!authEnabled || !user) return;
+    const state = usePlot.getState();
+    if (!state.cloudSync || !state.configured) return;
+    const payload = currentLotPayload();
+    try {
+      const record = await upsertLot({
+        data: {
+          id: state.activeLotId ?? undefined,
+          payload,
+        },
+      });
+      if (!state.activeLotId) {
+        usePlot.getState().setActiveLotId(record.id);
+        localStorage.setItem(ACTIVE_LOT_KEY, record.id);
+      }
+      const catalog = await listLots();
+      usePlot.getState().setLotSummaries(catalog);
+    } catch (error) {
+      console.error("lot sync failed", error);
+    }
+  }, [user]);
+
+  const scheduleSave = useCallback(() => {
+    if (!syncReady.current) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      void flushSave();
+    }, DEBOUNCE_MS);
+  }, [flushSave]);
+
+  const bootstrap = useCallback(async () => {
+    if (bootstrapping.current) return;
+    bootstrapping.current = true;
+    try {
+      const catalog = await listLots();
+      usePlot.getState().setLotSummaries(catalog);
+      usePlot.getState().setCloudSync(true);
+
+      if (catalog.length === 0) {
+        const local = usePlot.getState();
+        if (local.configured) {
+          setImportOffer(true);
+        }
+        syncReady.current = true;
+        return;
+      }
+
+      const preferred = localStorage.getItem(ACTIVE_LOT_KEY);
+      const activeId =
+        (preferred && catalog.some((item) => item.id === preferred) ? preferred : null) ?? catalog[0].id;
+      const record = await getLot({ data: { id: activeId } });
+      if (record) {
+        usePlot.getState().applyServerLot(record.id, record.payload);
+        localStorage.setItem(ACTIVE_LOT_KEY, record.id);
+      }
+      syncReady.current = true;
+    } catch (error) {
+      console.error("lot bootstrap failed", error);
+      usePlot.getState().setCloudSync(false);
+    } finally {
+      bootstrapping.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authEnabled) return;
+    if (isPending) return;
+    if (!user) {
+      syncReady.current = false;
+      usePlot.getState().setCloudSync(false);
+      return;
+    }
+    void bootstrap();
+  }, [authEnabled, bootstrap, isPending, user]);
+
+  useEffect(() => {
+    if (!authEnabled || !user) return;
+    return usePlot.subscribe((state, prev) => {
+      if (!state.cloudSync) return;
+      if (
+        state.lot === prev.lot &&
+        state.unit === prev.unit &&
+        state.configured === prev.configured
+      ) {
+        return;
+      }
+      scheduleSave();
+    });
+  }, [authEnabled, scheduleSave, user]);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, []);
+
+  const importLocalLot = useCallback(async () => {
+    const state = usePlot.getState();
+    if (!state.configured) {
+      setImportOffer(false);
+      return;
+    }
+    try {
+      const record = await upsertLot({
+        data: { payload: currentLotPayload() },
+      });
+      usePlot.getState().applyServerLot(record.id, record.payload);
+      localStorage.setItem(ACTIVE_LOT_KEY, record.id);
+      const catalog = await listLots();
+      usePlot.getState().setLotSummaries(catalog);
+      syncReady.current = true;
+    } catch (error) {
+      console.error("import lot failed", error);
+    } finally {
+      setImportOffer(false);
+    }
+  }, []);
+
+  const dismissImport = useCallback(() => {
+    setImportOffer(false);
+    syncReady.current = true;
+  }, []);
+
+  const switchLot = useCallback(async (id: string) => {
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+    await flushSave();
+    const record = await getLot({ data: { id } });
+    if (!record) return;
+    usePlot.getState().applyServerLot(record.id, record.payload);
+    localStorage.setItem(ACTIVE_LOT_KEY, record.id);
+  }, [flushSave]);
+
+  const createLot = useCallback(async () => {
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+    await flushSave();
+    const empty = {
+      configured: false,
+      unit: usePlot.getState().unit,
+      lot: {
+        name: "New lot",
+        widthFt: 60,
+        depthFt: 80,
+        soil: "loam" as const,
+        placeId: "corvallis",
+        zoneOverride: null,
+        spots: [],
+        placed: [],
+        budgetTotalUsd: null,
+        budgetIncludesInstall: false,
+      },
+    };
+    try {
+      const record = await upsertLot({ data: { payload: empty } });
+      usePlot.getState().applyServerLot(record.id, record.payload);
+      localStorage.setItem(ACTIVE_LOT_KEY, record.id);
+      const catalog = await listLots();
+      usePlot.getState().setLotSummaries(catalog);
+    } catch (error) {
+      console.error("create lot failed", error);
+      throw error;
+    }
+  }, [flushSave]);
+
+  const removeLot = useCallback(
+    async (id: string) => {
+      await deleteLot({ data: { id } });
+      const catalog = await listLots();
+      usePlot.getState().setLotSummaries(catalog);
+      const active = usePlot.getState().activeLotId;
+      if (active === id) {
+        if (catalog[0]) {
+          await switchLot(catalog[0].id);
+        } else {
+          usePlot.getState().reset();
+          usePlot.getState().setCloudSync(true);
+          syncReady.current = true;
+        }
+      }
+    },
+    [switchLot],
+  );
+
+  return {
+    importOffer,
+    importLocalLot,
+    dismissImport,
+    switchLot,
+    createLot,
+    removeLot,
+  };
+}

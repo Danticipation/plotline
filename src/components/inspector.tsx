@@ -5,6 +5,7 @@ import { formatFt } from "@/lib/format";
 import { KIND_LABEL, getPlant } from "@/lib/plants";
 import { usePlot } from "@/lib/store";
 import type { Sun, Verdict } from "@/lib/types";
+import { BudgetBar } from "@/components/budget-bar";
 import { Button } from "@/components/ui/button";
 
 const SUNS: { id: Sun; label: string }[] = [
@@ -46,7 +47,7 @@ export function VerdictBar({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-export function InspectorBody({ onAsk }: { onAsk: () => void }) {
+export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBudgetAsk?: () => void }) {
   const lot = usePlot((state) => state.lot);
   const unit = usePlot((state) => state.unit);
   const selected = usePlot((state) => state.selected);
@@ -110,7 +111,14 @@ export function InspectorBody({ onAsk }: { onAsk: () => void }) {
   if (selected?.kind === "spot") {
     const spot = lot.spots.find((item) => item.id === selected.id);
     if (!spot) return <p className="p-4 text-sm text-muted">That spot is gone.</p>;
-    const sunLocked = spot.kind === "structure" || spot.kind === "patio" || spot.kind === "path" || spot.kind === "water";
+    const sunLocked =
+      spot.kind === "house" ||
+      spot.kind === "shop" ||
+      spot.kind === "shed" ||
+      spot.kind === "patio" ||
+      spot.kind === "path" ||
+      spot.kind === "water" ||
+      spot.kind === "driveway";
     return (
       <div className="flex flex-col gap-4 p-4">
         <div>
@@ -157,6 +165,7 @@ export function InspectorBody({ onAsk }: { onAsk: () => void }) {
   const review = lotReview(lot);
   return (
     <div className="flex flex-col gap-4 p-4">
+      <BudgetBar />
       <div>
         <p className="text-xs tracking-wide text-muted uppercase">This lot</p>
         <h2 className="font-display text-3xl leading-tight">{lot.name}</h2>
@@ -200,6 +209,11 @@ export function InspectorBody({ onAsk }: { onAsk: () => void }) {
       <Button variant="primary" onClick={onAsk}>
         Ask Plotline
       </Button>
+      {onBudgetAsk && (
+        <Button variant="ghost" onClick={onBudgetAsk}>
+          Suggest within budget
+        </Button>
+      )}
     </div>
   );
 }

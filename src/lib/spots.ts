@@ -1,5 +1,5 @@
 import { clamp, snapHalf, uid } from "@/lib/format";
-import type { Lot, Spot, SpotKind, Sun } from "@/lib/types";
+import { isBuildingKind, type Lot, Spot, SpotKind, Sun } from "@/lib/types";
 
 const KIND_NAME: Record<SpotKind, string> = {
   bed: "Bed",
@@ -7,8 +7,15 @@ const KIND_NAME: Record<SpotKind, string> = {
   patio: "Patio",
   path: "Path",
   water: "Water",
-  structure: "House",
+  driveway: "Driveway",
+  house: "House",
+  shop: "Shop",
+  shed: "Shed",
 };
+
+function mainHouse(lot: Lot): Spot | undefined {
+  return lot.spots.find((spot) => spot.kind === "house") ?? lot.spots.find((spot) => isBuildingKind(spot.kind));
+}
 
 export function nextSpotName(lot: Lot, kind: SpotKind) {
   const count = lot.spots.filter((spot) => spot.kind === kind).length + 1;
@@ -17,10 +24,12 @@ export function nextSpotName(lot: Lot, kind: SpotKind) {
 }
 
 export function sunForNewSpot(lot: Lot, kind: SpotKind, x: number, y: number, w: number, h: number): Sun {
-  if (kind === "structure" || kind === "patio" || kind === "path" || kind === "water") return "full";
+  if (isBuildingKind(kind) || kind === "patio" || kind === "path" || kind === "water" || kind === "driveway") {
+    return "full";
+  }
   const cx = x + w / 2;
   const cy = y + h / 2;
-  const house = lot.spots.find((spot) => spot.kind === "structure");
+  const house = mainHouse(lot);
   if (!house) return kind === "lawn" ? "full" : "full";
   const overHouseX = cx >= house.x && cx <= house.x + house.w;
   if (overHouseX && cy < house.y) return "shade";
@@ -38,7 +47,7 @@ export function typicalSpots(width: number, depth: number): Spot[] {
   if (hy + houseH < depth - 6) {
     spots.push({
       id: uid(),
-      kind: "structure",
+      kind: "house",
       name: "House",
       x: hx,
       y: hy,

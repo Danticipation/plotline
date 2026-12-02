@@ -1,10 +1,18 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { X } from "lucide-react";
+import type { LotSyncApi } from "@/hooks/lot-sync-context";
 import { PLACES, getPlace } from "@/lib/climate";
+import { downloadDataUrl, renderPlanToDataUrl } from "@/lib/export-plan-png";
 import { fromDisplay, toDisplay } from "@/lib/format";
+import { downloadLotBackup, parseBackupText } from "@/lib/lot-backup";
+import { currentLotPayload } from "@/lib/lot-payload";
+import { FREE_LOT_LIMIT } from "@/lib/plotline-limits";
+import { createShare, revokeShare } from "@/lib/share.functions";
+import { upsertLot } from "@/lib/lots.functions";
 import { usePlot } from "@/lib/store";
 import type { Soil, Unit } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { SignedIn } from "@/lib/auth/gates";
 
 const SOILS: { id: Soil; label: string }[] = [
   { id: "loam", label: "Loam" },
@@ -15,8 +23,12 @@ const SOILS: { id: Soil; label: string }[] = [
 
 const ZONES = Array.from({ length: 9 }, (_, index) => [`${index + 3}a`, `${index + 3}b`]).flat();
 
-export function LotDialog({ onClose }: { onClose: () => void }) {
+export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?: LotSyncApi | null }) {
   const lot = usePlot((state) => state.lot);
+  const cloudSync = usePlot((state) => state.cloudSync);
+  const lotSummaries = usePlot((state) => state.lotSummaries);
+  const activeLotId = usePlot((state) => state.activeLotId);
+  const [lotError, setLotError] = useState("");
   const unit = usePlot((state) => state.unit);
   const setUnit = usePlot((state) => state.setUnit);
   const setLotMeta = usePlot((state) => state.setLotMeta);
@@ -28,8 +40,16 @@ export function LotDialog({ onClose }: { onClose: () => void }) {
   const [placeId, setPlaceId] = useState(lot.placeId);
   const [soil, setSoil] = useState<Soil>(lot.soil);
   const [zone, setZone] = useState(lot.zoneOverride ?? "");
+  const [budget, setBudget] = useState(
+    lot.budgetTotalUsd != null && lot.budgetTotalUsd > 0 ? String(lot.budgetTotalUsd) : "",
+  );
+  const [includeInstall, setIncludeInstall] = useState(lot.budgetIncludesInstall);
   const [confirmClear, setConfirmClear] = useState(false);
   const [error, setError] = useState("");
+  const [shareUrl, setShareUrl] = useState("");
+  const [shareBusy, setShareBusy] = useState(false);
+  const [importNote, setImportNote] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
   const place = getPlace(placeId);
 
   function apply() {
@@ -39,6 +59,11 @@ export function LotDialog({ onClose }: { onClose: () => void }) {
       setError("Keep each side between 10 and 400 feet.");
       return;
     }
+    const budgetParsed = budget.trim() === "" ? null : Number(budget.replace(/,/g, ""));
+    if (budgetParsed != null && (!Number.isFinite(budgetParsed) || budgetParsed < 0)) {
+      setError("Budget must be a positive number or blank.");
+      return;
+    }
     setLotMeta({
       name: name.trim() || "Back lot",
       widthFt: Math.round(widthFt * 2) / 2,
@@ -46,6 +71,8 @@ export function LotDialog({ onClose }: { onClose: () => void }) {
       placeId,
       soil,
       zoneOverride: zone || null,
+      budgetTotalUsd: budgetParsed,
+      budgetIncludesInstall: includeInstall,
     });
     onClose();
   }
@@ -68,6 +95,49 @@ export function LotDialog({ onClose }: { onClose: () => void }) {
             <X className="size-4" />
           </button>
         </div>
+        {cloudSync && lotSync && (
+          <div className="mt-4 space-y-2 border-b border-line pb-4">
+            {FREE_LOT_LIMIT === 1 && lotSummaries.length >= 1 ? (
+              <p className="text-sm text-muted">Your plan syncs to your account.</p>
+            ) : (
+              <>
+                <p className="text-sm font-medium">
+                  Your lots ({lotSummaries.length}/{FREE_LOT_LIMIT})
+                </p>
+                <ul className="max-h-32 space-y-1 overflow-y-auto">
+                  {lotSummaries.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => void lotSync.switchLot(item.id).then(onClose)}
+                        className={`w-full rounded-md px-3 py-2 text-left text-sm ${item.id === activeLotId ? "bg-ink text-paper" : "border border-line"}`}
+                      >
+                        {item.name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  variant="ghost"
+                  className="w-full"
+                  disabled={lotSummaries.length >= FREE_LOT_LIMIT}
+                  onClick={() => {
+                    setLotError("");
+                    void lotSync
+                      .createLot()
+                      .then(onClose)
+                      .catch((error: unknown) => {
+                        setLotError(error instanceof Error ? error.message : "Could not create lot.");
+                      });
+                  }}
+                >
+                  New lot
+                </Button>
+                {lotError && <p className="text-sm text-clay">{lotError}</p>}
+              </>
+            )}
+          </div>
+        )}
         <label className="mt-4 block text-sm">
           Name
           <input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-11 w-full rounded-md border border-line bg-paper px-3 outline-none focus:border-moss" />
@@ -107,6 +177,26 @@ export function LotDialog({ onClose }: { onClose: () => void }) {
             ))}
           </select>
         </label>
+        <label className="mt-4 block text-sm">
+          Total budget (USD)
+          <input
+            inputMode="decimal"
+            placeholder="Optional"
+            value={budget}
+            onChange={(event) => setBudget(event.target.value)}
+            className="mt-1 h-11 w-full rounded-md border border-line bg-paper px-3 tabular-nums outline-none focus:border-moss"
+          />
+        </label>
+        <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={includeInstall}
+            onChange={(event) => setIncludeInstall(event.target.checked)}
+            className="size-4 rounded border border-line"
+          />
+          Include typical install labor in the estimate
+        </label>
+        <p className="pt-1 text-xs text-muted">The budget bar updates as you add plants and hardscape. It does not call the assistant.</p>
         <div className="grid grid-cols-4 gap-1 pt-4">
           {SOILS.map((item) => (
             <button key={item.id} type="button" aria-pressed={soil === item.id} onClick={() => setSoil(item.id)} className={`h-11 rounded-md text-sm ${soil === item.id ? "bg-ink text-paper" : "border border-line"}`}>
@@ -116,6 +206,109 @@ export function LotDialog({ onClose }: { onClose: () => void }) {
         </div>
         {error && <p className="pt-3 text-sm text-clay">{error}</p>}
         <Button variant="primary" className="mt-4 w-full" onClick={apply}>Save the lot</Button>
+        <div className="mt-4 space-y-2 border-t border-line pt-4">
+          <p className="text-sm font-medium">Backup & share</p>
+          <Button
+            variant="ghost"
+            className="w-full"
+            onClick={() => {
+              const current = usePlot.getState().lot;
+              const dataUrl = renderPlanToDataUrl(current, unit);
+              const slug = current.name.trim().replace(/[^\w.-]+/g, "-") || "plotline-lot";
+              downloadDataUrl(dataUrl, `${slug}-plan.png`);
+            }}
+          >
+            Download plan (PNG)
+          </Button>
+          <Button variant="ghost" className="w-full" onClick={() => downloadLotBackup(currentLotPayload())}>
+            Download backup (JSON)
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              setImportNote("");
+              void file
+                .text()
+                .then(async (text) => {
+                  const payload = parseBackupText(text);
+                  const state = usePlot.getState();
+                  if (state.cloudSync) {
+                    const record = await upsertLot({
+                      data: {
+                        id: state.activeLotId ?? undefined,
+                        payload,
+                      },
+                    });
+                    state.applyServerLot(record.id, record.payload);
+                    setImportNote("Backup imported and saved to your account.");
+                  } else {
+                    usePlot.setState({
+                      cloudSync: false,
+                      activeLotId: null,
+                      configured: payload.configured,
+                      unit: payload.unit,
+                      lot: payload.lot,
+                      selected: null,
+                    });
+                    setImportNote("Backup imported on this device.");
+                  }
+                })
+                .catch(() => setImportNote("Could not read that file. Use a Plotline .json backup."));
+            }}
+          />
+          <Button variant="ghost" className="w-full" onClick={() => fileRef.current?.click()}>
+            Import backup (JSON)
+          </Button>
+          {importNote && <p className="text-sm text-muted">{importNote}</p>}
+          <SignedIn>
+            {activeLotId && (
+              <>
+                <Button
+                  variant="ghost"
+                  className="w-full"
+                  disabled={shareBusy}
+                  onClick={() => {
+                    setShareBusy(true);
+                    void createShare({ data: { lotId: activeLotId } })
+                      .then(({ token }) => {
+                        const url = `${window.location.origin}/s/${token}`;
+                        setShareUrl(url);
+                        void navigator.clipboard.writeText(url);
+                      })
+                      .catch(() => setShareUrl(""))
+                      .finally(() => setShareBusy(false));
+                  }}
+                >
+                  {shareBusy ? "Creating link…" : "Copy share link"}
+                </Button>
+                {shareUrl && (
+                  <p className="break-all text-xs text-muted">
+                    Link copied:{" "}
+                    <a href={shareUrl} className="text-moss underline">
+                      {shareUrl}
+                    </a>
+                  </p>
+                )}
+                <Button
+                  variant="ghost"
+                  className="w-full text-sm text-muted"
+                  onClick={() => {
+                    if (!activeLotId) return;
+                    void revokeShare({ data: { lotId: activeLotId } }).then(() => setShareUrl(""));
+                  }}
+                >
+                  Revoke share link
+                </Button>
+              </>
+            )}
+          </SignedIn>
+        </div>
         <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
           {confirmClear ? (
             <Button variant="clay" onClick={() => { clearPlants(); setConfirmClear(false); }}>Confirm, pull every plant</Button>
