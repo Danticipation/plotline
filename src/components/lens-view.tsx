@@ -88,7 +88,7 @@ export function LensView({ onClose }: { onClose: () => void }) {
       <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <div className="min-w-0 flex-1">
           <p className="font-display text-2xl leading-none">From the south edge</p>
-          <p className="text-xs text-muted">Looking north. Drag a plant nearer, farther, or sideways.</p>
+          <p className="text-xs text-muted">Drag empty ground to look around. Scroll or pinch to zoom. Drag a plant to move it.</p>
         </div>
         <button type="button" onClick={toggleCamera} className="h-11 shrink-0 rounded-md border border-line px-3 text-sm">
           {camera === "on" ? "Close camera" : "Camera"}
