@@ -211,14 +211,29 @@ export function useLotSync() {
   useEffect(() => {
     if (!authEnabled) return;
     if (isPending) return;
-    if (!user) {
-      syncReady.current = false;
-      usePlot.getState().setCloudSync(false);
-      setImportOffer(false);
-      setReplaceOffer(null);
-      return;
+    let cancelled = false;
+    const start = () => {
+      if (cancelled) return;
+      if (!user) {
+        syncReady.current = false;
+        usePlot.getState().setCloudSync(false);
+        setImportOffer(false);
+        setReplaceOffer(null);
+        return;
+      }
+      void bootstrap();
+    };
+    if (usePlot.persist.hasHydrated()) {
+      start();
+      return () => {
+        cancelled = true;
+      };
     }
-    void bootstrap();
+    const unsub = usePlot.persist.onFinishHydration(start);
+    return () => {
+      cancelled = true;
+      unsub();
+    };
   }, [authEnabled, bootstrap, isPending, user]);
 
   useEffect(() => {
