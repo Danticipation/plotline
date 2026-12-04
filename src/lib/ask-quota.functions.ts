@@ -37,22 +37,14 @@ export async function consumeAskQuota(
 
 export async function releaseAskQuota(userId: string, usageDate: string): Promise<void> {
   const sql = await getSql();
-  // One decrement. Do not match the consume snapshot: a later Ask changes
-  // count, and that compare skips the refund.
-  const decremented = await sql<{ count: number }>`
+  // One statement. A later consume can raise count; matching a snapshot or
+  // splitting update/delete lets the refund miss. A zero row is fine.
+  await sql`
     update ask_usage
     set count = count - 1
     where user_id = ${userId}
       and usage_date = ${usageDate}
-      and count > 1
-    returning count
-  `;
-  if (decremented.length > 0) return;
-  await sql`
-    delete from ask_usage
-    where user_id = ${userId}
-      and usage_date = ${usageDate}
-      and count = 1
+      and count > 0
   `;
 }
 export const getAskQuota = createServerFn({ method: "GET" })

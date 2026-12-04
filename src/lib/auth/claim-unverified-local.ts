@@ -11,6 +11,7 @@
  * are not trusted providers and must not implicitly attach onto an
  * already-verified account.
  */
+import { tryGetCurrentAuthEndpointContext } from "@better-auth/core/context";
 import { AsyncLocalStorage } from "node:async_hooks";
 
 /** Better Auth's provider id for email/password credentials. */
@@ -46,8 +47,16 @@ export type ParkedClaim = {
 
 type ClaimStore = { park?: ParkedClaim };
 
+const PARKED_CLAIM_KEY = "__plotlineParkedClaim";
+
+type ContextWithPark = {
+  [PARKED_CLAIM_KEY]?: ParkedClaim;
+};
+
 const claimAls = new AsyncLocalStorage<ClaimStore>();
 const inflightByEmail = new Map<string, ParkedClaim>();
+const inflightByUserId = new Map<string, ParkedClaim>();
+const restoreTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 export function oauthEmailIsVerified(emailVerified: unknown): boolean {
   return emailVerified === true || emailVerified === "true";
@@ -76,6 +85,66 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+function stashPark(park: ParkedClaim): void {
+  inflightByEmail.set(park.originalEmail, park);
+  inflightByUserId.set(park.oldUserId, park);
+  const store = claimAls.getStore();
+  if (store) store.park = park;
+  const endpoint = tryGetCurrentAuthEndpointContext();
+  if (endpoint?.context) {
+    (endpoint.context as ContextWithPark)[PARKED_CLAIM_KEY] = park;
+  }
+}
+
+function forgetPark(park: ParkedClaim): void {
+  inflightByEmail.delete(park.originalEmail);
+  inflightByUserId.delete(park.oldUserId);
+  cancelParkRestore(park.oldUserId);
+  const store = claimAls.getStore();
+  if (store?.park?.oldUserId === park.oldUserId) store.park = undefined;
+  const endpoint = tryGetCurrentAuthEndpointContext();
+  if (endpoint?.context) {
+    const ctx = endpoint.context as ContextWithPark;
+    if (ctx[PARKED_CLAIM_KEY]?.oldUserId === park.oldUserId) {
+      ctx[PARKED_CLAIM_KEY] = undefined;
+    }
+  }
+}
+
+export function cancelParkRestore(oldUserId: string): void {
+  const timer = restoreTimers.get(oldUserId);
+  if (!timer) return;
+  clearTimeout(timer);
+  restoreTimers.delete(oldUserId);
+}
+
+export function scheduleParkRestore(
+  adapter: ClaimAdapter,
+  oldUserId: string,
+): void {
+  cancelParkRestore(oldUserId);
+  const timer = setTimeout(() => {
+    restoreTimers.delete(oldUserId);
+    void restoreParkedUnverifiedUser(adapter, oldUserId);
+  }, 30_000);
+  restoreTimers.set(oldUserId, timer);
+}
+
+export function parkedClaimFromContext(ctx?: {
+  context?: unknown;
+}): ParkedClaim | undefined {
+  const fromArg = (ctx?.context as ContextWithPark | undefined)?.[
+    PARKED_CLAIM_KEY
+  ];
+  if (fromArg) return fromArg;
+  const endpoint = tryGetCurrentAuthEndpointContext();
+  const fromEndpoint = (endpoint?.context as ContextWithPark | undefined)?.[
+    PARKED_CLAIM_KEY
+  ];
+  if (fromEndpoint) return fromEndpoint;
+  return claimAls.getStore()?.park;
+}
+
 /** Frees `user.email` without deleting the row, so OAuth can create a new user. */
 export async function parkUnverifiedPasswordOnlyUser(
   adapter: ClaimAdapter,
@@ -101,18 +170,12 @@ export async function parkUnverifiedPasswordOnlyUser(
     originalEmail,
     parkedEmail,
   };
-  inflightByEmail.set(originalEmail, park);
-  const store = claimAls.getStore();
-  if (store) store.park = park;
+  stashPark(park);
   return park;
 }
 
 export function enterClaimAls(): void {
   claimAls.enterWith({});
-}
-
-export function parkedClaimEmailFromAls(): string | undefined {
-  return claimAls.getStore()?.park?.originalEmail;
 }
 
 /**
@@ -125,35 +188,36 @@ export async function completeClaimAfterOAuthUser(
   reassign: (fromUserId: string, toUserId: string) => Promise<void>,
 ): Promise<"completed" | "skipped"> {
   const email = normalizeEmail(newUser.email);
-  const park = inflightByEmail.get(email) ?? claimAls.getStore()?.park;
+  const park =
+    inflightByEmail.get(email) ??
+    parkedClaimFromContext() ??
+    inflightByUserId.get(newUser.id);
   if (!park || park.originalEmail !== email) return "skipped";
   if (park.oldUserId === newUser.id) {
-    inflightByEmail.delete(email);
+    forgetPark(park);
     return "skipped";
   }
   await reassign(park.oldUserId, newUser.id);
   await adapter.deleteUser(park.oldUserId);
-  inflightByEmail.delete(email);
-  const store = claimAls.getStore();
-  if (store?.park?.originalEmail === email) store.park = undefined;
+  forgetPark(park);
   return "completed";
 }
 
 /** OAuth did not finish: put the original email back and keep lots. */
 export async function restoreParkedUnverifiedUser(
   adapter: ClaimAdapter,
-  email: string,
+  oldUserId: string,
 ): Promise<"restored" | "skipped"> {
-  const originalEmail = normalizeEmail(email);
-  const park = inflightByEmail.get(originalEmail) ?? claimAls.getStore()?.park;
-  if (!park || park.originalEmail !== originalEmail) return "skipped";
+  const park = inflightByUserId.get(oldUserId);
+  if (!park || park.oldUserId !== oldUserId) return "skipped";
   await adapter.updateUser(park.oldUserId, { email: park.originalEmail });
-  inflightByEmail.delete(originalEmail);
-  const store = claimAls.getStore();
-  if (store?.park?.originalEmail === originalEmail) store.park = undefined;
+  forgetPark(park);
   return "restored";
 }
 
 export function clearInflightClaimsForTests(): void {
+  for (const timer of restoreTimers.values()) clearTimeout(timer);
+  restoreTimers.clear();
   inflightByEmail.clear();
+  inflightByUserId.clear();
 }

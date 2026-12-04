@@ -287,10 +287,12 @@ export function gateIdentitySessions() {
 
             const userInfo = gateIdentityUserInfo(identity);
             const adapter = ctx.context.internalAdapter as ClaimAdapter;
+            const park =
+              userInfo.email && oauthEmailIsVerified(userInfo.emailVerified)
+                ? await parkUnverifiedPasswordOnlyUser(adapter, userInfo.email)
+                : null;
+            let createdUser: { id: string; email: string } | null = null;
             try {
-              if (userInfo.email && oauthEmailIsVerified(userInfo.emailVerified)) {
-                await parkUnverifiedPasswordOnlyUser(adapter, userInfo.email);
-              }
               const result = await handleOAuthUserInfo(ctx, {
                 userInfo,
                 account: {
@@ -300,8 +302,8 @@ export function gateIdentitySessions() {
                 } as GateAccount,
               });
               if (result.error || !result.data) {
-                if (userInfo.email) {
-                  await restoreParkedUnverifiedUser(adapter, userInfo.email);
+                if (park) {
+                  await restoreParkedUnverifiedUser(adapter, park.oldUserId);
                 }
                 console.error(`${LOG} handleOAuthUserInfo failed`, {
                   error: result.error,
@@ -310,9 +312,10 @@ export function gateIdentitySessions() {
                 });
                 return;
               }
+              createdUser = result.data.user;
               await completeClaimAfterOAuthUser(
                 adapter,
-                result.data.user,
+                createdUser,
                 reassignPlotlineUserRows,
               );
 
@@ -349,15 +352,45 @@ export function gateIdentitySessions() {
               removeRequestCookie(headers, sessionDataCookie.name);
               return { context: { headers } };
             } catch (err) {
-              if (userInfo.email) {
-                await restoreParkedUnverifiedUser(adapter, userInfo.email).catch(
-                  (restoreErr) => {
+              if (createdUser) {
+                await completeClaimAfterOAuthUser(
+                  adapter,
+                  createdUser,
+                  reassignPlotlineUserRows,
+                ).catch((completeErr) => {
+                  console.error(
+                    `${LOG} completeClaimAfterOAuthUser failed`,
+                    completeErr,
+                  );
+                });
+              } else if (park) {
+                const occupant = userInfo.email
+                  ? await adapter
+                      .findUserByEmail(userInfo.email, { includeAccounts: true })
+                      .catch(() => null)
+                  : null;
+                if (occupant && occupant.user.id !== park.oldUserId) {
+                  await completeClaimAfterOAuthUser(
+                    adapter,
+                    { id: occupant.user.id, email: park.originalEmail },
+                    reassignPlotlineUserRows,
+                  ).catch((completeErr) => {
+                    console.error(
+                      `${LOG} completeClaimAfterOAuthUser failed`,
+                      completeErr,
+                    );
+                  });
+                } else {
+                  await restoreParkedUnverifiedUser(
+                    adapter,
+                    park.oldUserId,
+                  ).catch((restoreErr) => {
                     console.error(
                       `${LOG} restoreParkedUnverifiedUser failed`,
                       restoreErr,
                     );
-                  },
-                );
+                  });
+                }
               }
               console.error(`${LOG} gate identity session hook threw`, err);
               return;

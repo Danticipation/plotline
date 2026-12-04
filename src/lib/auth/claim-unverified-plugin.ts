@@ -5,9 +5,10 @@ import {
   completeClaimAfterOAuthUser,
   enterClaimAls,
   oauthEmailIsVerified,
-  parkedClaimEmailFromAls,
+  parkedClaimFromContext,
   parkUnverifiedPasswordOnlyUser,
   restoreParkedUnverifiedUser,
+  scheduleParkRestore,
   type ClaimAdapter,
 } from "./claim-unverified-local";
 import { reassignPlotlineUserRows } from "./claim-unverified-rows";
@@ -25,12 +26,7 @@ function wrapGetUserInfo<TArgs extends unknown[]>(
     const user = result?.user;
     if (user?.email && oauthEmailIsVerified(user.emailVerified)) {
       const park = await parkUnverifiedPasswordOnlyUser(adapter, user.email);
-      if (park) {
-        const timer = setTimeout(() => {
-          void restoreParkedUnverifiedUser(adapter, park.originalEmail);
-        }, 30_000);
-        timer.unref?.();
-      }
+      if (park) scheduleParkRestore(adapter, park.oldUserId);
     }
     return result;
   };
@@ -116,8 +112,10 @@ export function claimUnverifiedLocalOnVerifiedOAuth(): BetterAuthPlugin {
               await finishClaim(adapter, newUser);
               return;
             }
-            const email = parkedClaimEmailFromAls();
-            if (email) await restoreParkedUnverifiedUser(adapter, email);
+            const park = parkedClaimFromContext(ctx);
+            if (park) {
+              await restoreParkedUnverifiedUser(adapter, park.oldUserId);
+            }
           }),
         },
       ],

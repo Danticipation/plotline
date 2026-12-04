@@ -187,12 +187,27 @@ describe("park, complete, restore", () => {
     assert.ok(
       await parkUnverifiedPasswordOnlyUser(adapter, "owner@example.com"),
     );
-    assert.equal(
-      await restoreParkedUnverifiedUser(adapter, "owner@example.com"),
-      "restored",
-    );
+    assert.equal(await restoreParkedUnverifiedUser(adapter, "u-1"), "restored");
     assert.equal(adapter.emails["u-1"], "owner@example.com");
     assert.deepEqual(adapter.deleted, []);
+  });
+
+  it("restores by parked user id and does not unpark a different stub", async () => {
+    const first = fakeAdapter({
+      user: { id: "u-1", emailVerified: false, email: "one@example.com" },
+      accounts: [{ id: "a-1", providerId: PASSWORD_PROVIDER_ID }],
+    });
+    const second = fakeAdapter({
+      user: { id: "u-2", emailVerified: false, email: "two@example.com" },
+      accounts: [{ id: "a-2", providerId: PASSWORD_PROVIDER_ID }],
+    });
+    assert.ok(await parkUnverifiedPasswordOnlyUser(first, "one@example.com"));
+    assert.ok(await parkUnverifiedPasswordOnlyUser(second, "two@example.com"));
+    assert.equal(await restoreParkedUnverifiedUser(first, "u-1"), "restored");
+    assert.equal(first.emails["u-1"], "one@example.com");
+    assert.equal(second.emails["u-2"], parkedEmailFor("u-2"));
+    assert.equal(await restoreParkedUnverifiedUser(second, "u-2"), "restored");
+    assert.equal(second.emails["u-2"], "two@example.com");
   });
 
   it("does not complete onto a verified local user that was never parked", async () => {
