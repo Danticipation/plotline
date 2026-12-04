@@ -20,7 +20,7 @@
  * `process.env`, which is why the merge has to happen before Vite starts.
  */
 import { spawn } from "node:child_process";
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -104,14 +104,32 @@ export function isMainModule(moduleUrl) {
   }
 }
 
+/**
+ * What to pass to `spawn`. On Windows, bare names like `vite` resolve to
+ * `ENOENT` because Node does not execute `node_modules/.bin/*.cmd` shims
+ * without `shell: true`; invoke the package entry with `node` instead.
+ */
+export function resolveSpawn(command, args, root) {
+  if (command !== "vite") {
+    return { command, args };
+  }
+  const viteJs = join(root, "node_modules", "vite", "bin", "vite.js");
+  if (existsSync(viteJs)) {
+    return { command: process.execPath, args: [viteJs, ...args] };
+  }
+  return { command, args };
+}
+
 function main(argv) {
   const [command, ...args] = argv;
   if (!command) {
     console.error("usage: node scripts/with-app-env.mjs <command> [args…]");
     process.exit(2);
   }
-  const env = mergeAppEnv(readAppEnv(projectRoot()), process.env);
-  const child = spawn(command, args, { stdio: "inherit", env });
+  const root = projectRoot();
+  const env = mergeAppEnv(readAppEnv(root), process.env);
+  const target = resolveSpawn(command, args, root);
+  const child = spawn(target.command, target.args, { stdio: "inherit", env });
   // The dev server is long-running and is stopped by signalling this wrapper.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
     process.on(signal, () => child.kill(signal));

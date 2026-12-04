@@ -36,6 +36,7 @@ import { getCookie } from "@tanstack/react-start/server";
 import { randomBytes } from "node:crypto";
 import { Pool } from "pg";
 import { ensureDbReady, getPglite } from "../db";
+import { claimUnverifiedLocalOnVerifiedOAuth } from "./claim-unverified-plugin";
 import { emailAndPasswordEnabled } from "./email-password";
 import { GATE_PROVIDER_ID, gateIdentitySessions } from "./gate-session.server";
 import { GROK_PROVIDERS } from "./providers";
@@ -184,23 +185,30 @@ export const auth = betterAuth({
   // local loopback variants, or clients get "Invalid origin".
   trustedOrigins,
 
-  // Encrypt broker-issued OAuth tokens at rest, and treat the broker's upstreams
-  // as trusted first-party identities. The broker owns identity and X emails are
-  // synthetic/unverified, so WITHOUT this a login can fail with
-  // `account_not_linked` (Better Auth refuses to attach an untrusted, unverified
-  // identity to an existing user). Google and X carry DISTINCT emails, so this
-  // never merges them into one user — they stay separate identities.
+  // Encrypt broker-issued OAuth tokens at rest.
+  //
+  // Email/password sign-up persists `emailVerified: false` (no mailer is
+  // configured). Implicit linking must not attach Google, X, or the gate to
+  // a *verified* local user, and must not leave a password on that account
+  // after OAuth: an attacker who pre-registers the victim's address would
+  // keep password access after the victim signs in, including cloud lots and
+  // Ask quota. `requireLocalEmailVerified` is Better Auth's default for this
+  // reason; Google and X are not trusted providers.
+  //
+  // The unverified password-only occupancy is the exception:
+  // `claimUnverifiedLocalOnVerifiedOAuth` parks that stub's email so a
+  // verified Google, X, or gate sign-in can create a new user, then moves
+  // lots / shares / Ask usage onto the new id and deletes the old password
+  // row. If sign-in does not finish, the stub and its lots stay. First-time
+  // sign-in and return visits (same provider account id) do not use this
+  // path. The gate stays trusted because its token is first-party; Google/X
+  // still cannot implicitly attach onto a verified local user.
   account: {
     encryptOAuthTokens: true,
     accountLinking: {
       enabled: true,
-      trustedProviders: [
-        ...GROK_PROVIDERS.map((p) => p.providerId),
-        GATE_PROVIDER_ID,
-      ],
-      // X's synthetic email is never "verified", so don't gate linking on the
-      // local user's email-verified state.
-      requireLocalEmailVerified: false,
+      trustedProviders: [GATE_PROVIDER_ID],
+      requireLocalEmailVerified: true,
     },
   },
 
@@ -237,6 +245,8 @@ export const auth = betterAuth({
     // One genericOAuth provider per upstream (when auth is on), all federating
     // to the broker with the SAME client and differing only by the `idp` hint.
     ...(grokOAuthPlugin ? [grokOAuthPlugin] : []),
+    // After genericOAuth so Google/X `getUserInfo` is registered to wrap.
+    claimUnverifiedLocalOnVerifiedOAuth(),
 
     // Accept `Authorization: Bearer <session-token>` as an alternative to the
     // cookie. Needed for the LIVE PREVIEW: the app runs in an embedded iframe

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { Link } from "@tanstack/react-router";
 import { Camera, Ruler, Sparkles } from "lucide-react";
+import { LotSyncProvider, useLotSyncApi } from "@/hooks/lot-sync-context";
+import { SignedIn, SignedOut, UserButton } from "@/lib/auth/gates";
 import { effectiveZone } from "@/lib/advice";
 import { getPlace } from "@/lib/climate";
 import { getPlant } from "@/lib/plants";
@@ -8,6 +11,8 @@ import { snapHalf } from "@/lib/format";
 import { usePlot } from "@/lib/store";
 import type { Tool } from "@/lib/types";
 import { AskPanel } from "@/components/ask-panel";
+import { BudgetAskPanel } from "@/components/budget-ask-panel";
+import { BudgetBar } from "@/components/budget-bar";
 import { InspectorBody, VerdictBar } from "@/components/inspector";
 import { LensView } from "@/components/lens-view";
 import { LotDialog } from "@/components/lot-dialog";
@@ -16,13 +21,16 @@ import { PlantMark } from "@/components/plant-mark";
 import { PlantRail } from "@/components/plant-rail";
 import { SetupScreen } from "@/components/setup-screen";
 import {
+  Car,
   Droplets,
   Flower2,
   Grid3x3,
-  House,
+  Home,
   Minus,
   MousePointer2,
   Square,
+  Warehouse,
+  Box,
 } from "lucide-react";
 
 const TOOLS: { id: Tool; label: string; icon: typeof MousePointer2 }[] = [
@@ -31,15 +39,22 @@ const TOOLS: { id: Tool; label: string; icon: typeof MousePointer2 }[] = [
   { id: "lawn", label: "Lawn", icon: Grid3x3 },
   { id: "patio", label: "Patio", icon: Square },
   { id: "path", label: "Path", icon: Minus },
+  { id: "driveway", label: "Driveway", icon: Car },
   { id: "water", label: "Water", icon: Droplets },
-  { id: "structure", label: "House", icon: House },
+  { id: "house", label: "House", icon: Home },
+  { id: "shop", label: "Shop", icon: Warehouse },
+  { id: "shed", label: "Shed", icon: Box },
 ];
 
 export function StudioGate() {
   useEffect(() => {
     void usePlot.persist.rehydrate();
   }, []);
-  return <Studio />;
+  return (
+    <LotSyncProvider>
+      <Studio />
+    </LotSyncProvider>
+  );
 }
 
 function Studio() {
@@ -49,12 +64,14 @@ function Studio() {
 }
 
 function Planner() {
+  const lotSync = useLotSyncApi();
   const lot = usePlot((state) => state.lot);
   const planRef = useRef<PlanHandle>(null);
   const [tool, setTool] = useState<Tool>("select");
   const [lifting, setLifting] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [ask, setAsk] = useState(false);
+  const [budgetAsk, setBudgetAsk] = useState(false);
   const [lens, setLens] = useState(false);
   const [lotOpen, setLotOpen] = useState(false);
   const [ghost, setGhost] = useState<{ plantId: string; px: number; py: number } | null>(null);
@@ -140,6 +157,17 @@ function Planner() {
           <Sparkles className="size-4" />
           <span className="hidden sm:inline">Ask</span>
         </button>
+        <SignedIn>
+          <UserButton />
+        </SignedIn>
+        <SignedOut>
+          <Link
+            to="/login"
+            className="inline-flex h-11 items-center rounded-md border border-line px-3 text-sm"
+          >
+            Sign in
+          </Link>
+        </SignedOut>
       </header>
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <PlantRail lifting={lifting} onPlantPointerDown={onPlantPointerDown} />
@@ -164,10 +192,11 @@ function Planner() {
           </div>
           {tool !== "select" && <p className="px-3 pb-1 text-xs text-muted">Drag a rectangle on the lot. North is up.</p>}
           <PlanCanvas ref={planRef} tool={tool} preview={preview} onLift={setLifting} />
+          <BudgetBar compact />
           <VerdictBar onOpen={() => setSheet(true)} />
         </div>
         <aside className="hidden min-h-0 w-80 shrink-0 overflow-y-auto border-l border-line xl:order-3 xl:flex xl:flex-col">
-          <InspectorBody onAsk={() => setAsk(true)} />
+          <InspectorBody onAsk={() => setAsk(true)} onBudgetAsk={() => setBudgetAsk(true)} />
         </aside>
       </div>
       {sheet && (
@@ -179,13 +208,64 @@ function Planner() {
                 Close
               </button>
             </div>
-            <InspectorBody onAsk={() => { setSheet(false); setAsk(true); }} />
+            <InspectorBody
+              onAsk={() => {
+                setSheet(false);
+                setAsk(true);
+              }}
+              onBudgetAsk={() => {
+                setSheet(false);
+                setBudgetAsk(true);
+              }}
+            />
           </div>
         </div>
       )}
       {ask && <AskPanel onClose={() => setAsk(false)} />}
+      {budgetAsk && <BudgetAskPanel onClose={() => setBudgetAsk(false)} />}
       {lens && <LensView onClose={() => setLens(false)} />}
-      {lotOpen && <LotDialog onClose={() => setLotOpen(false)} />}
+      {lotOpen && <LotDialog onClose={() => setLotOpen(false)} lotSync={lotSync} />}
+      {lotSync?.importOffer && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="import-title">
+          <div className="w-full max-w-md space-y-4 border border-line bg-paper p-5 sm:rounded-lg">
+            <h2 id="import-title" className="font-display text-2xl">Save this lot to your account?</h2>
+            <p className="text-sm text-muted">You have a lot on this device that is not in the cloud yet.</p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                className="h-11 flex-1 rounded-md bg-moss text-sm text-paper"
+                onClick={() => void lotSync.importLocalLot()}
+              >
+                Import lot
+              </button>
+              <button type="button" className="h-11 flex-1 rounded-md border border-line text-sm" onClick={lotSync.dismissImport}>
+                Not now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {lotSync?.replaceOffer && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="replace-title">
+          <div className="w-full max-w-md space-y-4 border border-line bg-paper p-5 sm:rounded-lg">
+            <h2 id="replace-title" className="font-display text-2xl">This device has a different lot</h2>
+            <p className="text-sm text-muted">
+              Your account already has "{lotSync.replaceOffer.name}". Keep the plan on this device, or open the saved one. Keeping this device replaces that saved lot. Not now leaves this plan here and does not upload it.
+            </p>
+            <div className="flex flex-col gap-2">
+              <button type="button" className="h-11 rounded-md bg-moss text-sm text-paper" onClick={() => void lotSync.keepDeviceLot()}>
+                Keep this device
+              </button>
+              <button type="button" className="h-11 rounded-md border border-line text-sm" onClick={() => void lotSync.useAccountLot()}>
+                Open saved lot
+              </button>
+              <button type="button" className="h-11 rounded-md border border-line text-sm" onClick={lotSync.dismissReplace}>
+                Not now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {ghost && ghostPlant && (
         <div className="pointer-events-none fixed z-50 flex items-center gap-2 rounded-md border border-ink bg-paper px-2 py-1 text-sm" style={{ left: ghost.px + 14, top: ghost.py + 14 }}>
           <PlantMark kind={ghostPlant.kind} className="size-7" />

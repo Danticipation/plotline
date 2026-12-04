@@ -2,7 +2,9 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { snapHalf, uid } from "@/lib/format";
 import { nextSpotName, sunForNewSpot, typicalSpots } from "@/lib/spots";
-import type { Lot, Selection, Soil, SpotKind, Unit } from "@/lib/types";
+import type { LotPayload } from "@/lib/lot-schema";
+import type { LotSummary } from "@/lib/lots.functions";
+import { normalizeSpotKind, type Lot, Selection, Soil, SpotKind, Unit } from "@/lib/types";
 
 export type ConfigureInput = {
   name: string;
@@ -19,6 +21,9 @@ type PlotState = {
   unit: Unit;
   lot: Lot;
   selected: Selection;
+  activeLotId: string | null;
+  cloudSync: boolean;
+  lotSummaries: LotSummary[];
   configure: (input: ConfigureInput) => void;
   setUnit: (unit: Unit) => void;
   select: (selected: Selection) => void;
@@ -29,10 +34,21 @@ type PlotState = {
   updateSpot: (id: string, patch: Partial<Lot["spots"][number]>) => void;
   moveSpot: (id: string, x: number, y: number) => void;
   removeSpot: (id: string) => void;
-  setLotMeta: (patch: Partial<Pick<Lot, "name" | "widthFt" | "depthFt" | "soil" | "placeId" | "zoneOverride">>) => void;
+  setLotMeta: (
+    patch: Partial<
+      Pick<
+        Lot,
+        "name" | "widthFt" | "depthFt" | "soil" | "placeId" | "zoneOverride" | "budgetTotalUsd" | "budgetIncludesInstall"
+      >
+    >,
+  ) => void;
   addPlacements: (items: { plantId: string; x: number; y: number }[]) => void;
   clearPlants: () => void;
   reset: () => void;
+  applyServerLot: (id: string, payload: LotPayload) => void;
+  setLotSummaries: (items: LotSummary[]) => void;
+  setActiveLotId: (id: string | null) => void;
+  setCloudSync: (enabled: boolean) => void;
 };
 
 const emptyLot = (): Lot => ({
@@ -44,6 +60,8 @@ const emptyLot = (): Lot => ({
   zoneOverride: null,
   spots: [],
   placed: [],
+  budgetTotalUsd: null,
+  budgetIncludesInstall: false,
 });
 
 export const usePlot = create<PlotState>()(
@@ -53,6 +71,9 @@ export const usePlot = create<PlotState>()(
       unit: "ft",
       lot: emptyLot(),
       selected: null,
+      activeLotId: null,
+      cloudSync: false,
+      lotSummaries: [],
       configure: (input) =>
         set({
           configured: true,
@@ -67,6 +88,8 @@ export const usePlot = create<PlotState>()(
             zoneOverride: null,
             spots: input.typical ? typicalSpots(input.widthFt, input.depthFt) : [],
             placed: [],
+            budgetTotalUsd: null,
+            budgetIncludesInstall: false,
           },
         }),
       setUnit: (unit) => set({ unit }),
@@ -178,8 +201,47 @@ export const usePlot = create<PlotState>()(
           lot: { ...state.lot, placed: [] },
           selected: state.selected?.kind === "plant" ? null : state.selected,
         })),
-      reset: () => set({ configured: false, selected: null, lot: emptyLot() }),
+      reset: () =>
+        set((state) => {
+          const keepBoundId = state.cloudSync && state.activeLotId != null;
+          return {
+            configured: false,
+            selected: null,
+            lot: emptyLot(),
+            activeLotId: keepBoundId ? state.activeLotId : null,
+            cloudSync: state.cloudSync,
+          };
+        }),
+      applyServerLot: (id, payload) =>
+        set({
+          activeLotId: id,
+          cloudSync: true,
+          configured: payload.configured,
+          unit: payload.unit,
+          lot: payload.lot,
+          selected: null,
+        }),
+      setLotSummaries: (items) => set({ lotSummaries: items }),
+      setActiveLotId: (id) => set({ activeLotId: id }),
+      setCloudSync: (enabled) => set({ cloudSync: enabled }),
     }),
-    { name: "plotline.v1", skipHydration: true },
+    {
+      name: "plotline.v1",
+      version: 2,
+      skipHydration: true,
+      migrate: (persisted, fromVersion) => {
+        const state = persisted as { lot?: Lot };
+        if (fromVersion < 2 && state.lot?.spots) {
+          state.lot = {
+            ...state.lot,
+            spots: state.lot.spots.map((spot) => ({
+              ...spot,
+              kind: normalizeSpotKind(spot.kind as SpotKind | "structure"),
+            })),
+          };
+        }
+        return persisted as typeof persisted;
+      },
+    },
   ),
 );

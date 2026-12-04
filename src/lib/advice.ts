@@ -1,6 +1,16 @@
 import { climateLabel, getPlace, zoneRank } from "@/lib/climate";
 import { PLANTS, getPlant, type Plant } from "@/lib/plants";
-import type { Lot, PlantKind, Placed, Spot, SpotKind, Sun, Verdict } from "@/lib/types";
+import {
+  isBuildingKind,
+  isNoPlantSpotKind,
+  type Lot,
+  type PlantKind,
+  type Placed,
+  type Spot,
+  type SpotKind,
+  type Sun,
+  type Verdict,
+} from "@/lib/types";
 
 export type Advice = {
   verdict: Verdict;
@@ -32,7 +42,7 @@ function sunHere(lot: Lot, x: number, y: number): { sun: Sun; spot: Spot | null 
   if (spot && (spot.kind === "bed" || spot.kind === "lawn")) return { sun: spot.sun, spot };
   if (spot) return { sun: spot.sun, spot };
   for (const structure of lot.spots) {
-    if (structure.kind !== "structure") continue;
+    if (structure.kind !== "house") continue;
     const northBand =
       x >= structure.x &&
       x <= structure.x + structure.w &&
@@ -59,13 +69,19 @@ function sunIssue(need: Sun, site: Sun): Issue | null {
     return { level: "no", text: "It wants shade. Full sun here will scorch it." };
   }
   if (need === "full" && site === "part") {
-    return { level: "marginal", text: "It prefers full sun. Part shade slows it. It does not kill it." };
+    return {
+      level: "marginal",
+      text: "It prefers full sun. Part shade slows it. It does not kill it.",
+    };
   }
   if (need === "shade" && site === "part") {
     return { level: "marginal", text: "It prefers deeper shade than this part-sun spot." };
   }
   if (need === "part" && site === "full") {
-    return { level: "marginal", text: "Part shade is the sweet spot. Full sun here is a little harsh." };
+    return {
+      level: "marginal",
+      text: "Part shade is the sweet spot. Full sun here is a little harsh.",
+    };
   }
   if (need === "part" && site === "shade") {
     return { level: "marginal", text: "It will live in shade, and flower better with some sun." };
@@ -261,10 +277,20 @@ function spreadPlants(plants: readonly Plant[], count: number): Plant[] {
 }
 
 function woody(plant: Plant) {
-  return plant.kind === "tree" || plant.kind === "evergreen" || (plant.kind === "edible" && plant.heightFt >= 8);
+  return (
+    plant.kind === "tree" ||
+    plant.kind === "evergreen" ||
+    (plant.kind === "edible" && plant.heightFt >= 8)
+  );
 }
 
-export function adviseAt(plantId: string, x: number, y: number, lot: Lot, ignoreId?: string): Advice | null {
+export function adviseAt(
+  plantId: string,
+  x: number,
+  y: number,
+  lot: Lot,
+  ignoreId?: string,
+): Advice | null {
   const plant = getPlant(plantId);
   const place = getPlace(lot.placeId);
   if (!plant || !place) return null;
@@ -276,7 +302,7 @@ export function adviseAt(plantId: string, x: number, y: number, lot: Lot, ignore
     issues.push({ level: "no", text: "The trunk is off the property." });
   }
 
-  if (spot && (spot.kind === "structure" || spot.kind === "patio" || spot.kind === "path" || spot.kind === "water")) {
+  if (spot && isNoPlantSpotKind(spot.kind)) {
     issues.push({
       level: "no",
       text: `That's the ${spot.name.toLowerCase()}, not soil. Pull it back into a bed.`,
@@ -302,7 +328,7 @@ export function adviseAt(plantId: string, x: number, y: number, lot: Lot, ignore
 
   if (woody(plant)) {
     for (const structure of lot.spots) {
-      if (structure.kind !== "structure") continue;
+      if (!isBuildingKind(structure.kind)) continue;
       const dist = distToRect(x, y, structure);
       const min = Math.max(6, Math.min(16, plant.spreadFt * 0.45));
       if (dist > 0.4 && dist < min * 0.65) {
@@ -332,7 +358,7 @@ export function adviseAt(plantId: string, x: number, y: number, lot: Lot, ignore
     if (!neighbor) continue;
     const dist = Math.hypot(other.x - x, other.y - y);
     if (!nearest || dist < nearest.feet) nearest = { name: neighbor.name, feet: dist };
-    const need = ((radius + neighbor.spreadFt / 2) * (strict ? 0.85 : 0.5));
+    const need = (radius + neighbor.spreadFt / 2) * (strict ? 0.85 : 0.5);
     if (dist < need * 0.6 && strict) {
       const issue: Issue = {
         level: "no",

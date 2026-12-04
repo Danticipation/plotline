@@ -17,7 +17,54 @@ export type PlantKind =
   | "grass"
   | "ground"
   | "edible";
-export type SpotKind = "bed" | "lawn" | "patio" | "path" | "water" | "structure";
+export type BuildingSpotKind = "house" | "shop" | "shed";
+export type SpotKind =
+  | "bed"
+  | "lawn"
+  | "patio"
+  | "path"
+  | "water"
+  | "driveway"
+  | BuildingSpotKind;
+
+export const BUILDING_SPOT_KINDS: readonly BuildingSpotKind[] = ["house", "shop", "shed"];
+
+export const SPOT_KINDS: readonly SpotKind[] = [
+  "bed",
+  "lawn",
+  "patio",
+  "path",
+  "water",
+  "driveway",
+  "house",
+  "shop",
+  "shed",
+];
+
+/** Legacy persisted `structure` → `house`. */
+export function normalizeSpotKind(kind: SpotKind | "structure"): SpotKind {
+  return kind === "structure" ? "house" : kind;
+}
+
+export function isKnownSpotKind(kind: unknown): kind is SpotKind | "structure" {
+  return typeof kind === "string" && (kind === "structure" || (SPOT_KINDS as readonly string[]).includes(kind));
+}
+
+export function isBuildingKind(kind: SpotKind): kind is BuildingSpotKind {
+  return (BUILDING_SPOT_KINDS as readonly string[]).includes(kind);
+}
+
+/** Hardscape / paved surfaces where plants should not go. */
+export function isNoPlantSpotKind(kind: SpotKind): boolean {
+  return (
+    isBuildingKind(kind) ||
+    kind === "patio" ||
+    kind === "path" ||
+    kind === "water" ||
+    kind === "driveway"
+  );
+}
+
 export type Tool = "select" | SpotKind;
 export type Verdict = "yes" | "marginal" | "no";
 
@@ -48,6 +95,10 @@ export type Lot = {
   zoneOverride: string | null;
   spots: Spot[];
   placed: Placed[];
+  /** Total project budget in USD, or null if not set */
+  budgetTotalUsd: number | null;
+  /** When true, deterministic + AI estimates include typical install labor */
+  budgetIncludesInstall: boolean;
 };
 
 export type Selection = { kind: "plant" | "spot"; id: string } | null;

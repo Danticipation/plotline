@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { lotReview } from "@/lib/advice";
+import { getAskQuota } from "@/lib/ask-quota.functions";
 import { askPlotline, type AskMove } from "@/lib/advise.functions";
+import { SignedIn, SignedOut } from "@/lib/auth/gates";
 import { getPlace } from "@/lib/climate";
 import { usePlot } from "@/lib/store";
 import { Badge } from "@/components/inspector";
@@ -17,6 +20,13 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
   const [summary, setSummary] = useState("");
   const [moves, setMoves] = useState<AskMove[]>([]);
   const [placed, setPlaced] = useState(false);
+  const [quota, setQuota] = useState<{ limit: number; remaining: number } | null>(null);
+
+  useEffect(() => {
+    void getAskQuota()
+      .then((value) => setQuota({ limit: value.limit, remaining: value.remaining }))
+      .catch(() => setQuota(null));
+  }, []);
 
   async function ask() {
     setLoading(true);
@@ -42,6 +52,9 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
         setSummary(result.summary);
         setMoves(result.moves);
         setPlaced(false);
+        if (quota) {
+          setQuota({ limit: quota.limit, remaining: Math.max(0, quota.remaining - 1) });
+        }
       }
     } catch {
       setError("The assistant did not answer. The yes or no on each plant still stands.");
@@ -67,6 +80,21 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
         <p className="pt-3 text-sm leading-relaxed text-muted">
           {place?.name}, zone {lot.zoneOverride || place?.zone}. The yes or no under each plant is instant. This asks once for a layout, in writing.
         </p>
+        <SignedIn>
+          {quota != null && (
+            <p className="pt-2 text-xs text-muted">
+              {quota.remaining} of {quota.limit} Ask requests left today.
+            </p>
+          )}
+        </SignedIn>
+        <SignedOut>
+          <p className="pt-2 text-sm text-muted">
+            <Link to="/login" className="underline-offset-4 hover:underline">
+              Sign in
+            </Link>{" "}
+            to use Ask and sync your lots.
+          </p>
+        </SignedOut>
         <p className="pt-3 text-sm leading-relaxed">
           {lot.placed.length === 0
             ? "The lot is empty. A layout can start it."
@@ -82,9 +110,11 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
-        <Button variant="primary" className="mt-4" onClick={ask} disabled={loading}>
-          {loading ? "Reading the lot…" : summary ? "Ask again" : "Ask for a layout"}
-        </Button>
+        <SignedIn>
+          <Button variant="primary" className="mt-4" onClick={ask} disabled={loading || (quota != null && quota.remaining <= 0)}>
+            {loading ? "Reading the lot…" : summary ? "Ask again" : "Ask for a layout"}
+          </Button>
+        </SignedIn>
         {error && <p className="pt-3 text-sm text-clay">{error}</p>}
         {summary && (
           <div className="pt-4">

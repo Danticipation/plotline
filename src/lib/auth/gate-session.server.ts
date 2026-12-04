@@ -13,6 +13,14 @@ import {
   gateIdentityUserInfo,
   sessionBoundToGateIdentity,
 } from "./gate-identity.server";
+import {
+  completeClaimAfterOAuthUser,
+  oauthEmailIsVerified,
+  parkUnverifiedPasswordOnlyUser,
+  restoreParkedUnverifiedUser,
+  type ClaimAdapter,
+} from "./claim-unverified-local";
+import { reassignPlotlineUserRows } from "./claim-unverified-rows";
 import { GATE_SESSION_MARKER_COOKIE } from "./gate-session-marker";
 
 export const GATE_PROVIDER_ID = "grok-gate";
@@ -277,9 +285,16 @@ export function gateIdentitySessions() {
               }
             }
 
+            const userInfo = gateIdentityUserInfo(identity);
+            const adapter = ctx.context.internalAdapter as ClaimAdapter;
+            const park =
+              userInfo.email && oauthEmailIsVerified(userInfo.emailVerified)
+                ? await parkUnverifiedPasswordOnlyUser(adapter, userInfo.email)
+                : null;
+            let createdUser: { id: string; email: string } | null = null;
             try {
               const result = await handleOAuthUserInfo(ctx, {
-                userInfo: gateIdentityUserInfo(identity),
+                userInfo,
                 account: {
                   providerId: GATE_PROVIDER_ID,
                   issuer: GATE_ACCOUNT_ISSUER,
@@ -287,6 +302,9 @@ export function gateIdentitySessions() {
                 } as GateAccount,
               });
               if (result.error || !result.data) {
+                if (park) {
+                  await restoreParkedUnverifiedUser(adapter, park.oldUserId);
+                }
                 console.error(`${LOG} handleOAuthUserInfo failed`, {
                   error: result.error,
                   hasData: Boolean(result.data),
@@ -294,6 +312,12 @@ export function gateIdentitySessions() {
                 });
                 return;
               }
+              createdUser = result.data.user;
+              await completeClaimAfterOAuthUser(
+                adapter,
+                createdUser,
+                reassignPlotlineUserRows,
+              );
 
               // Persist session rows + internal newSession state.
               await setSessionCookie(ctx, result.data);
@@ -328,6 +352,46 @@ export function gateIdentitySessions() {
               removeRequestCookie(headers, sessionDataCookie.name);
               return { context: { headers } };
             } catch (err) {
+              if (createdUser) {
+                await completeClaimAfterOAuthUser(
+                  adapter,
+                  createdUser,
+                  reassignPlotlineUserRows,
+                ).catch((completeErr) => {
+                  console.error(
+                    `${LOG} completeClaimAfterOAuthUser failed`,
+                    completeErr,
+                  );
+                });
+              } else if (park) {
+                const occupant = userInfo.email
+                  ? await adapter
+                      .findUserByEmail(userInfo.email, { includeAccounts: true })
+                      .catch(() => null)
+                  : null;
+                if (occupant && occupant.user.id !== park.oldUserId) {
+                  await completeClaimAfterOAuthUser(
+                    adapter,
+                    { id: occupant.user.id, email: park.originalEmail },
+                    reassignPlotlineUserRows,
+                  ).catch((completeErr) => {
+                    console.error(
+                      `${LOG} completeClaimAfterOAuthUser failed`,
+                      completeErr,
+                    );
+                  });
+                } else {
+                  await restoreParkedUnverifiedUser(
+                    adapter,
+                    park.oldUserId,
+                  ).catch((restoreErr) => {
+                    console.error(
+                      `${LOG} restoreParkedUnverifiedUser failed`,
+                      restoreErr,
+                    );
+                  });
+                }
+              }
               console.error(`${LOG} gate identity session hook threw`, err);
               return;
             }

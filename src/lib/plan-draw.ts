@@ -1,7 +1,7 @@
 import { adviseAt } from "@/lib/advice";
 import { FT_PER_M } from "@/lib/format";
 import { getPlant, type Plant } from "@/lib/plants";
-import type { Lot, PlantKind, Selection, Spot, SpotKind, Unit, Verdict } from "@/lib/types";
+import { isBuildingKind, type Lot, PlantKind, Selection, Spot, SpotKind, Unit, Verdict } from "@/lib/types";
 
 export type View = { ppm: number; ox: number; oy: number };
 
@@ -79,38 +79,117 @@ function spotRect(spot: Spot, live: DrawModel["liveSpot"]) {
   return spot;
 }
 
+function mulchGradient(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, colors: Palette) {
+  const g = ctx.createLinearGradient(x, y, x + w * 0.2, y + h);
+  g.addColorStop(0, `${colors.clay}cc`);
+  g.addColorStop(0.55, `${colors.clay}99`);
+  g.addColorStop(1, `${colors.ink}55`);
+  return g;
+}
+
+function lawnFill(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, colors: Palette) {
+  const g = ctx.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, `${colors.moss}44`);
+  g.addColorStop(1, `${colors.mossDeep}55`);
+  return g;
+}
+
 function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors: Palette, selected: boolean) {
   const a = worldToScreen(view, spot.x, spot.y);
   const w = spot.w * view.ppm;
   const h = spot.h * view.ppm;
+  const radius = Math.min(6, Math.min(w, h) * 0.08);
   ctx.save();
-  if (spot.kind === "structure") {
-    ctx.globalAlpha = 0.92;
-    ctx.fillStyle = colors.ink;
-    ctx.fillRect(a.sx, a.sy, w, h);
+  if (isBuildingKind(spot.kind)) {
+    const g = ctx.createLinearGradient(a.sx, a.sy, a.sx + w, a.sy + h);
+    if (spot.kind === "house") {
+      g.addColorStop(0, `${colors.paperDeep}ee`);
+      g.addColorStop(0.5, `${colors.line}dd`);
+      g.addColorStop(1, `${colors.ink}dd`);
+    } else if (spot.kind === "shop") {
+      g.addColorStop(0, `${colors.muted}ee`);
+      g.addColorStop(0.55, `${colors.ink}bb`);
+      g.addColorStop(1, `${colors.ink}dd`);
+    } else {
+      g.addColorStop(0, `${colors.paper}ee`);
+      g.addColorStop(0.6, `${colors.paperDeep}cc`);
+      g.addColorStop(1, `${colors.line}aa`);
+    }
+    ctx.globalAlpha = spot.kind === "shed" ? 0.9 : 0.94;
+    ctx.fillStyle = g;
+    roundRect(ctx, a.sx, a.sy, w, h, Math.min(4, radius));
+    ctx.fill();
+    ctx.strokeStyle = spot.kind === "shop" ? `${colors.ink}88` : `${colors.ink}55`;
+    ctx.lineWidth = spot.kind === "shop" ? 1.4 : 0.9;
+    roundRect(ctx, a.sx + 0.5, a.sy + 0.5, w - 1, h - 1, Math.min(4, radius));
+    ctx.stroke();
+    if (spot.kind === "house") {
+      const ridgeY = a.sy + h * 0.22;
+      ctx.strokeStyle = `${colors.ink}99`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(a.sx + w * 0.08, ridgeY + h * 0.08);
+      ctx.lineTo(a.sx + w / 2, ridgeY);
+      ctx.lineTo(a.sx + w * 0.92, ridgeY + h * 0.08);
+      ctx.stroke();
+    } else if (spot.kind === "shop") {
+      ctx.fillStyle = `${colors.ink}66`;
+      ctx.fillRect(a.sx + w * 0.12, a.sy + h * 0.12, w * 0.76, h * 0.1);
+    }
+    ctx.globalAlpha = 1;
+  } else if (spot.kind === "driveway") {
+    ctx.fillStyle = `${colors.ink}cc`;
+    roundRect(ctx, a.sx, a.sy, w, h, Math.min(3, radius * 0.6));
+    ctx.fill();
+    ctx.strokeStyle = `${colors.paperDeep}55`;
+    ctx.lineWidth = 1;
+    const stripeStep = Math.max(10, Math.min(18, Math.min(w, h) * 0.22));
+    ctx.globalAlpha = 0.2;
+    for (let sy = stripeStep; sy < h; sy += stripeStep) {
+      ctx.beginPath();
+      ctx.moveTo(a.sx + 2, a.sy + sy);
+      ctx.lineTo(a.sx + w - 2, a.sy + sy);
+      ctx.stroke();
+    }
     ctx.globalAlpha = 1;
   } else if (spot.kind === "lawn") {
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(a.sx, a.sy, w, h);
+    roundRect(ctx, a.sx, a.sy, w, h, radius);
     ctx.clip();
-    ctx.globalAlpha = 0.14;
-    ctx.fillStyle = colors.moss;
+    ctx.fillStyle = lawnFill(ctx, a.sx, a.sy, w, h, colors);
     ctx.fillRect(a.sx, a.sy, w, h);
-    ctx.globalAlpha = 0.35;
-    ctx.strokeStyle = colors.moss;
+    ctx.strokeStyle = `${colors.mossDeep}55`;
+    ctx.globalAlpha = 0.22;
     ctx.lineWidth = 1;
-    for (let i = -h; i < w + h; i += 8) {
+    for (let i = -h; i < w + h; i += 7) {
       ctx.beginPath();
       ctx.moveTo(a.sx + i, a.sy);
-      ctx.lineTo(a.sx + i + h, a.sy + h);
+      ctx.lineTo(a.sx + i + h * 0.65, a.sy + h);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.14;
+    ctx.strokeStyle = colors.moss;
+    for (let j = 0; j < h; j += 11) {
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy + j);
+      ctx.lineTo(a.sx + w, a.sy + j);
       ctx.stroke();
     }
     ctx.restore();
   } else if (spot.kind === "bed") {
-    ctx.globalAlpha = 0.2;
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = mulchGradient(ctx, a.sx, a.sy, w, h, colors);
+    roundRect(ctx, a.sx, a.sy, w, h, radius);
+    ctx.fill();
+    ctx.globalAlpha = 0.18;
     ctx.fillStyle = colors.clay;
-    ctx.fillRect(a.sx, a.sy, w, h);
+    for (let row = 6; row < h; row += 9) {
+      for (let col = 5; col < w; col += 14) {
+        ctx.beginPath();
+        ctx.arc(a.sx + col, a.sy + row + (col % 3), 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.globalAlpha = 1;
   } else if (spot.kind === "patio") {
     ctx.fillStyle = colors.paperDeep;
@@ -161,11 +240,12 @@ function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors:
     }
     ctx.globalAlpha = 1;
   }
-  ctx.strokeStyle = selected ? colors.clay : colors.ink;
-  ctx.lineWidth = selected ? 2 : 1;
-  ctx.strokeRect(a.sx + 0.5, a.sy + 0.5, w, h);
+  ctx.strokeStyle = selected ? colors.clay : `${colors.ink}99`;
+  ctx.lineWidth = selected ? 2 : 0.9;
+  roundRect(ctx, a.sx + 0.5, a.sy + 0.5, w - 1, h - 1, radius);
+  ctx.stroke();
   if (w > 46 && h > 18) {
-    ctx.fillStyle = spot.kind === "structure" ? colors.paper : colors.ink;
+    ctx.fillStyle = isBuildingKind(spot.kind) ? colors.paper : colors.ink;
     ctx.font = "500 12px Outfit, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -217,6 +297,21 @@ function drawKindMark(ctx: CanvasRenderingContext2D, kind: PlantKind, r: number)
   ctx.stroke();
 }
 
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
 function drawPlant(
   ctx: CanvasRenderingContext2D,
   view: View,
@@ -231,15 +326,24 @@ function drawPlant(
   const r = Math.max(3, (plant.spreadFt / 2) * view.ppm);
   ctx.save();
   ctx.translate(c.sx, c.sy);
-  ctx.fillStyle = colors.moss;
-  ctx.globalAlpha = plant.kind === "evergreen" ? 0.34 : 0.16;
+  const canopy = ctx.createRadialGradient(-r * 0.15, -r * 0.2, r * 0.08, 0, 0, r);
+  canopy.addColorStop(0, `${colors.moss}66`);
+  canopy.addColorStop(0.55, `${colors.moss}33`);
+  canopy.addColorStop(1, `${colors.mossDeep}22`);
+  ctx.fillStyle = canopy;
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = colors.ink;
-  ctx.lineWidth = selected ? 2 : 1.25;
+  ctx.strokeStyle = `${colors.mossDeep}88`;
+  ctx.lineWidth = selected ? 1.75 : 1.1;
   ctx.stroke();
+  ctx.fillStyle = colors.mossDeep;
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath();
+  ctx.arc(0, 0, Math.max(2.5, r * 0.12), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = `${colors.ink}bb`;
   ctx.lineWidth = 1;
   drawKindMark(ctx, plant.kind, r);
   if (verdict === "no") {
@@ -322,8 +426,16 @@ export function drawPlan(ctx: CanvasRenderingContext2D, model: DrawModel) {
   const view = computeView(cssW, cssH, lot.widthFt, lot.depthFt, model.zoom, model.panX, model.panY);
   const origin = worldToScreen(view, 0, 0);
   const far = worldToScreen(view, lot.widthFt, lot.depthFt);
+  const lotW = far.sx - origin.sx;
+  const lotH = far.sy - origin.sy;
+  ctx.save();
+  ctx.shadowColor = `${colors.ink}22`;
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 3;
   ctx.fillStyle = colors.paper;
-  ctx.fillRect(origin.sx, origin.sy, far.sx - origin.sx, far.sy - origin.sy);
+  roundRect(ctx, origin.sx, origin.sy, lotW, lotH, 4);
+  ctx.fill();
+  ctx.restore();
 
   const step = model.unit === "ft" ? 5 : 2 * FT_PER_M;
   ctx.beginPath();
@@ -355,9 +467,10 @@ export function drawPlan(ctx: CanvasRenderingContext2D, model: DrawModel) {
     ctx.restore();
   }
 
-  ctx.strokeStyle = colors.ink;
-  ctx.lineWidth = 1.75;
-  ctx.strokeRect(origin.sx + 0.5, origin.sy + 0.5, far.sx - origin.sx, far.sy - origin.sy);
+  ctx.strokeStyle = `${colors.ink}cc`;
+  ctx.lineWidth = 1.35;
+  roundRect(ctx, origin.sx + 0.5, origin.sy + 0.5, lotW - 1, lotH - 1, 4);
+  ctx.stroke();
 
   for (const placed of lot.placed) {
     const plant = getPlant(placed.plantId);
