@@ -39,6 +39,12 @@ function lotFitKey(lot: Lot) {
   return `${lot.widthFt}x${lot.depthFt}`;
 }
 
+type OrbitInternals = OrbitControls & {
+  _sphericalDelta: { set: (radius: number, phi: number, theta: number) => void };
+  _panOffset: { set: (x: number, y: number, z: number) => void };
+  _scale: number;
+};
+
 function configureOrbit(controls: OrbitControls, lot: Lot) {
   const span = Math.max(lot.widthFt, lot.depthFt);
   controls.enableDamping = true;
@@ -52,6 +58,15 @@ function configureOrbit(controls: OrbitControls, lot: Lot) {
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
   controls.minDistance = Math.max(6, span * 0.2);
   controls.maxDistance = Math.max(80, span * 4.5);
+}
+
+/** Drop leftover rotate/pan/zoom inertia so a flick cannot keep moving the camera. */
+function haltOrbit(controls: OrbitControls) {
+  const orbit = controls as OrbitInternals;
+  orbit.enabled = false;
+  orbit._sphericalDelta.set(0, 0, 0);
+  orbit._panOffset.set(0, 0, 0);
+  orbit._scale = 1;
 }
 
 function frameSouthEdge(
@@ -87,6 +102,7 @@ export function YardPreview3D({
   const dragRef = useRef<{ id: string; moved: boolean } | null>(null);
   const fittedLotKeyRef = useRef<string | null>(null);
   const overlayPoseRef = useRef<CameraPose | null>(null);
+  const overlayViewKeyRef = useRef<string | null>(null);
   const cameraOverlayRef = useRef(cameraOverlay);
   cameraOverlayRef.current = cameraOverlay;
   const [runtimeReady, setRuntimeReady] = useState(false);
@@ -127,7 +143,7 @@ export function YardPreview3D({
     controls.update();
 
     renderer.setAnimationLoop(() => {
-      controls.update();
+      if (controls.enabled) controls.update();
       renderer.render(preview.scene, camera);
     });
 
@@ -135,7 +151,7 @@ export function YardPreview3D({
       const state = runtimeRef.current;
       if (!state) return;
       if (cameraOverlayRef.current) {
-        state.controls.enabled = false;
+        haltOrbit(state.controls);
         return;
       }
       const rect = host.getBoundingClientRect();
@@ -144,7 +160,8 @@ export function YardPreview3D({
       const ndcY = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
       const id = state.preview.pickPlant(ndcX, ndcY, state.camera);
       // Native capture runs before OrbitControls' target listener.
-      state.controls.enabled = id == null;
+      if (id) haltOrbit(state.controls);
+      else state.controls.enabled = true;
     }
     host.addEventListener("pointerdown", onPointerDownCapture, true);
 
@@ -160,6 +177,7 @@ export function YardPreview3D({
       runtimeRef.current = null;
       fittedLotKeyRef.current = null;
       overlayPoseRef.current = null;
+      overlayViewKeyRef.current = null;
       setRuntimeReady(false);
     };
     // First mount only. Real aspect and lot-size refits happen in the effect below.
@@ -188,11 +206,17 @@ export function YardPreview3D({
           target: { x: controls.target.x, y: controls.target.y, z: controls.target.z },
           fov: camera.fov,
         };
-        frameSouthEdge(camera, controls, lot, live, aspect);
       }
-      controls.enabled = false;
+      haltOrbit(controls);
+      const overlayViewKey = `${key}@${aspect}`;
+      if (overlayViewKeyRef.current !== overlayViewKey) {
+        frameSouthEdge(camera, controls, lot, live, aspect);
+        overlayViewKeyRef.current = overlayViewKey;
+      }
       return;
     }
+
+    overlayViewKeyRef.current = null;
 
     if (overlayPoseRef.current) {
       const pose = overlayPoseRef.current;
@@ -209,7 +233,8 @@ export function YardPreview3D({
       fittedLotKeyRef.current = key;
     }
 
-    controls.enabled = dragRef.current == null;
+    if (dragRef.current) haltOrbit(controls);
+    else controls.enabled = true;
   }, [lot, selectedPlantId, live, cameraOverlay, width, height, runtimeReady]);
 
   function ndcFromEvent(event: { clientX: number; clientY: number }) {
@@ -234,7 +259,7 @@ export function YardPreview3D({
     }
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = { id, moved: false };
-    state.controls.enabled = false;
+    haltOrbit(state.controls);
     onPointerDownPlant(id);
   }
 
