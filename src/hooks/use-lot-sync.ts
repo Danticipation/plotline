@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TSS_CONTENT_TYPE_FRAMED, getDefaultSerovalPlugins } from "@tanstack/start-client-core";
+// Keepalive POST must not import the Start client-core barrel (Node ALS).
+import { defaultSerovalPlugins } from "@tanstack/router-core/ssr/client";
 import { toJSON } from "seroval";
 import { authEnabled, getBearerToken } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -55,7 +56,7 @@ function postLotKeepalive(data: LotWrite): Promise<Response> | null {
           data,
           context: { bearerToken: getBearerToken() ?? undefined },
         },
-        { plugins: getDefaultSerovalPlugins() },
+        { plugins: defaultSerovalPlugins },
       ),
     );
   } catch (error) {
@@ -69,7 +70,7 @@ function postLotKeepalive(data: LotWrite): Promise<Response> | null {
     credentials: "same-origin",
     headers: {
       "content-type": "application/json",
-      accept: `${TSS_CONTENT_TYPE_FRAMED}, application/x-ndjson, application/json`,
+      accept: "application/x-tss-framed, application/x-ndjson, application/json",
       "x-tsr-serverFn": "true",
     },
     body,

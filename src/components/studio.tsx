@@ -49,13 +49,24 @@ const TOOLS: { id: Tool; label: string; icon: typeof MousePointer2 }[] = [
 export function StudioGate() {
   const [hydrated, setHydrated] = useState(() => (typeof window === "undefined" ? false : usePlot.persist.hasHydrated()));
   useEffect(() => {
+    let cancelled = false;
+    const finish = () => {
+      if (!cancelled) setHydrated(true);
+    };
     if (usePlot.persist.hasHydrated()) {
-      setHydrated(true);
+      finish();
       return;
     }
-    const unsub = usePlot.persist.onFinishHydration(() => setHydrated(true));
-    void usePlot.persist.rehydrate();
-    return unsub;
+    const unsub = usePlot.persist.onFinishHydration(finish);
+    try {
+      void Promise.resolve(usePlot.persist.rehydrate()).finally(finish);
+    } catch {
+      finish();
+    }
+    return () => {
+      cancelled = true;
+      unsub();
+    };
   }, []);
   if (!hydrated) {
     return (
