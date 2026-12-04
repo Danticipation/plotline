@@ -47,9 +47,23 @@ const TOOLS: { id: Tool; label: string; icon: typeof MousePointer2 }[] = [
 ];
 
 export function StudioGate() {
+  const [hydrated, setHydrated] = useState(() => (typeof window === "undefined" ? false : usePlot.persist.hasHydrated()));
   useEffect(() => {
+    if (usePlot.persist.hasHydrated()) {
+      setHydrated(true);
+      return;
+    }
+    const unsub = usePlot.persist.onFinishHydration(() => setHydrated(true));
     void usePlot.persist.rehydrate();
+    return unsub;
   }, []);
+  if (!hydrated) {
+    return (
+      <main className="flex h-dvh items-center justify-center bg-paper text-ink">
+        <p className="text-sm text-muted">Loading the lot…</p>
+      </main>
+    );
+  }
   return (
     <LotSyncProvider>
       <Studio />

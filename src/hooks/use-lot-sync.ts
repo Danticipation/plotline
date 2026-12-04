@@ -143,40 +143,43 @@ export function useLotSync() {
       const catalog = await catalogPromise;
       usePlot.getState().setLotSummaries(catalog);
 
-      const local = usePlot.getState();
-      const linked = local.activeLotId != null && catalog.some((item) => item.id === local.activeLotId);
-      const needsChoice = local.configured && catalog.length > 0 && (!linked || !local.cloudSync);
-      if (needsChoice) {
-        const preferred = localStorage.getItem(ACTIVE_LOT_KEY);
-        const cloud =
-          (local.activeLotId ? catalog.find((item) => item.id === local.activeLotId) : undefined) ??
-          (preferred ? catalog.find((item) => item.id === preferred) : undefined) ??
-          catalog[0];
-        if (cloud) {
-          if (local.activeLotId) {
-            usePlot.getState().setActiveLotId(null);
-            localStorage.removeItem(ACTIVE_LOT_KEY);
+      const settleLocalLot = () => {
+        const local = usePlot.getState();
+        const linked = local.activeLotId != null && catalog.some((item) => item.id === local.activeLotId);
+        if (local.configured && catalog.length > 0 && (!linked || !local.cloudSync)) {
+          const preferred = localStorage.getItem(ACTIVE_LOT_KEY);
+          const cloud =
+            (local.activeLotId ? catalog.find((item) => item.id === local.activeLotId) : undefined) ??
+            (preferred ? catalog.find((item) => item.id === preferred) : undefined) ??
+            catalog[0];
+          if (cloud) {
+            if (local.activeLotId) {
+              usePlot.getState().setActiveLotId(null);
+              localStorage.removeItem(ACTIVE_LOT_KEY);
+            }
+            pauseCloudWrites();
+            setReplaceOffer({ id: cloud.id, name: cloud.name });
+            return true;
           }
-          pauseCloudWrites();
-          setReplaceOffer({ id: cloud.id, name: cloud.name });
-          return;
         }
-      }
+        if (catalog.length === 0) {
+          if (local.configured) {
+            if (local.activeLotId) {
+              usePlot.getState().setActiveLotId(null);
+              localStorage.removeItem(ACTIVE_LOT_KEY);
+            }
+            setImportOffer(true);
+            pauseCloudWrites();
+            return true;
+          }
+          usePlot.getState().setCloudSync(true);
+          syncReady.current = true;
+          return true;
+        }
+        return false;
+      };
 
-      if (catalog.length === 0) {
-        if (local.configured) {
-          if (local.activeLotId) {
-            usePlot.getState().setActiveLotId(null);
-            localStorage.removeItem(ACTIVE_LOT_KEY);
-          }
-          setImportOffer(true);
-          pauseCloudWrites();
-          return;
-        }
-        usePlot.getState().setCloudSync(true);
-        syncReady.current = true;
-        return;
-      }
+      if (settleLocalLot()) return;
 
       usePlot.getState().setCloudSync(true);
 
@@ -184,7 +187,14 @@ export function useLotSync() {
       const activeId =
         (preferred && catalog.some((item) => item.id === preferred) ? preferred : null) ?? catalog[0].id;
       const record = await getLot({ data: { id: activeId } });
+      // The visitor may have finished setup while getLot was in flight.
+      if (settleLocalLot()) return;
       if (record) {
+        const latest = usePlot.getState();
+        if (latest.configured && !record.payload.configured) {
+          syncReady.current = true;
+          return;
+        }
         usePlot.getState().applyServerLot(record.id, record.payload);
         localStorage.setItem(ACTIVE_LOT_KEY, record.id);
       }

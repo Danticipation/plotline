@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { LocateFixed } from "lucide-react";
-import { PLACES, QUICK_PLACES, getPlace, nearestPlace, suggestedSoil } from "@/lib/climate";
+import { PLACES, QUICK_PLACES, findPlaceByQuery, getPlace, nearestPlace, suggestedSoil } from "@/lib/climate";
 import { cn } from "@/lib/cn";
 import { fromDisplay } from "@/lib/format";
 import { usePlot } from "@/lib/store";
@@ -32,6 +32,10 @@ export function SetupScreen() {
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
+    const zip = q.replace(/\s+/g, "");
+    if (/^\d{5}$/.test(zip)) {
+      return PLACES.filter((item) => item.zips?.includes(zip)).slice(0, 6);
+    }
     return PLACES.filter((item) => item.name.toLowerCase().includes(q)).slice(0, 6);
   }, [query]);
 
@@ -68,10 +72,12 @@ export function SetupScreen() {
   function open() {
     const widthFt = fromDisplay(Number(width), unit);
     const depthFt = fromDisplay(Number(depth), unit);
-    if (!placeId || !place) {
+    const resolved = placeId ? getPlace(placeId) : findPlaceByQuery(query);
+    if (!resolved) {
       setError("Pick the city. Climate is how Plotline decides yes or no.");
       return;
     }
+    if (resolved.id !== placeId) pickPlace(resolved.id);
     if (!Number.isFinite(widthFt) || !Number.isFinite(depthFt) || widthFt < 10 || depthFt < 10 || widthFt > 400 || depthFt > 400) {
       setError(unit === "ft" ? "Use a lot between 10 and 400 feet on each side." : "Use a lot between about 3 and 120 meters on each side.");
       return;
@@ -82,7 +88,7 @@ export function SetupScreen() {
       widthFt: Math.round(widthFt * 2) / 2,
       depthFt: Math.round(depthFt * 2) / 2,
       soil,
-      placeId,
+      placeId: resolved.id,
       unit,
       typical,
     });
@@ -137,8 +143,8 @@ export function SetupScreen() {
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder={place ? place.name : "Search a city"}
-                  aria-label="Search a city"
+                  placeholder={place ? place.name : "Search a city or ZIP"}
+                  aria-label="Search a city or ZIP"
                   className="mt-1 h-11 w-full rounded-md border border-line bg-paper px-3 outline-none focus:border-moss"
                 />
               </label>
