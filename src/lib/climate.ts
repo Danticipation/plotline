@@ -9,11 +9,12 @@ export type Place = {
   climate: Climate;
   rainIn: number;
   blurb: string;
+  zips?: string[];
 };
 
 export const PLACES: Place[] = [
-  { id: "corvallis", name: "Corvallis, Oregon", lat: 44.5646, lon: -123.262, zone: "8b", climate: "marine", rainIn: 43, blurb: "Mild wet winters, dry gentle summers, and a lot of clay." },
-  { id: "albany", name: "Albany, Oregon", lat: 44.6365, lon: -123.1059, zone: "8b", climate: "marine", rainIn: 42, blurb: "Willamette Valley. Wet winters, dry summers, heavy valley soil." },
+  { id: "corvallis", name: "Corvallis, Oregon", lat: 44.5646, lon: -123.262, zone: "8b", climate: "marine", rainIn: 43, blurb: "Mild wet winters, dry gentle summers, and a lot of clay.", zips: ["97330", "97331", "97333", "97339"] },
+  { id: "albany", name: "Albany, Oregon", lat: 44.6365, lon: -123.1059, zone: "8b", climate: "marine", rainIn: 42, blurb: "Willamette Valley. Wet winters, dry summers, heavy valley soil.", zips: ["97321", "97322"] },
   { id: "eugene", name: "Eugene, Oregon", lat: 44.0521, lon: -123.0868, zone: "8b", climate: "marine", rainIn: 46, blurb: "A touch warmer than Portland, still a marine wet-winter climate." },
   { id: "portland", name: "Portland, Oregon", lat: 45.5152, lon: -122.6784, zone: "8b", climate: "marine", rainIn: 36, blurb: "Marine. Gray winters, dry August, and gardens that forgive a lot." },
   { id: "salem", name: "Salem, Oregon", lat: 44.9429, lon: -123.0351, zone: "8b", climate: "marine", rainIn: 40, blurb: "Valley floor. Wet winters and a hotter August than the coast." },
@@ -49,6 +50,20 @@ const byId = new Map(PLACES.map((place) => [place.id, place]));
 
 export function getPlace(id: string) {
   return byId.get(id) ?? null;
+}
+
+/** City name substring or a 5-digit ZIP that we know. Ambiguous names return null. */
+export function findPlaceByQuery(query: string): Place | null {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  const zip = q.replace(/\s+/g, "");
+  if (/^\d{5}$/.test(zip)) {
+    return PLACES.find((place) => place.zips?.includes(zip)) ?? null;
+  }
+  const exact = PLACES.filter((place) => place.name.toLowerCase() === q);
+  if (exact.length === 1) return exact[0];
+  const hits = PLACES.filter((place) => place.name.toLowerCase().includes(q));
+  return hits.length === 1 ? hits[0] : null;
 }
 
 export function zoneRank(zone: string) {
