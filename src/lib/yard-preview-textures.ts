@@ -1,13 +1,20 @@
-import { CanvasTexture, Color, LinearSRGBColorSpace, RepeatWrapping, SRGBColorSpace } from "three";
+import {
+  CanvasTexture,
+  Color,
+  EquirectangularReflectionMapping,
+  LinearSRGBColorSpace,
+  RepeatWrapping,
+  SRGBColorSpace,
+} from "three";
 
 export function hexToColor(hex: string): Color {
   return new Color(hex);
 }
 
-function canvas2d(size: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
+function canvas2d(width: number, height = width): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
   const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   return { canvas, ctx };
@@ -30,32 +37,32 @@ function finishBump(canvas: HTMLCanvasElement, repeat: number): CanvasTexture {
   return tex;
 }
 
-/** Vertical blades + dirt flecks so lawns read as turf, not a green slab. */
-export function makeGrassAlbedoTexture(base: string, deep: string, size = 256): CanvasTexture {
+/** Bright turf so lawns separate from gray hardscape, not a dark moss slab. */
+export function makeGrassAlbedoTexture(_base: string, _deep: string, size = 256): CanvasTexture {
   const pack = canvas2d(size);
   if (!pack) return new CanvasTexture(document.createElement("canvas"));
   const { canvas, ctx } = pack;
-  const [br, bg, bb] = hexToColor(base).toArray().map((v) => Math.round(v * 255));
-  const [dr, dg, db] = hexToColor(deep).toArray().map((v) => Math.round(v * 255));
-  ctx.fillStyle = `rgb(${br},${bg},${bb})`;
+  ctx.fillStyle = "#4f8c45";
   ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < 1100; i++) {
     const x = Math.random() * size;
     const y = Math.random() * size;
-    const h = 8 + Math.random() * 22;
-    const w = 0.7 + Math.random() * 1.4;
+    const h = 10 + Math.random() * 24;
     const t = Math.random();
-    ctx.strokeStyle = `rgba(${Math.round(br + (dr - br) * t)},${Math.round(bg + (dg - bg) * t)},${Math.round(bb + (db - bb) * t)},0.85)`;
-    ctx.lineWidth = w;
+    const r = Math.round(62 + t * 40);
+    const g = Math.round(118 + t * 50);
+    const b = Math.round(52 + t * 28);
+    ctx.strokeStyle = `rgba(${r},${g},${b},0.9)`;
+    ctx.lineWidth = 0.7 + Math.random() * 1.3;
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + (Math.random() - 0.5) * 3, y - h);
     ctx.stroke();
   }
-  ctx.globalAlpha = 0.22;
-  for (let i = 0; i < 40; i++) {
-    ctx.fillStyle = `rgb(${dr},${dg},${db})`;
-    ctx.fillRect(Math.random() * size, Math.random() * size, 6 + Math.random() * 10, 4);
+  ctx.globalAlpha = 0.18;
+  for (let i = 0; i < 30; i++) {
+    ctx.fillStyle = "#3a6a38";
+    ctx.fillRect(Math.random() * size, Math.random() * size, 8 + Math.random() * 12, 4);
   }
   return finishAlbedo(canvas, 10);
 }
@@ -105,46 +112,105 @@ export function makeSoilTexture(base: string, accent: string, size = 192): Canva
   return finishAlbedo(canvas, 6);
 }
 
+/** Light poured concrete with aggregate — driveway / walk, not blacktop. */
+export function makeConcreteTexture(size = 256): CanvasTexture {
+  const pack = canvas2d(size);
+  if (!pack) return new CanvasTexture(document.createElement("canvas"));
+  const { canvas, ctx } = pack;
+  const img = ctx.createImageData(size, size);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = 188 + Math.random() * 28;
+    img.data[i] = n;
+    img.data[i + 1] = n - 1;
+    img.data[i + 2] = n - 4;
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.globalAlpha = 0.35;
+  for (let i = 0; i < 180; i++) {
+    const g = 150 + Math.random() * 70;
+    ctx.fillStyle = `rgb(${g},${g - 2},${g - 6})`;
+    ctx.beginPath();
+    ctx.arc(Math.random() * size, Math.random() * size, 0.6 + Math.random() * 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 0.12;
+  ctx.strokeStyle = "#9a9c9e";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.33);
+  ctx.lineTo(size, size * 0.36);
+  ctx.moveTo(size * 0.4, 0);
+  ctx.lineTo(size * 0.38, size);
+  ctx.stroke();
+  return finishAlbedo(canvas, 4);
+}
+
+export function makeConcreteBumpTexture(size = 256): CanvasTexture {
+  const pack = canvas2d(size);
+  if (!pack) return new CanvasTexture(document.createElement("canvas"));
+  const { canvas, ctx } = pack;
+  ctx.fillStyle = "#888888";
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 220; i++) {
+    const g = 70 + Math.floor(Math.random() * 110);
+    ctx.fillStyle = `rgb(${g},${g},${g})`;
+    ctx.beginPath();
+    ctx.arc(Math.random() * size, Math.random() * size, 0.5 + Math.random() * 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "#6a6a6a";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.33);
+  ctx.lineTo(size, size * 0.36);
+  ctx.stroke();
+  return finishBump(canvas, 4);
+}
+
 export function makePaverTexture(base: string, grout: string, size = 256): CanvasTexture {
   const pack = canvas2d(size);
   if (!pack) return new CanvasTexture(document.createElement("canvas"));
   const { canvas, ctx } = pack;
   ctx.fillStyle = grout;
   ctx.fillRect(0, 0, size, size);
-  const cell = 32;
+  const cell = 36;
   const gap = 3;
   for (let y = 0; y < size; y += cell) {
     const rowShift = ((y / cell) % 2) * (cell / 2);
     for (let x = -cell; x < size; x += cell) {
-      ctx.fillStyle = base;
+      const n = (Math.random() - 0.5) * 14;
+      const [br, bg, bb] = hexToColor(base).toArray().map((v) => Math.round(v * 255 + n));
+      ctx.fillStyle = `rgb(${br},${bg},${bb})`;
       ctx.fillRect(x + rowShift + gap, y + gap, cell - gap * 2, cell - gap * 2);
-      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
       ctx.fillRect(x + rowShift + gap, y + gap, cell - gap * 2, 3);
+      ctx.fillStyle = "rgba(40,30,20,0.12)";
+      ctx.fillRect(x + rowShift + gap, y + cell - gap - 2, cell - gap * 2, 2);
     }
   }
   return finishAlbedo(canvas, 4);
 }
 
-export function makeAsphaltTexture(size = 192): CanvasTexture {
+export function makePaverBumpTexture(size = 256): CanvasTexture {
   const pack = canvas2d(size);
   if (!pack) return new CanvasTexture(document.createElement("canvas"));
   const { canvas, ctx } = pack;
-  const img = ctx.createImageData(size, size);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const n = 48 + Math.random() * 22;
-    img.data[i] = n;
-    img.data[i + 1] = n + 1;
-    img.data[i + 2] = n + 4;
-    img.data[i + 3] = 255;
+  ctx.fillStyle = "#9a9a9a";
+  ctx.fillRect(0, 0, size, size);
+  const cell = 36;
+  const gap = 3;
+  for (let y = 0; y < size; y += cell) {
+    const rowShift = ((y / cell) % 2) * (cell / 2);
+    for (let x = -cell; x < size; x += cell) {
+      ctx.fillStyle = "#c8c8c8";
+      ctx.fillRect(x + rowShift + gap, y + gap, cell - gap * 2, cell - gap * 2);
+      ctx.fillStyle = "#505050";
+      ctx.fillRect(x + rowShift, y, cell, gap);
+      ctx.fillRect(x + rowShift, y, gap, cell);
+    }
   }
-  ctx.putImageData(img, 0, 0);
-  ctx.strokeStyle = "rgba(220,220,220,0.08)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(10, 40);
-  ctx.lineTo(size - 8, size * 0.7);
-  ctx.stroke();
-  return finishAlbedo(canvas, 5);
+  return finishBump(canvas, 4);
 }
 
 export function makeClapboardTexture(base: string, shadow: string, size = 256): CanvasTexture {
@@ -153,24 +219,106 @@ export function makeClapboardTexture(base: string, shadow: string, size = 256): 
   const { canvas, ctx } = pack;
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = shadow;
-  for (let y = 10; y < size; y += 14) {
+  const board = 16;
+  for (let y = 0; y < size; y += board) {
+    ctx.fillStyle = shadow;
+    ctx.fillRect(0, y + board - 2, size, 2);
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
     ctx.fillRect(0, y, size, 2);
+    ctx.fillStyle = "rgba(0,0,0,0.04)";
+    ctx.fillRect(0, y + 3, size, board - 6);
   }
   return finishAlbedo(canvas, 3);
 }
 
-export function makeSkyGradientTexture(size = 512): CanvasTexture {
+export function makeClapboardBumpTexture(size = 256): CanvasTexture {
   const pack = canvas2d(size);
   if (!pack) return new CanvasTexture(document.createElement("canvas"));
   const { canvas, ctx } = pack;
-  const g = ctx.createLinearGradient(0, 0, 0, size);
-  g.addColorStop(0, "#7eb6e4");
-  g.addColorStop(0.42, "#b7d6ef");
-  g.addColorStop(1, "#e8f3f8");
-  ctx.fillStyle = g;
+  ctx.fillStyle = "#a0a0a0";
   ctx.fillRect(0, 0, size, size);
-  return finishAlbedo(canvas, 1);
+  const board = 16;
+  for (let y = 0; y < size; y += board) {
+    ctx.fillStyle = "#e8e8e8";
+    ctx.fillRect(0, y, size, 3);
+    ctx.fillStyle = "#404040";
+    ctx.fillRect(0, y + board - 2, size, 2);
+  }
+  return finishBump(canvas, 3);
+}
+
+export function makeRoofShingleTexture(size = 256): CanvasTexture {
+  const pack = canvas2d(size);
+  if (!pack) return new CanvasTexture(document.createElement("canvas"));
+  const { canvas, ctx } = pack;
+  ctx.fillStyle = "#4a4e56";
+  ctx.fillRect(0, 0, size, size);
+  const rowH = 14;
+  const tabW = 22;
+  for (let y = 0, row = 0; y < size; y += rowH, row++) {
+    const shift = (row % 2) * (tabW / 2);
+    for (let x = -tabW; x < size; x += tabW) {
+      const n = Math.floor((Math.random() - 0.5) * 18);
+      ctx.fillStyle = `rgb(${74 + n},${78 + n},${86 + n})`;
+      ctx.fillRect(x + shift + 1, y + 1, tabW - 2, rowH - 2);
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.fillRect(x + shift + 1, y + rowH - 3, tabW - 2, 2);
+    }
+  }
+  return finishAlbedo(canvas, 4);
+}
+
+export function makeFoliageAlbedoTexture(base: Color, rng: () => number, size = 128): CanvasTexture {
+  const pack = canvas2d(size);
+  if (!pack) return new CanvasTexture(document.createElement("canvas"));
+  const { canvas, ctx } = pack;
+  const [br, bg, bb] = base.toArray().map((v) => Math.round(v * 255));
+  ctx.fillStyle = `rgb(${br},${bg},${bb})`;
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 80; i++) {
+    const t = rng();
+    ctx.fillStyle = `rgba(${Math.round(br * (0.7 + t * 0.5))},${Math.round(bg * (0.75 + t * 0.4))},${Math.round(bb * (0.65 + t * 0.4))},${0.35 + rng() * 0.35})`;
+    ctx.beginPath();
+    ctx.ellipse(rng() * size, rng() * size, 4 + rng() * 10, 3 + rng() * 7, rng(), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return finishAlbedo(canvas, 3);
+}
+
+export function makeBarkAlbedoTexture(rng: () => number, size = 128): CanvasTexture {
+  const pack = canvas2d(size);
+  if (!pack) return new CanvasTexture(document.createElement("canvas"));
+  const { canvas, ctx } = pack;
+  ctx.fillStyle = "#5a3d2e";
+  ctx.fillRect(0, 0, size, size);
+  for (let x = 0; x < size; x += 6) {
+    ctx.strokeStyle = `rgba(30,18,12,${0.25 + rng() * 0.35})`;
+    ctx.lineWidth = 1 + rng();
+    ctx.beginPath();
+    ctx.moveTo(x + rng() * 2, 0);
+    ctx.lineTo(x + rng() * 3, size);
+    ctx.stroke();
+  }
+  return finishAlbedo(canvas, 2);
+}
+
+/** Equirect sky: zenith blue, warm horizon, no flat screen wash. */
+export function makeSkyGradientTexture(size = 512): CanvasTexture {
+  const pack = canvas2d(size * 2, size);
+  if (!pack) return new CanvasTexture(document.createElement("canvas"));
+  const { canvas, ctx } = pack;
+  const g = ctx.createLinearGradient(0, 0, 0, size);
+  g.addColorStop(0, "#6aa8dc");
+  g.addColorStop(0.38, "#b7d4ee");
+  g.addColorStop(0.52, "#e8eef4");
+  g.addColorStop(0.58, "#cfd8c4");
+  g.addColorStop(1, "#9aaa88");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size * 2, size);
+  const tex = finishAlbedo(canvas, 1);
+  tex.mapping = EquirectangularReflectionMapping;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 export function tileTexture(tex: CanvasTexture, tilesX: number, tilesY: number) {

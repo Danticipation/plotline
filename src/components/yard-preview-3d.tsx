@@ -7,6 +7,7 @@ import {
   configureRenderer,
   createYardPreview3D,
   southEdgeCameraPosition,
+  yardViewClip,
   YARD_PREVIEW_SKY,
 } from "@/lib/yard-preview-3d";
 
@@ -45,8 +46,8 @@ type OrbitInternals = OrbitControls & {
   _scale: number;
 };
 
-function configureOrbit(controls: OrbitControls, lot: Lot) {
-  const span = Math.max(lot.widthFt, lot.depthFt);
+function configureOrbit(controls: OrbitControls, camera: PerspectiveCamera, lot: Lot) {
+  const clip = yardViewClip(lot);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = true;
@@ -56,8 +57,11 @@ function configureOrbit(controls: OrbitControls, lot: Lot) {
   controls.rotateSpeed = 1;
   controls.minPolarAngle = 0.08;
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
-  controls.minDistance = Math.max(6, span * 0.2);
-  controls.maxDistance = Math.max(80, span * 4.5);
+  controls.minDistance = clip.minDistance;
+  controls.maxDistance = clip.maxDistance;
+  camera.near = clip.near;
+  camera.far = clip.far;
+  camera.updateProjectionMatrix();
 }
 
 /** Drop leftover rotate/pan/zoom inertia so a flick cannot keep moving the camera. */
@@ -103,6 +107,7 @@ export function YardPreview3D({
   const fittedLotKeyRef = useRef<string | null>(null);
   const overlayPoseRef = useRef<CameraPose | null>(null);
   const overlayViewKeyRef = useRef<string | null>(null);
+  const viewSizeRef = useRef({ w: 0, h: 0 });
   const cameraOverlayRef = useRef(cameraOverlay);
   cameraOverlayRef.current = cameraOverlay;
   const [runtimeReady, setRuntimeReady] = useState(false);
@@ -126,16 +131,17 @@ export function YardPreview3D({
     const renderer = new WebGLRenderer({
       canvas,
       antialias: true,
-      alpha: false,
+      alpha: true,
       powerPreference: "high-performance",
     });
     configureRenderer(renderer);
 
-    const camera = new PerspectiveCamera(52, 1, 0.08, 500);
+    const clip = yardViewClip(lot);
+    const camera = new PerspectiveCamera(52, 1, clip.near, clip.far);
     const preview = createYardPreview3D(palette);
     preview.bindRenderer(renderer);
     const controls = new OrbitControls(camera, canvas);
-    configureOrbit(controls, lot);
+    configureOrbit(controls, camera, lot);
     const initCam = southEdgeCameraPosition(lot, null, 4 / 3);
     camera.position.copy(initCam.position);
     camera.fov = initCam.fov;
@@ -179,6 +185,7 @@ export function YardPreview3D({
       fittedLotKeyRef.current = null;
       overlayPoseRef.current = null;
       overlayViewKeyRef.current = null;
+      viewSizeRef.current = { w: 0, h: 0 };
       setRuntimeReady(false);
     };
     // First mount only. Real aspect and lot-size refits happen in the effect below.
@@ -193,10 +200,13 @@ export function YardPreview3D({
     const { renderer, camera, preview, controls } = state;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
+    if (viewSizeRef.current.w !== width || viewSizeRef.current.h !== height) {
+      renderer.setSize(width, height, false);
+      viewSizeRef.current = { w: width, h: height };
+    }
     renderer.setClearColor(YARD_PREVIEW_SKY, cameraOverlay ? 0 : 1);
     preview.rebuild(lot, selectedPlantId, live, cameraOverlay);
-    configureOrbit(controls, lot);
+    configureOrbit(controls, camera, lot);
 
     const key = lotFitKey(lot);
 
