@@ -14,6 +14,8 @@ import {
 } from "three";
 import { plantArchetype, type PlantArchetype } from "@/lib/plant-archetypes";
 import type { Plant } from "@/lib/plants";
+import { buildBillboardPlantMesh, disposeBillboardTextures } from "@/lib/yard-preview-billboards";
+import { plantUsesBillboard } from "@/lib/yard-preview-billboard-spec";
 import { hexToColor, makeBarkAlbedoTexture, makeFoliageAlbedoTexture } from "@/lib/yard-preview-textures";
 
 type PreviewPalette = {
@@ -67,6 +69,7 @@ export function disposePlantMapCache() {
     maps.foliage.dispose();
   }
   plantMapCache.clear();
+  disposeBillboardTextures();
 }
 
 function overlayMat(
@@ -581,6 +584,9 @@ export function buildPlantMesh(
   overlay: boolean,
   selected: boolean,
 ): Group {
+  if (plantUsesBillboard(plant)) {
+    return buildBillboardPlantMesh(plant, { overlay, selected, palette });
+  }
   const g = new Group();
   const h = plant.heightFt;
   const radius = plant.spreadFt / 2;

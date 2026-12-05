@@ -25,6 +25,7 @@ import {
 } from "three";
 import { getPlant } from "@/lib/plants";
 import { isBuildingKind, isNoPlantSpotKind, type Lot, Spot, SpotKind } from "@/lib/types";
+import { updateBillboardMeshes } from "@/lib/yard-preview-billboards";
 import { buildPlantMesh, disposePlantMapCache } from "@/lib/yard-preview-plants";
 import {
   hexToColor,
@@ -90,6 +91,7 @@ export type YardPreview3D = {
   scene: Scene;
   plantMeshes: Map<string, Mesh | Group>;
   rebuild: (lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) => void;
+  updateBillboards: (camera: PerspectiveCamera) => void;
   bindRenderer: (renderer: WebGLRenderer) => void;
   setOverlay: (overlay: boolean) => void;
   pickPlant: (ndcX: number, ndcY: number, camera: PerspectiveCamera) => string | null;
@@ -992,6 +994,10 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     /* overlay toggled via rebuild */
   }
 
+  function updateBillboards(camera: PerspectiveCamera) {
+    updateBillboardMeshes(plantMeshes.values(), camera);
+  }
+
   function dispose() {
     clearGroup(hardscape);
     clearGroup(plantsRoot);
@@ -1003,7 +1009,17 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     scene.fog = null;
   }
 
-  return { scene, plantMeshes, rebuild, bindRenderer, setOverlay, pickPlant, worldFromScreen, dispose };
+  return {
+    scene,
+    plantMeshes,
+    rebuild,
+    updateBillboards,
+    bindRenderer,
+    setOverlay,
+    pickPlant,
+    worldFromScreen,
+    dispose,
+  };
 }
 
 type PlantFootprint = { x: number; y: number; radius: number; heightFt: number };

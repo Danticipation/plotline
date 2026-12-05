@@ -151,6 +151,7 @@ export function YardPreview3D({
 
     renderer.setAnimationLoop(() => {
       if (controls.enabled) controls.update();
+      preview.updateBillboards(camera);
       renderer.render(preview.scene, camera);
     });
 
