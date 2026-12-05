@@ -268,7 +268,7 @@ export function makeRoofShingleTexture(size = 256): CanvasTexture {
   return finishAlbedo(canvas, 4);
 }
 
-export function makeFoliageAlbedoTexture(base: Color, size = 128): CanvasTexture {
+export function makeFoliageAlbedoTexture(base: Color, rng: () => number, size = 128): CanvasTexture {
   const pack = canvas2d(size);
   if (!pack) return new CanvasTexture(document.createElement("canvas"));
   const { canvas, ctx } = pack;
@@ -276,27 +276,27 @@ export function makeFoliageAlbedoTexture(base: Color, size = 128): CanvasTexture
   ctx.fillStyle = `rgb(${br},${bg},${bb})`;
   ctx.fillRect(0, 0, size, size);
   for (let i = 0; i < 80; i++) {
-    const t = Math.random();
-    ctx.fillStyle = `rgba(${Math.round(br * (0.7 + t * 0.5))},${Math.round(bg * (0.75 + t * 0.4))},${Math.round(bb * (0.65 + t * 0.4))},${0.35 + Math.random() * 0.35})`;
+    const t = rng();
+    ctx.fillStyle = `rgba(${Math.round(br * (0.7 + t * 0.5))},${Math.round(bg * (0.75 + t * 0.4))},${Math.round(bb * (0.65 + t * 0.4))},${0.35 + rng() * 0.35})`;
     ctx.beginPath();
-    ctx.ellipse(Math.random() * size, Math.random() * size, 4 + Math.random() * 10, 3 + Math.random() * 7, Math.random(), 0, Math.PI * 2);
+    ctx.ellipse(rng() * size, rng() * size, 4 + rng() * 10, 3 + rng() * 7, rng(), 0, Math.PI * 2);
     ctx.fill();
   }
   return finishAlbedo(canvas, 3);
 }
 
-export function makeBarkAlbedoTexture(size = 128): CanvasTexture {
+export function makeBarkAlbedoTexture(rng: () => number, size = 128): CanvasTexture {
   const pack = canvas2d(size);
   if (!pack) return new CanvasTexture(document.createElement("canvas"));
   const { canvas, ctx } = pack;
   ctx.fillStyle = "#5a3d2e";
   ctx.fillRect(0, 0, size, size);
   for (let x = 0; x < size; x += 6) {
-    ctx.strokeStyle = `rgba(30,18,12,${0.25 + Math.random() * 0.35})`;
-    ctx.lineWidth = 1 + Math.random();
+    ctx.strokeStyle = `rgba(30,18,12,${0.25 + rng() * 0.35})`;
+    ctx.lineWidth = 1 + rng();
     ctx.beginPath();
-    ctx.moveTo(x + Math.random() * 2, 0);
-    ctx.lineTo(x + Math.random() * 3, size);
+    ctx.moveTo(x + rng() * 2, 0);
+    ctx.lineTo(x + rng() * 3, size);
     ctx.stroke();
   }
   return finishAlbedo(canvas, 2);

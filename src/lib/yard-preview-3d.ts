@@ -25,7 +25,7 @@ import {
 } from "three";
 import { getPlant } from "@/lib/plants";
 import { isBuildingKind, isNoPlantSpotKind, type Lot, Spot, SpotKind } from "@/lib/types";
-import { buildPlantMesh } from "@/lib/yard-preview-plants";
+import { buildPlantMesh, disposePlantMapCache } from "@/lib/yard-preview-plants";
 import {
   hexToColor,
   makeClapboardBumpTexture,
@@ -616,8 +616,8 @@ function hardscapeKey(lot: Lot, overlay: boolean): string {
   return `${overlay ? 1 : 0}|${lot.widthFt}x${lot.depthFt}|${spots}`;
 }
 
-function plantsKey(lot: Lot, selectedId: string | null, overlay: boolean): string {
-  return `${overlay ? 1 : 0}|${selectedId ?? ""}|${lot.placed.map((p) => `${p.id}:${p.plantId}`).join(",")}`;
+function plantsKey(lot: Lot, overlay: boolean): string {
+  return `${overlay ? 1 : 0}|${lot.placed.map((p) => `${p.id}:${p.plantId}`).join(",")}`;
 }
 
 function pointInSpot(x: number, z: number, spot: Spot): boolean {
@@ -710,6 +710,11 @@ function addInstancedLawnGrass(
   parent.add(mesh);
 }
 
+function disposeMaterialMaps(mat: MeshStandardMaterial) {
+  if (mat.map && !mat.map.userData.cached) mat.map.dispose();
+  if (mat.bumpMap && !mat.bumpMap.userData.cached) mat.bumpMap.dispose();
+}
+
 export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D {
   const scene = new Scene();
 
@@ -769,13 +774,11 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
         const mat = node.material;
         if (Array.isArray(mat)) {
           mat.forEach((m) => {
-            if ("map" in m && m.map) m.map.dispose();
-            if ("bumpMap" in m && m.bumpMap) m.bumpMap.dispose();
+            if (m instanceof MeshStandardMaterial) disposeMaterialMaps(m);
             m.dispose();
           });
         } else if (mat) {
-          if ("map" in mat && mat.map) mat.map.dispose();
-          if ("bumpMap" in mat && mat.bumpMap) mat.bumpMap.dispose();
+          if (mat instanceof MeshStandardMaterial) disposeMaterialMaps(mat);
           mat.dispose();
         }
       }
@@ -892,6 +895,29 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     }
   }
 
+  function applyPlantSelection(selectedId: string | null) {
+    const moss = hexToColor(palette.moss);
+    for (const [id, group] of plantMeshes) {
+      const on = id === selectedId;
+      group.traverse((node: Object3D) => {
+        if (!(node instanceof Mesh)) return;
+        const mat = node.material;
+        if (!(mat instanceof MeshStandardMaterial)) return;
+        const role = mat.userData.plantRole as string | undefined;
+        if (role === "leaf") {
+          mat.emissive.copy(on ? moss : new Color(0x000000));
+          mat.emissiveIntensity = on ? 0.08 : 0;
+          return;
+        }
+        if (role === "accent") {
+          const hex = mat.userData.accentHex as number | undefined;
+          mat.emissive.copy(on && hex != null ? new Color(hex).multiplyScalar(0.2) : new Color(0x000000));
+          mat.emissiveIntensity = on ? 0.06 : 0;
+        }
+      });
+    }
+  }
+
   function rebuild(lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) {
     const nextHardscape = hardscapeKey(lot, overlay);
     if (nextHardscape !== lastHardscapeKey) {
@@ -899,11 +925,13 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
       lastHardscapeKey = nextHardscape;
     }
 
-    const nextPlants = plantsKey(lot, selectedId, overlay);
+    const nextPlants = plantsKey(lot, overlay);
     if (nextPlants !== lastPlantsKey) {
       rebuildPlants(lot, selectedId, live, overlay);
       lastPlantsKey = nextPlants;
     }
+
+    applyPlantSelection(selectedId);
 
     for (const placed of lot.placed) {
       const mesh = plantMeshes.get(placed.id);
@@ -970,6 +998,7 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     plantMeshes.clear();
     lastHardscapeKey = "";
     lastPlantsKey = "";
+    disposePlantMapCache();
     disposables.forEach((fn) => fn());
     scene.fog = null;
   }

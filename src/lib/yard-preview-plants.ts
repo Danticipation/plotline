@@ -9,6 +9,7 @@ import {
   MeshStandardMaterial,
   OctahedronGeometry,
   SphereGeometry,
+  type CanvasTexture,
   type Object3D,
 } from "three";
 import { plantArchetype, type PlantArchetype } from "@/lib/plant-archetypes";
@@ -41,6 +42,31 @@ function mulberry32(seed: number) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+type PlantMaps = { bark: CanvasTexture; foliage: CanvasTexture };
+const plantMapCache = new Map<string, PlantMaps>();
+
+function mapsForPlant(plantId: string, foliage: Color): PlantMaps {
+  const key = `${plantId}:${foliage.getHexString()}`;
+  const hit = plantMapCache.get(key);
+  if (hit) return hit;
+  const rng = mulberry32(hashId(key));
+  const bark = makeBarkAlbedoTexture(rng);
+  const leaf = makeFoliageAlbedoTexture(foliage, rng);
+  bark.userData.cached = true;
+  leaf.userData.cached = true;
+  const maps = { bark, foliage: leaf };
+  plantMapCache.set(key, maps);
+  return maps;
+}
+
+export function disposePlantMapCache() {
+  for (const maps of plantMapCache.values()) {
+    maps.bark.dispose();
+    maps.foliage.dispose();
+  }
+  plantMapCache.clear();
 }
 
 function overlayMat(
@@ -560,19 +586,22 @@ export function buildPlantMesh(
   const radius = plant.spreadFt / 2;
   const archetype = plantArchetype(plant);
   const foliage = foliageFor(archetype, plant, palette);
+  const maps = mapsForPlant(plant.id, foliage);
   const trunkMat = overlayMat(new Color(0x5c4033).lerp(hexToColor(palette.ink), 0.2), overlay, {
-    map: makeBarkAlbedoTexture(),
+    map: maps.bark,
     roughness: 0.92,
     envMapIntensity: 0.22,
   });
+  trunkMat.userData.plantRole = "trunk";
   const leafMat = overlayMat(foliage, overlay, {
-    map: makeFoliageAlbedoTexture(foliage),
+    map: maps.foliage,
     roughness: archetype === "round-magnolia" ? 0.38 : 0.68,
     metalness: archetype === "round-magnolia" ? 0.06 : 0,
     envMapIntensity: archetype === "round-magnolia" ? 0.62 : 0.48,
     emissive: selected ? hexToColor(palette.moss) : new Color(0x000000),
     emissiveIntensity: selected ? 0.08 : 0,
   });
+  leafMat.userData.plantRole = "leaf";
   const accent =
     archetype === "fruit-tree" || archetype === "edible-bush" || archetype === "vine"
       ? fruitColor(plant)
@@ -584,6 +613,8 @@ export function buildPlantMesh(
     emissive: selected ? accent.clone().multiplyScalar(0.2) : new Color(0x000000),
     emissiveIntensity: selected ? 0.06 : 0,
   });
+  accentMat.userData.plantRole = "accent";
+  accentMat.userData.accentHex = accent.getHex();
   const ctx: BuildCtx = {
     g,
     h,
