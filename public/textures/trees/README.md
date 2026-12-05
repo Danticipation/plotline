@@ -24,7 +24,7 @@ Example — all lace-maple archetype plants (vine maple, red maple, etc.) once y
 
 `public/textures/trees/_default/billboard.png`
 
-After adding or replacing PNGs, run `node scripts/sync-billboard-manifest.mjs` (also runs during `npm run typecheck`) and reload the app.
+After adding or replacing PNGs, run `node scripts/sync-billboard-manifest.mjs` — also runs automatically at **`npm run dev`** and during **`npm run typecheck`** — then reload the app if the dev server was already running.
 
 ## PNG requirements
 
