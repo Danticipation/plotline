@@ -2,7 +2,6 @@ import {
   ACESFilmicToneMapping,
   AmbientLight,
   BoxGeometry,
-  CanvasTexture,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -11,13 +10,14 @@ import {
   Group,
   HemisphereLight,
   IcosahedronGeometry,
+  InstancedMesh,
   Mesh,
   MeshStandardMaterial,
   Object3D,
+  PCFSoftShadowMap,
+  PMREMGenerator,
   Raycaster,
-  RepeatWrapping,
   Scene,
-  SphereGeometry,
   SRGBColorSpace,
   Vector2,
   Vector3,
@@ -25,7 +25,18 @@ import {
   type WebGLRenderer,
 } from "three";
 import { getPlant } from "@/lib/plants";
-import { isBuildingKind, type Lot, PlantKind, Spot, SpotKind } from "@/lib/types";
+import { isBuildingKind, isNoPlantSpotKind, type Lot, PlantKind, Spot, SpotKind } from "@/lib/types";
+import {
+  hexToColor,
+  makeAsphaltTexture,
+  makeClapboardTexture,
+  makeGrassAlbedoTexture,
+  makeGrassBumpTexture,
+  makePaverTexture,
+  makeSkyGradientTexture,
+  makeSoilTexture,
+  tileTexture,
+} from "@/lib/yard-preview-textures";
 
 const FT = 1;
 
@@ -53,97 +64,12 @@ export type YardPreview3D = {
   scene: Scene;
   plantMeshes: Map<string, Mesh | Group>;
   rebuild: (lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) => void;
+  bindRenderer: (renderer: WebGLRenderer) => void;
   setOverlay: (overlay: boolean) => void;
   pickPlant: (ndcX: number, ndcY: number, camera: PerspectiveCamera) => string | null;
   worldFromScreen: (ndcX: number, ndcY: number, camera: PerspectiveCamera) => { x: number; y: number } | null;
   dispose: () => void;
 };
-
-function hexToColor(hex: string): Color {
-  return new Color(hex);
-}
-
-function makeStripeTexture(
-  base: string,
-  stripe: string,
-  size = 128,
-): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return new CanvasTexture(canvas);
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = stripe;
-  for (let i = 0; i < size; i += 14) {
-    ctx.fillRect(0, i, size, 7);
-  }
-  const tex = new CanvasTexture(canvas);
-  tex.wrapS = tex.wrapT = RepeatWrapping;
-  tex.repeat.set(6, 6);
-  tex.colorSpace = SRGBColorSpace;
-  return tex;
-}
-
-function makeSkyGradientTexture(size = 512): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return new CanvasTexture(canvas);
-  const g = ctx.createLinearGradient(0, 0, 0, size);
-  g.addColorStop(0, "#8ec4e8");
-  g.addColorStop(0.45, "#b8d9f2");
-  g.addColorStop(1, "#e4f1f8");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-  const tex = new CanvasTexture(canvas);
-  tex.colorSpace = SRGBColorSpace;
-  return tex;
-}
-
-function makeNoiseTexture(
-  base: string,
-  accent: string,
-  size = 128,
-  grain = 22,
-): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    const tex = new CanvasTexture(canvas);
-    return tex;
-  }
-  const [br, bg, bb] = hexToColor(base).toArray().map((v: number) => Math.round(v * 255));
-  const [ar, ag, ab] = hexToColor(accent).toArray().map((v: number) => Math.round(v * 255));
-  const img = ctx.createImageData(size, size);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * grain;
-    img.data[i] = Math.min(255, Math.max(0, br + n));
-    img.data[i + 1] = Math.min(255, Math.max(0, bg + n * 0.9));
-    img.data[i + 2] = Math.min(255, Math.max(0, bb + n * 0.7));
-    img.data[i + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  ctx.globalAlpha = 0.35;
-  for (let i = 0; i < 80; i++) {
-    const x = Math.random() * size;
-    const y = Math.random() * size;
-    const r = 0.5 + Math.random() * 2;
-    ctx.fillStyle = `rgb(${ar},${ag},${ab})`;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  const tex = new CanvasTexture(canvas);
-  tex.wrapS = tex.wrapT = RepeatWrapping;
-  tex.repeat.set(8, 8);
-  tex.colorSpace = SRGBColorSpace;
-  return tex;
-}
 
 function lotToWorld(x: number, y: number): Vector3 {
   return new Vector3(x * FT, 0, y * FT);
@@ -166,76 +92,86 @@ function spotMaterial(
 
   switch (kind) {
     case "lawn": {
-      const tex = makeNoiseTexture(palette.moss, palette.mossDeep);
-      const moss = hexToColor(palette.moss);
+      const map = makeGrassAlbedoTexture(palette.moss, palette.mossDeep);
+      const bump = makeGrassBumpTexture();
       return new MeshStandardMaterial({
-        map: tex,
-        color: moss,
-        emissive: moss.clone().multiplyScalar(0.32),
-        emissiveIntensity: 0.16,
-        roughness: 0.92,
+        map,
+        bumpMap: bump,
+        bumpScale: 0.08,
+        color: hexToColor(palette.moss),
+        roughness: 0.94,
         metalness: 0,
+        envMapIntensity: 0.25,
         transparent: overlay,
-        opacity: overlay ? 0.55 : 0.98,
+        opacity: overlay ? 0.55 : 1,
       });
     }
     case "bed": {
-      const tex = makeNoiseTexture(palette.clay, palette.paperDeep, 96, 18);
+      const map = makeSoilTexture(palette.clay, palette.paperDeep);
       return new MeshStandardMaterial({
-        map: tex,
-        color: hexToColor(palette.clay),
-        roughness: 0.95,
+        map,
+        color: hexToColor(palette.clay).lerp(new Color(0x5c4033), 0.2),
+        roughness: 0.96,
+        metalness: 0,
+        envMapIntensity: 0.15,
         transparent: overlay,
-        opacity: overlay ? 0.5 : 0.95,
+        opacity: overlay ? 0.5 : 1,
       });
     }
     case "patio": {
-      const tex = makeNoiseTexture(palette.paperDeep, palette.muted, 96, 14);
+      const map = makePaverTexture(palette.paper, palette.muted);
       return new MeshStandardMaterial({
-        map: tex,
+        map,
         color: hexToColor(palette.paperDeep),
-        roughness: 0.78,
-        metalness: 0.05,
+        roughness: 0.62,
+        metalness: 0.04,
+        envMapIntensity: 0.35,
         transparent: overlay,
-        opacity: overlay ? 0.48 : 0.98,
+        opacity: overlay ? 0.48 : 1,
       });
     }
     case "path": {
-      const tex = makeStripeTexture(palette.paperDeep, palette.muted);
+      const map = makePaverTexture(palette.paperDeep, palette.muted);
+      tileTexture(map, 6, 6);
       return new MeshStandardMaterial({
-        map: tex,
+        map,
         color: hexToColor(palette.paperDeep),
-        roughness: 0.82,
-        metalness: 0.02,
+        roughness: 0.78,
+        metalness: 0.03,
+        envMapIntensity: 0.22,
         transparent: overlay,
-        opacity: overlay ? 0.5 : 0.96,
+        opacity: overlay ? 0.5 : 1,
       });
     }
     case "water":
       return new MeshStandardMaterial({
         color: new Color(0x3a7ca5),
-        roughness: 0.15,
-        metalness: 0.1,
+        roughness: 0.08,
+        metalness: 0.18,
+        envMapIntensity: 1.1,
         transparent: true,
-        opacity: overlay ? 0.45 : 0.88,
+        opacity: overlay ? 0.45 : 0.82,
       });
     case "driveway": {
-      const tex = makeNoiseTexture("#3a3f45", "#2a2e32", 96, 10);
+      const map = makeAsphaltTexture();
       return new MeshStandardMaterial({
-        map: tex,
+        map,
         color: new Color(0x3b4048),
-        roughness: 0.88,
-        metalness: 0.04,
+        roughness: 0.9,
+        metalness: 0.06,
+        envMapIntensity: 0.2,
         transparent: overlay,
-        opacity: overlay ? 0.52 : 0.98,
+        opacity: overlay ? 0.52 : 1,
       });
     }
     case "house":
     case "shop":
     case "shed":
       return base(palette.paper, 0.85, 0);
-    default:
+    default: {
+      const _exhaustive: never = kind;
       return base(palette.paperDeep, 0.9, 0);
+    }
   }
 }
 
@@ -274,16 +210,19 @@ function addHouseMesh(
   const w = spot.w * FT;
   const d = spot.h * FT;
   const siding = new MeshStandardMaterial({
+    map: makeClapboardTexture(palette.paper, palette.paperDeep),
     color: hexToColor(palette.paper),
-    roughness: 0.84,
+    roughness: 0.82,
     metalness: 0.02,
+    envMapIntensity: 0.3,
     transparent: overlay,
     opacity: overlay ? 0.55 : 1,
   });
   const roofMat = new MeshStandardMaterial({
-    color: hexToColor(palette.ink).lerp(hexToColor(palette.mossDeep), 0.55),
-    roughness: 0.78,
-    metalness: 0.1,
+    color: hexToColor(palette.ink).lerp(hexToColor(palette.mossDeep), 0.45),
+    roughness: 0.72,
+    metalness: 0.08,
+    envMapIntensity: 0.4,
     transparent: overlay,
     opacity: overlay ? 0.55 : 1,
   });
@@ -522,12 +461,13 @@ function buildPlant(
   });
   const leafMat = new MeshStandardMaterial({
     color: foliage,
-    roughness: 0.86,
+    roughness: 0.78,
     metalness: 0,
+    envMapIntensity: 0.35,
     transparent: overlay,
-    opacity: overlay ? 0.72 : 0.98,
-    emissive: selected ? hexToColor(palette.moss).lerp(new Color(0x000000), 0.5) : new Color(0x1a3324),
-    emissiveIntensity: selected ? 0.22 : 0.06,
+    opacity: overlay ? 0.72 : 1,
+    emissive: selected ? hexToColor(palette.moss) : new Color(0x0c1a10),
+    emissiveIntensity: selected ? 0.18 : 0.02,
   });
 
   const addCanopyBlob = (rx: number, ry: number, rz: number, px: number, py: number, pz: number) => {
@@ -535,6 +475,7 @@ function buildPlant(
     blob.scale.set(rx, ry, rz);
     blob.position.set(px, py, pz);
     blob.castShadow = true;
+    blob.receiveShadow = true;
     g.add(blob);
   };
 
@@ -546,11 +487,13 @@ function buildPlant(
       const cone = new Mesh(new ConeGeometry(layerRadius, h * (0.36 - t * 0.06), 12), leafMat);
       cone.position.y = h * (0.22 + t * 0.2);
       cone.castShadow = true;
+      cone.receiveShadow = true;
       g.add(cone);
     }
     const trunk = new Mesh(new CylinderGeometry(radius * 0.08, radius * 0.14, h * 0.22, 10), trunkMat);
     trunk.position.y = h * 0.11;
     trunk.castShadow = true;
+    trunk.receiveShadow = true;
     g.add(trunk);
   } else if (kind === "grass") {
     const tufts = Math.min(16, Math.max(6, Math.floor(radius * 2)));
@@ -561,6 +504,7 @@ function buildPlant(
       blade.position.set(Math.cos(a) * r, h * 0.45, Math.sin(a) * r);
       blade.rotation.set((Math.random() - 0.5) * 0.3, a, (Math.random() - 0.5) * 0.25);
       blade.castShadow = true;
+      blade.receiveShadow = true;
       g.add(blade);
     }
     addCanopyBlob(radius * 0.7, h * 0.2, radius * 0.7, 0, h * 0.15, 0);
@@ -577,6 +521,7 @@ function buildPlant(
     const trunk = new Mesh(new CylinderGeometry(radius * 0.11, radius * 0.2, trunkH, 12), trunkMat);
     trunk.position.y = trunkH / 2;
     trunk.castShadow = true;
+    trunk.receiveShadow = true;
     g.add(trunk);
     addCanopyBlob(radius * 1.04, h * 0.38, radius * 1.04, 0, trunkH + h * 0.22, 0);
     addCanopyBlob(radius * 0.68, h * 0.28, radius * 0.68, -radius * 0.4, trunkH + h * 0.16, radius * 0.16);
@@ -585,6 +530,7 @@ function buildPlant(
     lower.scale.y = 0.65;
     lower.position.set(radius * 0.24, trunkH + h * 0.08, 0);
     lower.castShadow = true;
+    lower.receiveShadow = true;
     g.add(lower);
   }
 
@@ -597,62 +543,195 @@ function setSkyBackground(scene: Scene, disposables: (() => void)[]) {
   scene.background = tex;
 }
 
+function mulberry32(seed: number) {
+  return function rng() {
+    let t = (seed += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hardscapeKey(lot: Lot, overlay: boolean): string {
+  const spots = lot.spots.map((s) => `${s.id}:${s.kind}:${s.x}:${s.y}:${s.w}:${s.h}`).join(";");
+  return `${overlay ? 1 : 0}|${lot.widthFt}x${lot.depthFt}|${spots}`;
+}
+
+function plantsKey(lot: Lot, selectedId: string | null, overlay: boolean): string {
+  return `${overlay ? 1 : 0}|${selectedId ?? ""}|${lot.placed.map((p) => `${p.id}:${p.plantId}`).join(",")}`;
+}
+
+function pointInSpot(x: number, z: number, spot: Spot): boolean {
+  return x >= spot.x && x <= spot.x + spot.w && z >= spot.y && z <= spot.y + spot.h;
+}
+
+function addInstancedLawnGrass(
+  parent: Object3D,
+  lot: Lot,
+  palette: YardPreviewPalette,
+  overlay: boolean,
+) {
+  if (overlay) return;
+  const rng = mulberry32(Math.floor(lot.widthFt * 1009 + lot.depthFt * 9176));
+  const dummy = new Object3D();
+  const samples: { x: number; z: number; h: number; s: number; rot: number }[] = [];
+  const max = 1200;
+
+  const trySample = (x: number, z: number, density: number, height: number) => {
+    if (samples.length >= max) return;
+    if (rng() > density) return;
+    if (x < 0.4 || z < 0.4 || x > lot.widthFt - 0.4 || z > lot.depthFt - 0.4) {
+      // apron / margin turf
+    } else {
+      for (const spot of lot.spots) {
+        if (!pointInSpot(x, z, spot)) continue;
+        if (isNoPlantSpotKind(spot.kind)) return;
+        if (spot.kind === "bed" && rng() > 0.12) return;
+      }
+    }
+    samples.push({
+      x,
+      z,
+      h: height * (0.75 + rng() * 0.55),
+      s: 0.7 + rng() * 0.7,
+      rot: rng() * Math.PI * 2,
+    });
+  };
+
+  for (const spot of lot.spots) {
+    if (spot.kind !== "lawn") continue;
+    const step = 1.05;
+    for (let x = spot.x + 0.4; x < spot.x + spot.w - 0.35; x += step) {
+      for (let z = spot.y + 0.4; z < spot.y + spot.h - 0.35; z += step) {
+        trySample(x + (rng() - 0.5) * 0.7, z + (rng() - 0.5) * 0.7, 0.92, 0.38);
+      }
+    }
+  }
+
+  const stepOpen = 1.7;
+  for (let x = -2; x < lot.widthFt + 6; x += stepOpen) {
+    for (let z = -2; z < lot.depthFt + 14; z += stepOpen) {
+      trySample(x + (rng() - 0.5), z + (rng() - 0.5), 0.55, 0.28);
+    }
+  }
+
+  if (samples.length === 0) return;
+
+  const geo = new ConeGeometry(0.07, 1, 5);
+  geo.translate(0, 0.5, 0);
+  const mat = new MeshStandardMaterial({
+    color: hexToColor(palette.moss).lerp(hexToColor(palette.mossDeep), 0.25),
+    roughness: 0.92,
+    metalness: 0,
+    envMapIntensity: 0.2,
+  });
+  const mesh = new InstancedMesh(geo, mat, samples.length);
+  mesh.name = "lawn-blades";
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i]!;
+    dummy.position.set(s.x * FT, 0.06, s.z * FT);
+    dummy.rotation.set((rng() - 0.5) * 0.25, s.rot, (rng() - 0.5) * 0.2);
+    dummy.scale.set(s.s, s.h, s.s);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  parent.add(mesh);
+}
+
 export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D {
   const scene = new Scene();
 
   const content = new Group();
   content.name = "yard-content";
   scene.add(content);
+  const hardscape = new Group();
+  hardscape.name = "yard-hardscape";
+  const plantsRoot = new Group();
+  plantsRoot.name = "yard-plants";
+  content.add(hardscape);
+  content.add(plantsRoot);
 
   const plantMeshes = new Map<string, Mesh | Group>();
   const disposables: (() => void)[] = [];
   setSkyBackground(scene, disposables);
-  // Rebuilt on every drag move. Keep the live texture so the previous one is freed.
-  let grassTex: CanvasTexture | null = null;
+  let lastHardscapeKey = "";
+  let lastPlantsKey = "";
 
-  const hemi = new HemisphereLight(0xc8dff5, 0x6a9a62, 0.72);
+  const hemi = new HemisphereLight(0xcfe4f6, 0x5d7348, 0.42);
   scene.add(hemi);
-  const ambient = new AmbientLight(0xfff8ee, 0.28);
+  const ambient = new AmbientLight(0xfff3e4, 0.1);
   scene.add(ambient);
-  const sun = new DirectionalLight(0xfff4e0, 1.25);
-  sun.position.set(12, 40, 60);
+  const fill = new DirectionalLight(0xb7cce0, 0.28);
+  fill.position.set(-18, 16, -8);
+  scene.add(fill);
+  const sun = new DirectionalLight(0xfff1d2, 2.35);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.00035;
+  sun.shadow.normalBias = 0.04;
+  sun.shadow.radius = 2;
   sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 200;
-  const shadowRange = 80;
-  sun.shadow.camera.left = -shadowRange;
-  sun.shadow.camera.right = shadowRange;
-  sun.shadow.camera.top = shadowRange;
-  sun.shadow.camera.bottom = -shadowRange;
-  sun.shadow.bias = -0.0002;
   scene.add(sun);
+  scene.add(sun.target);
 
-  function clearContent() {
-    while (content.children.length) {
-      const child = content.children[0];
-      content.remove(child);
+  function clearGroup(group: Group) {
+    while (group.children.length) {
+      const child = group.children[0];
+      group.remove(child);
       disposeObject(child);
     }
-    plantMeshes.clear();
   }
 
   function disposeObject(obj: Object3D) {
     obj.traverse((node: Object3D) => {
-      if (node instanceof Mesh) {
+      if (node instanceof InstancedMesh) {
         node.geometry?.dispose();
         const mat = node.material;
         if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
         else mat?.dispose();
+        return;
+      }
+      if (node instanceof Mesh) {
+        node.geometry?.dispose();
+        const mat = node.material;
+        if (Array.isArray(mat)) {
+          mat.forEach((m) => {
+            if ("map" in m && m.map) m.map.dispose();
+            if ("bumpMap" in m && m.bumpMap) m.bumpMap.dispose();
+            m.dispose();
+          });
+        } else if (mat) {
+          if ("map" in mat && mat.map) mat.map.dispose();
+          if ("bumpMap" in mat && mat.bumpMap) mat.bumpMap.dispose();
+          mat.dispose();
+        }
       }
     });
   }
 
-  function rebuild(lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) {
-    clearContent();
+  function aimSun(lot: Lot) {
+    const lotW = lot.widthFt * FT;
+    const lotD = lot.depthFt * FT;
+    const span = Math.max(lotW, lotD);
+    sun.position.set(lotW * 0.22, Math.max(28, span * 0.95), lotD + Math.max(18, lotD * 0.28));
+    sun.target.position.set(lotW / 2, 0, lotD * 0.42);
+    sun.target.updateMatrixWorld();
+    const cam = sun.shadow.camera;
+    const range = span * 0.72 + 14;
+    cam.left = -range;
+    cam.right = range;
+    cam.top = range;
+    cam.bottom = -range;
+    cam.far = Math.max(140, span * 3.4);
+    cam.updateProjectionMatrix();
+  }
 
-    grassTex?.dispose();
-    grassTex = makeNoiseTexture(palette.moss, palette.mossDeep, 160, 26);
+  function rebuildHardscape(lot: Lot, live: { id: string; x: number; y: number } | null, overlay: boolean) {
+    clearGroup(hardscape);
 
     const lotW = lot.widthFt * FT;
     const lotD = lot.depthFt * FT;
@@ -664,17 +743,37 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     const groundCx = lotW / 2;
     const groundCz = (lotD + marginS - marginN) / 2;
 
-    const mossBase = hexToColor(palette.moss);
-    const groundThickness = 0.08;
+    const dirt = new Mesh(
+      new BoxGeometry(groundW + 1.2, 0.22, groundD + 1.2),
+      new MeshStandardMaterial({
+        map: makeSoilTexture(palette.clay, palette.paperDeep),
+        color: hexToColor(palette.clay).lerp(new Color(0x4a3728), 0.35),
+        roughness: 0.97,
+        metalness: 0,
+        envMapIntensity: 0.12,
+        transparent: overlay,
+        opacity: overlay ? 0.4 : 1,
+      }),
+    );
+    dirt.position.set(groundCx, -0.06, groundCz);
+    dirt.receiveShadow = true;
+    hardscape.add(dirt);
+
+    const grassMap = makeGrassAlbedoTexture(palette.moss, palette.mossDeep);
+    const grassBump = makeGrassBumpTexture();
+    tileTexture(grassMap, Math.max(6, lot.widthFt / 8), Math.max(6, lot.depthFt / 8));
+    tileTexture(grassBump, Math.max(6, lot.widthFt / 8), Math.max(6, lot.depthFt / 8));
+    const groundThickness = 0.1;
     const ground = new Mesh(
       new BoxGeometry(groundW, groundThickness, groundD),
       new MeshStandardMaterial({
-        map: grassTex,
-        color: mossBase,
-        emissive: mossBase.clone().multiplyScalar(0.28),
-        emissiveIntensity: 0.18,
-        roughness: 0.92,
+        map: grassMap,
+        bumpMap: grassBump,
+        bumpScale: 0.12,
+        color: hexToColor(palette.moss),
+        roughness: 0.93,
         metalness: 0,
+        envMapIntensity: 0.22,
         transparent: overlay,
         opacity: overlay ? 0.42 : 1,
       }),
@@ -682,20 +781,22 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     ground.name = "yard-ground";
     ground.position.set(groundCx, groundThickness / 2, groundCz);
     ground.receiveShadow = true;
-    content.add(ground);
+    hardscape.add(ground);
 
-    const camHintZ = lotD - Math.max(0.75, lotD * 0.012);
-    sun.position.set(lotW * 0.25, Math.max(lotD, lotW) * 0.85, camHintZ + lotD * 0.35);
-    sun.target.position.set(lotW / 2, 0, lotD * 0.4);
-    scene.add(sun.target);
-
-    const fogFar = Math.max(lotW, lotD) * 3.2;
-    scene.fog = new Fog(YARD_PREVIEW_SKY, fogFar * 0.72, fogFar);
+    aimSun(lot);
+    const fogFar = Math.max(lotW, lotD) * 3.4;
+    scene.fog = new Fog(YARD_PREVIEW_SKY, fogFar * 0.55, fogFar);
 
     const spots = [...lot.spots].sort((a, b) => a.y + a.h / 2 - (b.y + b.h / 2));
     for (const spot of spots) {
-      addSpotMesh(content, spot, palette, overlay);
+      addSpotMesh(hardscape, spot, palette, overlay);
     }
+    addInstancedLawnGrass(hardscape, lot, palette, overlay);
+  }
+
+  function rebuildPlants(lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) {
+    clearGroup(plantsRoot);
+    plantMeshes.clear();
 
     const plants = lot.placed
       .map((placed) => {
@@ -708,16 +809,50 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
 
     for (const row of plants) {
       const group = buildPlant(row.plant.kind, row.plant.heightFt, row.plant.spreadFt, palette, overlay, row.placed.id === selectedId);
-      const wpos = lotToWorld(row.pos.x, row.pos.y);
-      group.position.copy(wpos);
+      group.position.copy(lotToWorld(row.pos.x, row.pos.y));
       group.userData.placedId = row.placed.id;
       group.traverse((node: Object3D) => {
         node.userData.placedId = row.placed.id;
       });
-      content.add(group);
+      plantsRoot.add(group);
       plantMeshes.set(row.placed.id, group);
     }
+  }
 
+  function rebuild(lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) {
+    const nextHardscape = hardscapeKey(lot, overlay);
+    if (nextHardscape !== lastHardscapeKey) {
+      rebuildHardscape(lot, live, overlay);
+      lastHardscapeKey = nextHardscape;
+    }
+
+    const nextPlants = plantsKey(lot, selectedId, overlay);
+    if (nextPlants !== lastPlantsKey) {
+      rebuildPlants(lot, selectedId, live, overlay);
+      lastPlantsKey = nextPlants;
+    }
+
+    for (const placed of lot.placed) {
+      const mesh = plantMeshes.get(placed.id);
+      if (!mesh) continue;
+      const pos = live?.id === placed.id ? live : placed;
+      mesh.position.copy(lotToWorld(pos.x, pos.y));
+    }
+  }
+
+  function bindRenderer(renderer: WebGLRenderer) {
+    const pmrem = new PMREMGenerator(renderer);
+    const envScene = new Scene();
+    envScene.background = new Color(0xc5dff0);
+    envScene.add(new HemisphereLight(0xd8ecff, 0x4e6a3c, 1.15));
+    const rt = pmrem.fromScene(envScene, 0.04, 0.1, 80);
+    scene.environment = rt.texture;
+    scene.environmentIntensity = 0.38;
+    disposables.push(() => {
+      rt.dispose();
+      scene.environment = null;
+    });
+    pmrem.dispose();
   }
 
   const raycaster = new Raycaster();
@@ -757,14 +892,16 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
   }
 
   function dispose() {
-    clearContent();
-    grassTex?.dispose();
-    grassTex = null;
+    clearGroup(hardscape);
+    clearGroup(plantsRoot);
+    plantMeshes.clear();
+    lastHardscapeKey = "";
+    lastPlantsKey = "";
     disposables.forEach((fn) => fn());
     scene.fog = null;
   }
 
-  return { scene, plantMeshes, rebuild, setOverlay, pickPlant, worldFromScreen, dispose };
+  return { scene, plantMeshes, rebuild, bindRenderer, setOverlay, pickPlant, worldFromScreen, dispose };
 }
 
 type PlantFootprint = { x: number; y: number; radius: number; heightFt: number };
@@ -1105,9 +1242,10 @@ export function southApronDepthFt(
 
 export function configureRenderer(renderer: WebGLRenderer) {
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.12;
   renderer.setClearColor(YARD_PREVIEW_SKY, 1);
 }

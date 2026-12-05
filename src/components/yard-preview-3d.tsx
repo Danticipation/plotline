@@ -133,6 +133,7 @@ export function YardPreview3D({
 
     const camera = new PerspectiveCamera(52, 1, 0.08, 500);
     const preview = createYardPreview3D(palette);
+    preview.bindRenderer(renderer);
     const controls = new OrbitControls(camera, canvas);
     configureOrbit(controls, lot);
     const initCam = southEdgeCameraPosition(lot, null, 4 / 3);
