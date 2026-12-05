@@ -20,6 +20,7 @@ import {
   SRGBColorSpace,
   Vector2,
   Vector3,
+  type Material,
   type PerspectiveCamera,
   type WebGLRenderer,
 } from "three";
@@ -717,6 +718,17 @@ function disposeMaterialMaps(mat: MeshStandardMaterial) {
   if (mat.bumpMap && !mat.bumpMap.userData.cached) mat.bumpMap.dispose();
 }
 
+function releaseMaterial(mat: Material, disposedMats: Set<Material>) {
+  if (disposedMats.has(mat)) return;
+  disposedMats.add(mat);
+  if (mat instanceof MeshStandardMaterial) {
+    disposeMaterialMaps(mat);
+    if (mat.map?.userData.cached) mat.map = null;
+    if (mat.bumpMap?.userData.cached) mat.bumpMap = null;
+  }
+  mat.dispose();
+}
+
 export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D {
   const scene = new Scene();
 
@@ -763,26 +775,20 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
   }
 
   function disposeObject(obj: Object3D) {
+    const disposedMats = new Set<Material>();
     obj.traverse((node: Object3D) => {
       if (node instanceof InstancedMesh) {
         node.geometry?.dispose();
         const mat = node.material;
-        if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
-        else mat?.dispose();
+        if (Array.isArray(mat)) mat.forEach((m) => releaseMaterial(m, disposedMats));
+        else if (mat) releaseMaterial(mat, disposedMats);
         return;
       }
       if (node instanceof Mesh) {
         node.geometry?.dispose();
         const mat = node.material;
-        if (Array.isArray(mat)) {
-          mat.forEach((m) => {
-            if (m instanceof MeshStandardMaterial) disposeMaterialMaps(m);
-            m.dispose();
-          });
-        } else if (mat) {
-          if (mat instanceof MeshStandardMaterial) disposeMaterialMaps(mat);
-          mat.dispose();
-        }
+        if (Array.isArray(mat)) mat.forEach((m) => releaseMaterial(m, disposedMats));
+        else if (mat) releaseMaterial(mat, disposedMats);
       }
     });
   }

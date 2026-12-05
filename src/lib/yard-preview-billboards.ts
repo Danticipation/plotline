@@ -19,17 +19,31 @@ import {
 } from "@/lib/yard-preview-billboard-spec";
 import { BillboardTextureCache, markBillboardTextureShared } from "@/lib/yard-preview-billboard-texture-cache";
 import { KeyedMaterialWaits } from "@/lib/yard-preview-billboard-texture-waits";
+import { singletonState } from "@/lib/yard-preview-texture-singleton";
 import { hexToColor } from "@/lib/yard-preview-textures";
 
 export { BILLBOARD_PLANT_IDS, BILLBOARD_TEXTURE_PATHS, plantUsesBillboard } from "@/lib/yard-preview-billboard-spec";
 
 type Palette = { moss: string };
 
-const loader = new TextureLoader();
-const textureCache = new BillboardTextureCache<Texture>();
-const materialsWaitingForTexture = new KeyedMaterialWaits<MeshStandardMaterial>();
+type BillboardRuntime = {
+  loader: TextureLoader;
+  textureCache: BillboardTextureCache<Texture>;
+  materialsWaitingForTexture: KeyedMaterialWaits<MeshStandardMaterial>;
+};
+
+const BILLBOARD_RUNTIME_KEY = "__plotlineYardBillboardRuntime";
+
+function billboardRuntime(): BillboardRuntime {
+  return singletonState(BILLBOARD_RUNTIME_KEY, () => ({
+    loader: new TextureLoader(),
+    textureCache: new BillboardTextureCache<Texture>(),
+    materialsWaitingForTexture: new KeyedMaterialWaits<MeshStandardMaterial>(),
+  }));
+}
 
 function applyLoadedTexture(plantId: string, tex: Texture, epoch: number) {
+  const { textureCache, materialsWaitingForTexture } = billboardRuntime();
   if (!textureCache.shouldAcceptLoad(epoch, plantId, tex)) return;
   tex.colorSpace = SRGBColorSpace;
   markBillboardTextureShared(tex);
@@ -40,8 +54,14 @@ function applyLoadedTexture(plantId: string, tex: Texture, epoch: number) {
 }
 
 function textureForPlant(plantId: string): Texture | null {
+  const { loader, textureCache } = billboardRuntime();
   const hit = textureCache.get(plantId);
-  if (hit) return hit;
+  if (hit) {
+    const img = hit.image as { width?: number } | undefined;
+    if (img?.width) return hit;
+    textureCache.delete(plantId);
+    hit.dispose();
+  }
   const url = BILLBOARD_TEXTURE_PATHS[plantId];
   if (!url) return null;
   const epoch = textureCache.beginLoadEpoch();
@@ -51,6 +71,7 @@ function textureForPlant(plantId: string): Texture | null {
 }
 
 export function disposeBillboardTextures() {
+  const { textureCache, materialsWaitingForTexture } = billboardRuntime();
   const toDispose = textureCache.values();
   textureCache.invalidate();
   materialsWaitingForTexture.clear();
@@ -92,7 +113,7 @@ export function buildBillboardPlantMesh(plant: Plant, opts: OverlayOptions): Gro
   mat.userData.plantRole = "leaf";
   const img = tex?.image as { width?: number } | undefined;
   if (tex && (!img || !img.width)) {
-    materialsWaitingForTexture.add(plant.id, mat);
+    billboardRuntime().materialsWaitingForTexture.add(plant.id, mat);
   }
 
   const plane = new Mesh(new PlaneGeometry(w, h), mat);
