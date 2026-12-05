@@ -54,6 +54,24 @@ const GROUND_MARGIN_N_FT = 3;
 const GROUND_MARGIN_S_FT = 18;
 const GROUND_MARGIN_SIDE_FT = 8;
 
+/**
+ * Clip planes for the 3D view. Near stays 0.5 so stacked ground slabs do not z-fight.
+ * Far covers max orbit distance plus the far side of the lot (and apron).
+ */
+export function yardViewClip(lot: Pick<Lot, "widthFt" | "depthFt">) {
+  const span = Math.max(lot.widthFt, lot.depthFt);
+  const maxDistance = Math.max(80, span * 4.5);
+  const far = maxDistance + span + 64;
+  return {
+    near: 0.5,
+    far,
+    minDistance: Math.max(6, span * 0.2),
+    maxDistance,
+    fogNear: far * 0.42,
+    fogFar: far * 0.92,
+  };
+}
+
 export type YardPreviewPalette = {
   paper: string;
   paperDeep: string;
@@ -726,8 +744,8 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     hardscape.add(ground);
 
     aimSun(lot);
-    const fogFar = Math.max(lotW, lotD) * 3.4;
-    scene.fog = overlay ? null : new Fog(YARD_PREVIEW_SKY, fogFar * 0.55, fogFar);
+    const clip = yardViewClip(lot);
+    scene.fog = overlay ? null : new Fog(YARD_PREVIEW_SKY, clip.fogNear, clip.fogFar);
 
     const spots = [...lot.spots].sort((a, b) => a.y + a.h / 2 - (b.y + b.h / 2));
     for (const spot of spots) {
