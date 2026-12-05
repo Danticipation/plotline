@@ -13,16 +13,19 @@ import {
   type Object3D,
 } from "@/lib/three";
 import type { Plant } from "@/lib/plants";
-import {
-  BILLBOARD_TEXTURE_PATHS,
-  plantUsesBillboard,
-} from "@/lib/yard-preview-billboard-spec";
+import { resolveBillboardTextureUrl } from "@/lib/yard-preview-billboard-spec";
 import { BillboardTextureCache, markBillboardTextureShared } from "@/lib/yard-preview-billboard-texture-cache";
 import { KeyedMaterialWaits } from "@/lib/yard-preview-billboard-texture-waits";
 import { singletonState } from "@/lib/yard-preview-texture-singleton";
 import { hexToColor } from "@/lib/yard-preview-textures";
 
-export { BILLBOARD_PLANT_IDS, BILLBOARD_TEXTURE_PATHS, plantUsesBillboard } from "@/lib/yard-preview-billboard-spec";
+export {
+  BILLBOARD_TEXTURE_PATH_OVERRIDES,
+  BILLBOARD_TEXTURE_PATHS,
+  billboardPlantIds,
+  plantUsesBillboard,
+  resolveBillboardTextureUrl,
+} from "@/lib/yard-preview-billboard-spec";
 
 type Palette = { moss: string };
 
@@ -42,44 +45,48 @@ function billboardRuntime(): BillboardRuntime {
   }));
 }
 
-function applyLoadedTexture(plantId: string, tex: Texture, epoch: number) {
+function applyLoadedTexture(cacheKey: string, tex: Texture, epoch: number) {
   const { textureCache, materialsWaitingForTexture } = billboardRuntime();
-  if (!textureCache.shouldAcceptLoad(epoch, plantId, tex)) return;
+  if (!textureCache.shouldAcceptLoad(epoch, cacheKey, tex)) return;
   tex.colorSpace = SRGBColorSpace;
   markBillboardTextureShared(tex);
-  materialsWaitingForTexture.resolve(plantId, (mat) => {
+  materialsWaitingForTexture.resolve(cacheKey, (mat) => {
     mat.map = tex;
     mat.needsUpdate = true;
   });
 }
 
-function failBillboardLoad(plantId: string, tex: Texture, epoch: number) {
+function failBillboardLoad(cacheKey: string, tex: Texture, epoch: number) {
   const { textureCache, materialsWaitingForTexture } = billboardRuntime();
-  if (!textureCache.shouldAcceptLoad(epoch, plantId, tex)) return;
-  textureCache.delete(plantId);
-  materialsWaitingForTexture.discard(plantId, (mat) => {
+  if (!textureCache.shouldAcceptLoad(epoch, cacheKey, tex)) return;
+  textureCache.delete(cacheKey);
+  materialsWaitingForTexture.discard(cacheKey, (mat) => {
     if (mat.map === tex) mat.map = null;
     mat.needsUpdate = true;
   });
   tex.dispose();
 }
 
-function textureForPlant(plantId: string): Texture | null {
+function textureForUrl(cacheKey: string, url: string): Texture | null {
   const { loader, textureCache } = billboardRuntime();
-  const hit = textureCache.get(plantId);
+  const hit = textureCache.get(cacheKey);
   // TextureLoader returns before decode; multiple same-species billboards share one in-flight entry.
   if (hit) return hit;
-  const url = BILLBOARD_TEXTURE_PATHS[plantId];
-  if (!url) return null;
   const epoch = textureCache.beginLoadEpoch();
   const tex = loader.load(
     url,
-    (loaded) => applyLoadedTexture(plantId, loaded, epoch),
+    (loaded) => applyLoadedTexture(cacheKey, loaded, epoch),
     undefined,
-    () => failBillboardLoad(plantId, tex, epoch),
+    () => failBillboardLoad(cacheKey, tex, epoch),
   );
-  textureCache.set(plantId, tex);
+  textureCache.set(cacheKey, tex);
   return tex;
+}
+
+function textureForPlant(plant: Plant): Texture | null {
+  const url = resolveBillboardTextureUrl(plant);
+  if (!url) return null;
+  return textureForUrl(url, url);
 }
 
 export function disposeBillboardTextures() {
@@ -108,7 +115,8 @@ export function buildBillboardPlantMesh(plant: Plant, opts: OverlayOptions): Gro
   const h = plant.heightFt;
   const w = plant.spreadFt;
 
-  const tex = textureForPlant(plant.id);
+  const url = resolveBillboardTextureUrl(plant);
+  const tex = textureForPlant(plant);
   const mat = new MeshStandardMaterial({
     color: new Color(0xffffff),
     map: tex ?? undefined,
@@ -124,8 +132,9 @@ export function buildBillboardPlantMesh(plant: Plant, opts: OverlayOptions): Gro
   });
   mat.userData.plantRole = "leaf";
   const img = tex?.image as { width?: number } | undefined;
+  const cacheKey = url ?? plant.id;
   if (tex && (!img || !img.width)) {
-    billboardRuntime().materialsWaitingForTexture.add(plant.id, mat);
+    billboardRuntime().materialsWaitingForTexture.add(cacheKey, mat);
   }
 
   const plane = new Mesh(new PlaneGeometry(w, h), mat);
