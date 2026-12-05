@@ -178,6 +178,9 @@ export default defineConfig(({ command, isPreview }) => ({
     host: "0.0.0.0",
     port: 8080,
     strictPort: true,
+    warmup: {
+      clientFiles: ["./src/components/yard-preview-3d.tsx"],
+    },
   },
   preview: {
     host: "127.0.0.1",
@@ -186,7 +189,12 @@ export default defineConfig(({ command, isPreview }) => ({
   },
   resolve: { tsconfigPaths: true },
   optimizeDeps: {
-    exclude: ["@tanstack/start-storage-context"],
+    include: ["three"],
+    exclude: [
+      "@tanstack/start-storage-context",
+      "three/addons/controls/OrbitControls.js",
+      "three/examples/jsm/controls/OrbitControls.js",
+    ],
   },
   plugins: [
     stubStartStorageContextOnClient(),
