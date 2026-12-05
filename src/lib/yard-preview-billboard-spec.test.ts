@@ -12,6 +12,7 @@ import {
 } from "./yard-preview-billboard-texture-cache.ts";
 import { isSharedPreviewTexture } from "./yard-preview-texture-singleton.ts";
 import { KeyedMaterialWaits } from "./yard-preview-billboard-texture-waits.ts";
+import { plantArchetype } from "./plant-archetypes.ts";
 import { PLANTS } from "./plants.generated.ts";
 
 describe("yard-preview billboard spec", () => {
@@ -24,6 +25,17 @@ describe("yard-preview billboard spec", () => {
     assert.equal(plantUsesBillboard(vine), false);
     assert.equal(plantUsesBillboard(ponderosa), false);
     assert.deepEqual(billboardPlantIds(PLANTS), ["japanese-maple"]);
+  });
+
+  it("saucer-magnolia needs a synced manifest slug (plant id or round-magnolia archetype)", () => {
+    const saucer = PLANTS.find((p) => p.id === "saucer-magnolia");
+    assert.ok(saucer);
+    assert.equal(plantArchetype(saucer), "round-magnolia");
+    assert.equal(saucer.heightFt, 20);
+    assert.equal(saucer.spreadFt, 20);
+    // No PNG committed on main → manifest omits slug → procedural mesh in View.
+    assert.equal(resolveBillboardTextureUrl(saucer), null);
+    assert.equal(plantUsesBillboard(saucer), false);
   });
 
   it("maps japanese-maple to a public texture path via override", () => {
