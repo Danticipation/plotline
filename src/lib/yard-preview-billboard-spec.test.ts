@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  BILLBOARD_PLANT_IDS,
-  BILLBOARD_TEXTURE_PATHS,
+  BILLBOARD_TEXTURE_PATH_OVERRIDES,
+  billboardPlantIds,
   plantUsesBillboard,
+  resolveBillboardTextureUrl,
 } from "./yard-preview-billboard-spec.ts";
 import {
   BillboardTextureCache,
@@ -14,49 +15,58 @@ import { KeyedMaterialWaits } from "./yard-preview-billboard-texture-waits.ts";
 import { PLANTS } from "./plants.generated.ts";
 
 describe("yard-preview billboard spec", () => {
-  it("pilot: only japanese-maple uses a billboard", () => {
-    assert.deepEqual([...BILLBOARD_PLANT_IDS], ["japanese-maple"]);
+  it("uses billboard only for tree-like plants with committed art", () => {
     const japanese = PLANTS.find((p) => p.id === "japanese-maple");
     const vine = PLANTS.find((p) => p.id === "vine-maple");
-    assert.ok(japanese && vine);
+    const ponderosa = PLANTS.find((p) => p.id === "ponderosa-pine");
+    assert.ok(japanese && vine && ponderosa);
     assert.equal(plantUsesBillboard(japanese), true);
     assert.equal(plantUsesBillboard(vine), false);
+    assert.equal(plantUsesBillboard(ponderosa), false);
+    assert.deepEqual(billboardPlantIds(PLANTS), ["japanese-maple"]);
   });
 
-  it("maps japanese-maple to a public texture path", () => {
+  it("maps japanese-maple to a public texture path via override", () => {
+    const japanese = PLANTS.find((p) => p.id === "japanese-maple");
+    assert.ok(japanese);
     assert.equal(
-      BILLBOARD_TEXTURE_PATHS["japanese-maple"],
+      resolveBillboardTextureUrl(japanese),
+      "/textures/trees/japanese-maple/billboard.png",
+    );
+    assert.equal(
+      BILLBOARD_TEXTURE_PATH_OVERRIDES["japanese-maple"],
       "/textures/trees/japanese-maple/billboard.png",
     );
   });
 
-  it("resolves async texture waits per plant id only", () => {
+  it("resolves async texture waits per texture URL (shared across species)", () => {
     const waits = new KeyedMaterialWaits<{ map: string | null }>();
     const mapleA = { map: null as string | null };
     const mapleB = { map: null as string | null };
     const pine = { map: null as string | null };
-    waits.add("japanese-maple", mapleA);
-    waits.add("japanese-maple", mapleB);
-    waits.add("ponderosa-pine", pine);
+    const url = "/textures/trees/japanese-maple/billboard.png";
+    waits.add(url, mapleA);
+    waits.add(url, mapleB);
+    waits.add("/textures/trees/ponderosa-pine/billboard.png", pine);
 
-    waits.resolve("japanese-maple", (mat) => {
-      mat.map = "/textures/trees/japanese-maple/billboard.png";
+    waits.resolve(url, (mat) => {
+      mat.map = url;
     });
 
-    assert.equal(mapleA.map, "/textures/trees/japanese-maple/billboard.png");
-    assert.equal(mapleB.map, "/textures/trees/japanese-maple/billboard.png");
+    assert.equal(mapleA.map, url);
+    assert.equal(mapleB.map, url);
     assert.equal(pine.map, null);
-    assert.equal(waits.pendingCount("japanese-maple"), 0);
-    assert.equal(waits.pendingCount("ponderosa-pine"), 1);
+    assert.equal(waits.pendingCount(url), 0);
+    assert.equal(waits.pendingCount("/textures/trees/ponderosa-pine/billboard.png"), 1);
 
     waits.clear();
-    assert.equal(waits.pendingCount("ponderosa-pine"), 0);
+    assert.equal(waits.pendingCount("/textures/trees/ponderosa-pine/billboard.png"), 0);
 
-    waits.add("japanese-maple", mapleA);
-    waits.discard("japanese-maple", (mat) => {
+    waits.add(url, mapleA);
+    waits.discard(url, (mat) => {
       mat.map = null;
     });
-    assert.equal(waits.pendingCount("japanese-maple"), 0);
+    assert.equal(waits.pendingCount(url), 0);
     assert.equal(mapleA.map, null);
   });
 
