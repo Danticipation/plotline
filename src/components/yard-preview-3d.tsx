@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { PerspectiveCamera, WebGLRenderer } from "three";
+import { PerspectiveCamera, WebGLRenderer } from "@/lib/three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { readPalette } from "@/lib/plan-draw";
 import type { Lot } from "@/lib/types";

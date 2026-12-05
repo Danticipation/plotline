@@ -11,7 +11,7 @@ import {
   Vector3,
   type Camera,
   type Object3D,
-} from "three";
+} from "@/lib/three";
 import type { Plant } from "@/lib/plants";
 import {
   BILLBOARD_TEXTURE_PATHS,

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   canvasTextureLive,
+  isSharedPreviewTexture,
+  markSharedPreviewTexture,
+  resetSharedPreviewTextures,
   singletonState,
 } from "./yard-preview-texture-singleton.ts";
 
@@ -13,6 +16,15 @@ describe("yard-preview texture singleton", () => {
     assert.equal(a, b);
     assert.equal(a.n, 1);
     delete (globalThis as Record<string, unknown>)[key];
+  });
+
+  it("tracks shared preview textures outside texture.userData", () => {
+    const tex = { image: { width: 4, height: 4 } };
+    assert.equal(isSharedPreviewTexture(tex), false);
+    markSharedPreviewTexture(tex);
+    assert.equal(isSharedPreviewTexture(tex), true);
+    resetSharedPreviewTextures();
+    assert.equal(isSharedPreviewTexture(tex), false);
   });
 
   it("treats empty canvas textures as not live", () => {
