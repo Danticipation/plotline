@@ -577,18 +577,18 @@ function addInstancedLawnGrass(
   const samples: { x: number; z: number; h: number; s: number; rot: number }[] = [];
   const max = 1200;
 
-  const trySample = (x: number, z: number, density: number, height: number) => {
-    if (samples.length >= max) return;
-    if (rng() > density) return;
-    if (x < 0.4 || z < 0.4 || x > lot.widthFt - 0.4 || z > lot.depthFt - 0.4) {
-      // apron / margin turf
-    } else {
-      for (const spot of lot.spots) {
-        if (!pointInSpot(x, z, spot)) continue;
-        if (isNoPlantSpotKind(spot.kind)) return;
-        if (spot.kind === "bed" && rng() > 0.12) return;
-      }
+  const blockedByHardscape = (x: number, z: number) => {
+    for (const spot of lot.spots) {
+      if (!pointInSpot(x, z, spot)) continue;
+      if (isNoPlantSpotKind(spot.kind)) return true;
+      if (spot.kind === "bed" && rng() > 0.12) return true;
     }
+    return false;
+  };
+
+  const trySample = (x: number, z: number, density: number, height: number) => {
+    if (rng() > density) return;
+    if (blockedByHardscape(x, z)) return;
     samples.push({
       x,
       z,
@@ -616,6 +616,15 @@ function addInstancedLawnGrass(
   }
 
   if (samples.length === 0) return;
+  if (samples.length > max) {
+    for (let i = samples.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const a = samples[i]!;
+      samples[i] = samples[j]!;
+      samples[j] = a;
+    }
+    samples.length = max;
+  }
 
   const geo = new ConeGeometry(0.07, 1, 5);
   geo.translate(0, 0.5, 0);
