@@ -13,7 +13,7 @@ import {
 } from "three";
 import { plantArchetype, type PlantArchetype } from "@/lib/plant-archetypes";
 import type { Plant } from "@/lib/plants";
-import { hexToColor } from "@/lib/yard-preview-textures";
+import { hexToColor, makeBarkAlbedoTexture, makeFoliageAlbedoTexture } from "@/lib/yard-preview-textures";
 
 type PreviewPalette = {
   paper: string;
@@ -560,24 +560,29 @@ export function buildPlantMesh(
   const radius = plant.spreadFt / 2;
   const archetype = plantArchetype(plant);
   const foliage = foliageFor(archetype, plant, palette);
-  const trunkMat = overlayMat(new Color(0x5c4033).lerp(hexToColor(palette.ink), 0.25), overlay, {
-    roughness: 0.94,
+  const trunkMat = overlayMat(new Color(0x5c4033).lerp(hexToColor(palette.ink), 0.2), overlay, {
+    map: makeBarkAlbedoTexture(),
+    roughness: 0.92,
+    envMapIntensity: 0.22,
   });
   const leafMat = overlayMat(foliage, overlay, {
-    roughness: archetype === "round-magnolia" ? 0.42 : 0.78,
-    metalness: archetype === "round-magnolia" ? 0.08 : 0,
-    envMapIntensity: archetype === "round-magnolia" ? 0.55 : 0.32,
-    emissive: selected ? hexToColor(palette.moss) : new Color(0x0c1a10),
-    emissiveIntensity: selected ? 0.18 : 0.02,
+    map: makeFoliageAlbedoTexture(foliage),
+    roughness: archetype === "round-magnolia" ? 0.38 : 0.68,
+    metalness: archetype === "round-magnolia" ? 0.06 : 0,
+    envMapIntensity: archetype === "round-magnolia" ? 0.62 : 0.48,
+    emissive: selected ? hexToColor(palette.moss) : new Color(0x000000),
+    emissiveIntensity: selected ? 0.08 : 0,
   });
   const accent =
     archetype === "fruit-tree" || archetype === "edible-bush" || archetype === "vine"
       ? fruitColor(plant)
       : flowerColor(plant);
   const accentMat = overlayMat(accent, overlay, {
-    roughness: 0.45,
-    emissive: accent.clone().multiplyScalar(0.15),
-    emissiveIntensity: 0.12,
+    roughness: 0.42,
+    metalness: 0.04,
+    envMapIntensity: 0.4,
+    emissive: selected ? accent.clone().multiplyScalar(0.2) : new Color(0x000000),
+    emissiveIntensity: selected ? 0.06 : 0,
   });
   const ctx: BuildCtx = {
     g,

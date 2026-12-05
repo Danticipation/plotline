@@ -28,11 +28,15 @@ import { isBuildingKind, isNoPlantSpotKind, type Lot, Spot, SpotKind } from "@/l
 import { buildPlantMesh } from "@/lib/yard-preview-plants";
 import {
   hexToColor,
-  makeAsphaltTexture,
+  makeClapboardBumpTexture,
   makeClapboardTexture,
+  makeConcreteBumpTexture,
+  makeConcreteTexture,
   makeGrassAlbedoTexture,
   makeGrassBumpTexture,
+  makePaverBumpTexture,
   makePaverTexture,
+  makeRoofShingleTexture,
   makeSkyGradientTexture,
   makeSoilTexture,
   tileTexture,
@@ -120,11 +124,11 @@ function spotMaterial(
       return new MeshStandardMaterial({
         map,
         bumpMap: bump,
-        bumpScale: 0.08,
-        color: hexToColor(palette.moss),
-        roughness: 0.94,
+        bumpScale: 0.14,
+        color: new Color(0x5a944c),
+        roughness: 0.9,
         metalness: 0,
-        envMapIntensity: 0.25,
+        envMapIntensity: 0.28,
         transparent: overlay,
         opacity: overlay ? 0.55 : 1,
         depthWrite: !overlay,
@@ -137,37 +141,46 @@ function spotMaterial(
       const map = makeSoilTexture(palette.clay, palette.paperDeep);
       return new MeshStandardMaterial({
         map,
-        color: hexToColor(palette.clay).lerp(new Color(0x5c4033), 0.2),
+        color: hexToColor(palette.clay).lerp(new Color(0x6a4a32), 0.15),
         roughness: 0.96,
         metalness: 0,
-        envMapIntensity: 0.15,
+        envMapIntensity: 0.18,
         transparent: overlay,
         opacity: overlay ? 0.5 : 1,
         depthWrite: !overlay,
       });
     }
     case "patio": {
-      const map = makePaverTexture(palette.paper, palette.muted);
+      const map = makePaverTexture("#e4d8c6", "#b8aea0");
+      const bump = makePaverBumpTexture();
+      tileTexture(map, 5, 5);
+      tileTexture(bump, 5, 5);
       return new MeshStandardMaterial({
         map,
-        color: hexToColor(palette.paperDeep),
-        roughness: 0.62,
-        metalness: 0.04,
-        envMapIntensity: 0.35,
+        bumpMap: bump,
+        bumpScale: 0.06,
+        color: new Color(0xe8dcc8),
+        roughness: 0.58,
+        metalness: 0.02,
+        envMapIntensity: 0.45,
         transparent: overlay,
         opacity: overlay ? 0.48 : 1,
         depthWrite: !overlay,
       });
     }
     case "path": {
-      const map = makePaverTexture(palette.paperDeep, palette.muted);
-      tileTexture(map, 6, 6);
+      const map = makePaverTexture("#d8d4cc", "#b4b0a8");
+      const bump = makePaverBumpTexture();
+      tileTexture(map, 7, 7);
+      tileTexture(bump, 7, 7);
       return new MeshStandardMaterial({
         map,
-        color: hexToColor(palette.paperDeep),
-        roughness: 0.78,
-        metalness: 0.03,
-        envMapIntensity: 0.22,
+        bumpMap: bump,
+        bumpScale: 0.05,
+        color: new Color(0xd6d2ca),
+        roughness: 0.72,
+        metalness: 0.02,
+        envMapIntensity: 0.32,
         transparent: overlay,
         opacity: overlay ? 0.5 : 1,
         depthWrite: !overlay,
@@ -175,22 +188,27 @@ function spotMaterial(
     }
     case "water":
       return new MeshStandardMaterial({
-        color: new Color(0x3a7ca5),
-        roughness: 0.08,
-        metalness: 0.18,
-        envMapIntensity: 1.1,
+        color: new Color(0x4a8cb0),
+        roughness: 0.06,
+        metalness: 0.22,
+        envMapIntensity: 1.25,
         transparent: true,
-        opacity: overlay ? 0.45 : 0.82,
+        opacity: overlay ? 0.45 : 0.78,
         depthWrite: !overlay,
       });
     case "driveway": {
-      const map = makeAsphaltTexture();
+      const map = makeConcreteTexture();
+      const bump = makeConcreteBumpTexture();
+      tileTexture(map, 5, 5);
+      tileTexture(bump, 5, 5);
       return new MeshStandardMaterial({
         map,
-        color: new Color(0x3b4048),
-        roughness: 0.9,
-        metalness: 0.06,
-        envMapIntensity: 0.2,
+        bumpMap: bump,
+        bumpScale: 0.045,
+        color: new Color(0xd4d6d8),
+        roughness: 0.82,
+        metalness: 0.04,
+        envMapIntensity: 0.38,
         transparent: overlay,
         opacity: overlay ? 0.52 : 1,
         depthWrite: !overlay,
@@ -242,70 +260,124 @@ function addHouseMesh(
   g.userData.spotId = spot.id;
   const w = spot.w * FT;
   const d = spot.h * FT;
+  const overlayOp = overlay ? 0.55 : 1;
+  const sidingMap = makeClapboardTexture("#f3eee4", "#d4cbb8");
+  const sidingBump = makeClapboardBumpTexture();
   const siding = new MeshStandardMaterial({
-    map: makeClapboardTexture(palette.paper, palette.paperDeep),
-    color: hexToColor(palette.paper),
-    roughness: 0.82,
+    map: sidingMap,
+    bumpMap: sidingBump,
+    bumpScale: 0.04,
+    color: new Color(0xf4efe6),
+    roughness: 0.78,
     metalness: 0.02,
-    envMapIntensity: 0.3,
+    envMapIntensity: 0.42,
     transparent: overlay,
-    opacity: overlay ? 0.55 : 1,
+    opacity: overlayOp,
+    depthWrite: !overlay,
   });
+  const roofMap = makeRoofShingleTexture();
   const roofMat = new MeshStandardMaterial({
-    color: hexToColor(palette.ink).lerp(hexToColor(palette.mossDeep), 0.45),
-    roughness: 0.72,
-    metalness: 0.08,
+    map: roofMap,
+    color: new Color(0x5a5e66),
+    roughness: 0.86,
+    metalness: 0.06,
+    envMapIntensity: 0.35,
+    transparent: overlay,
+    opacity: overlayOp,
+    depthWrite: !overlay,
+  });
+  const trimMat = new MeshStandardMaterial({
+    color: new Color(0xf7f4ee),
+    roughness: 0.55,
+    metalness: 0.03,
     envMapIntensity: 0.4,
     transparent: overlay,
-    opacity: overlay ? 0.55 : 1,
+    opacity: overlayOp,
+    depthWrite: !overlay,
+  });
+  const foundMat = new MeshStandardMaterial({
+    map: makeConcreteTexture(),
+    color: new Color(0xc8cac8),
+    roughness: 0.92,
+    metalness: 0.03,
+    transparent: overlay,
+    opacity: overlay ? 0.5 : 1,
+    depthWrite: !overlay,
   });
 
-  const foundation = new Mesh(
-    new BoxGeometry(w + 0.2, 0.45, d + 0.2),
-    new MeshStandardMaterial({
-      color: hexToColor(palette.muted).lerp(hexToColor(palette.paperDeep), 0.4),
-      roughness: 0.95,
-      transparent: overlay,
-      opacity: overlay ? 0.5 : 1,
-    }),
-  );
-  foundation.position.y = 0.22;
+  const foundation = new Mesh(new BoxGeometry(w + 0.28, 0.5, d + 0.28), foundMat);
+  foundation.position.y = 0.25;
   foundation.receiveShadow = true;
   g.add(foundation);
 
   const wall = new Mesh(new BoxGeometry(w, wallH, d), siding);
-  wall.position.y = wallH / 2 + 0.45;
+  wall.position.y = wallH / 2 + 0.5;
   wall.castShadow = true;
   wall.receiveShadow = true;
   g.add(wall);
 
-  const hipSpan = Math.max(w, d) * 0.54;
+  const boardW = 0.22;
+  for (const [x, z] of [
+    [-w / 2, -d / 2],
+    [w / 2, -d / 2],
+    [-w / 2, d / 2],
+    [w / 2, d / 2],
+  ] as const) {
+    const board = new Mesh(new BoxGeometry(boardW, wallH + 0.08, boardW), trimMat);
+    board.position.set(x, wallH / 2 + 0.5, z);
+    board.castShadow = true;
+    g.add(board);
+  }
+
+  const fascia = new Mesh(new BoxGeometry(w + 0.35, 0.22, d + 0.35), trimMat);
+  fascia.position.y = wallH + 0.58;
+  g.add(fascia);
+
+  const hipSpan = Math.max(w, d) * 0.56;
   const hipRoof = new Mesh(new CylinderGeometry(0, hipSpan, roofRise, 4, 1), roofMat);
   hipRoof.rotation.y = Math.PI / 4;
-  hipRoof.position.set(0, wallH + roofRise / 2 + 0.45, 0);
+  hipRoof.position.set(0, wallH + roofRise / 2 + 0.7, 0);
   hipRoof.castShadow = true;
   g.add(hipRoof);
 
   const winMat = new MeshStandardMaterial({
-    color: new Color(0x9ec5e8),
-    roughness: 0.18,
-    metalness: 0.12,
-    emissive: new Color(0x2a5570),
-    emissiveIntensity: 0.18,
+    color: new Color(0xa8cce0),
+    roughness: 0.12,
+    metalness: 0.18,
+    envMapIntensity: 0.9,
     transparent: overlay,
-    opacity: overlay ? 0.45 : 0.92,
+    opacity: overlay ? 0.45 : 0.88,
+    depthWrite: !overlay,
   });
-  const winW = w * 0.16;
-  const winH = wallH * 0.26;
+  const winW = w * 0.15;
+  const winH = wallH * 0.24;
   for (const [xOff, yOff] of [
-    [-w * 0.22, wallH * 0.08],
-    [w * 0.22, wallH * 0.08],
-    [0, wallH * 0.12],
+    [-w * 0.24, 0],
+    [w * 0.24, 0],
   ] as const) {
-    const win = new Mesh(new BoxGeometry(winW, winH, 0.12), winMat);
-    win.position.set(xOff, wallH * 0.52 + yOff + 0.45, d / 2 + 0.06);
+    const frame = new Mesh(new BoxGeometry(winW + 0.2, winH + 0.2, 0.1), trimMat);
+    frame.position.set(xOff, wallH * 0.58 + yOff + 0.5, d / 2 + 0.05);
+    g.add(frame);
+    const win = new Mesh(new BoxGeometry(winW, winH, 0.08), winMat);
+    win.position.set(xOff, wallH * 0.58 + yOff + 0.5, d / 2 + 0.1);
     g.add(win);
   }
+
+  const doorMat = new MeshStandardMaterial({
+    color: new Color(0x6a4a38),
+    roughness: 0.62,
+    metalness: 0.04,
+    envMapIntensity: 0.3,
+    transparent: overlay,
+    opacity: overlayOp,
+    depthWrite: !overlay,
+  });
+  const door = new Mesh(new BoxGeometry(w * 0.12, wallH * 0.42, 0.12), doorMat);
+  door.position.set(0, wallH * 0.28 + 0.5, d / 2 + 0.07);
+  g.add(door);
+  const doorTrim = new Mesh(new BoxGeometry(w * 0.14, wallH * 0.45, 0.06), trimMat);
+  doorTrim.position.set(0, wallH * 0.28 + 0.5, d / 2 + 0.04);
+  g.add(doorTrim);
 
   parent.add(g);
 }
@@ -327,27 +399,33 @@ function addShopMesh(
   const w = spot.w * FT;
   const d = spot.h * FT;
   const wallMat = new MeshStandardMaterial({
-    color: hexToColor(palette.muted).lerp(hexToColor(palette.ink), 0.25),
-    roughness: 0.9,
-    metalness: 0.04,
+    color: new Color(0xb8b6b0),
+    roughness: 0.72,
+    metalness: 0.08,
+    envMapIntensity: 0.4,
     transparent: overlay,
     opacity: overlay ? 0.55 : 1,
+    depthWrite: !overlay,
   });
   const roofMat = new MeshStandardMaterial({
-    color: hexToColor(palette.ink).lerp(hexToColor(palette.paperDeep), 0.2),
-    roughness: 0.85,
-    metalness: 0.08,
+    map: makeRoofShingleTexture(),
+    color: new Color(0x5c6068),
+    roughness: 0.84,
+    metalness: 0.06,
     transparent: overlay,
     opacity: overlay ? 0.55 : 1,
+    depthWrite: !overlay,
   });
 
   const foundation = new Mesh(
     new BoxGeometry(w + 0.35, 0.5, d + 0.35),
     new MeshStandardMaterial({
-      color: hexToColor(palette.paperDeep),
-      roughness: 0.95,
+      map: makeConcreteTexture(),
+      color: new Color(0xc8cac8),
+      roughness: 0.92,
       transparent: overlay,
       opacity: overlay ? 0.5 : 1,
+      depthWrite: !overlay,
     }),
   );
   foundation.position.y = 0.25;
@@ -386,18 +464,25 @@ function addShedMesh(
   const w = spot.w * FT;
   const d = spot.h * FT;
   const wallMat = new MeshStandardMaterial({
-    color: hexToColor(palette.paper).lerp(hexToColor(palette.paperDeep), 0.35),
-    roughness: 0.88,
+    map: makeClapboardTexture("#ebe4d4", "#cfc6b4"),
+    bumpMap: makeClapboardBumpTexture(),
+    bumpScale: 0.03,
+    color: new Color(0xe8e0d0),
+    roughness: 0.8,
     metalness: 0.02,
+    envMapIntensity: 0.35,
     transparent: overlay,
     opacity: overlay ? 0.55 : 1,
+    depthWrite: !overlay,
   });
   const roofMat = new MeshStandardMaterial({
-    color: hexToColor(palette.paperDeep),
-    roughness: 0.82,
+    map: makeRoofShingleTexture(),
+    color: new Color(0x6a6e74),
+    roughness: 0.86,
     metalness: 0.05,
     transparent: overlay,
     opacity: overlay ? 0.55 : 1,
+    depthWrite: !overlay,
   });
 
   const wall = new Mesh(new BoxGeometry(w, wallH, d), wallMat);
@@ -438,6 +523,11 @@ function slabLiftAboveGround(kind: SpotKind): number {
   }
 }
 
+function hardscapeSlabThickness(kind: SpotKind): number {
+  if (kind === "driveway" || kind === "path" || kind === "patio") return 0.09;
+  return SLAB_THICKNESS_FT;
+}
+
 function addFlatSpotMesh(
   parent: Object3D,
   spot: Spot,
@@ -448,11 +538,12 @@ function addFlatSpotMesh(
   const w = spot.w * FT;
   const d = spot.h * FT;
   const lift = slabLiftAboveGround(spot.kind);
+  const thickness = hardscapeSlabThickness(spot.kind);
   const mesh = new Mesh(
-    new BoxGeometry(w, SLAB_THICKNESS_FT, d),
+    new BoxGeometry(w, thickness, d),
     spotMaterial(spot.kind, palette, overlay),
   );
-  mesh.position.set(pos.x, GROUND_THICKNESS_FT + lift + SLAB_THICKNESS_FT / 2, pos.z);
+  mesh.position.set(pos.x, GROUND_THICKNESS_FT + lift + thickness / 2, pos.z);
   mesh.receiveShadow = true;
   mesh.castShadow = false;
   mesh.renderOrder = spot.kind === "driveway" || spot.kind === "path" ? 3 : 2;
@@ -460,6 +551,28 @@ function addFlatSpotMesh(
   mesh.userData.spotKind = spot.kind;
   mesh.userData.spotId = spot.id;
   parent.add(mesh);
+
+  if (spot.kind === "driveway" || spot.kind === "path" || spot.kind === "patio") {
+    const edgeH = thickness * 0.42;
+    const slabBottom = GROUND_THICKNESS_FT + lift;
+    const edge = new Mesh(
+      new BoxGeometry(w + 0.3, edgeH, d + 0.3),
+      new MeshStandardMaterial({
+        color: new Color(spot.kind === "patio" ? 0xb8aea0 : 0xb0b2b4),
+        roughness: 0.88,
+        metalness: 0.03,
+        envMapIntensity: 0.25,
+        transparent: overlay,
+        opacity: overlay ? 0.5 : 1,
+        depthWrite: !overlay,
+      }),
+    );
+    edge.position.set(pos.x, slabBottom - 0.006 - edgeH / 2, pos.z);
+    edge.receiveShadow = true;
+    edge.castShadow = false;
+    edge.renderOrder = 1;
+    parent.add(edge);
+  }
 }
 
 function addSpotMesh(parent: Object3D, spot: Spot, palette: YardPreviewPalette, overlay: boolean) {
@@ -575,10 +688,10 @@ function addInstancedLawnGrass(
   const geo = new ConeGeometry(0.07, 1, 5);
   geo.translate(0, 0.5, 0);
   const mat = new MeshStandardMaterial({
-    color: hexToColor(palette.moss).lerp(hexToColor(palette.mossDeep), 0.25),
-    roughness: 0.92,
+    color: new Color(0x4f8a42),
+    roughness: 0.88,
     metalness: 0,
-    envMapIntensity: 0.2,
+    envMapIntensity: 0.22,
   });
   const mesh = new InstancedMesh(geo, mat, samples.length);
   mesh.name = "lawn-blades";
@@ -617,14 +730,14 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
   let lastHardscapeKey = "";
   let lastPlantsKey = "";
 
-  const hemi = new HemisphereLight(0xcfe4f6, 0x5d7348, 0.42);
+  const hemi = new HemisphereLight(0xd7e8f6, 0x6a7e58, 0.58);
   scene.add(hemi);
-  const ambient = new AmbientLight(0xfff3e4, 0.1);
+  const ambient = new AmbientLight(0xfff4e8, 0.18);
   scene.add(ambient);
-  const fill = new DirectionalLight(0xb7cce0, 0.28);
+  const fill = new DirectionalLight(0xc5d6e8, 0.38);
   fill.position.set(-18, 16, -8);
   scene.add(fill);
-  const sun = new DirectionalLight(0xfff1d2, 2.35);
+  const sun = new DirectionalLight(0xfff3dc, 1.85);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0008;
@@ -725,11 +838,11 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
       new MeshStandardMaterial({
         map: grassMap,
         bumpMap: grassBump,
-        bumpScale: 0.12,
-        color: hexToColor(palette.moss),
-        roughness: 0.93,
+        bumpScale: 0.16,
+        color: new Color(0x5a944c),
+        roughness: 0.9,
         metalness: 0,
-        envMapIntensity: 0.22,
+        envMapIntensity: 0.28,
         transparent: overlay,
         opacity: overlay ? 0.42 : 1,
         depthWrite: !overlay,
@@ -803,11 +916,11 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
   function bindRenderer(renderer: WebGLRenderer) {
     const pmrem = new PMREMGenerator(renderer);
     const envScene = new Scene();
-    envScene.background = new Color(0xc5dff0);
-    envScene.add(new HemisphereLight(0xd8ecff, 0x4e6a3c, 1.15));
-    const rt = pmrem.fromScene(envScene, 0.04, 0.1, 80);
+    envScene.background = new Color(0xc8def0);
+    envScene.add(new HemisphereLight(0xe8f2ff, 0x5a7048, 1.35));
+    const rt = pmrem.fromScene(envScene, 0.03, 0.1, 100);
     scene.environment = rt.texture;
-    scene.environmentIntensity = 0.38;
+    scene.environmentIntensity = 0.52;
     disposables.push(() => {
       rt.dispose();
       scene.environment = null;
@@ -1206,6 +1319,6 @@ export function configureRenderer(renderer: WebGLRenderer) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.06;
   renderer.setClearColor(YARD_PREVIEW_SKY, 1);
 }
