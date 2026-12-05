@@ -53,6 +53,14 @@ function applyLoadedTexture(plantId: string, tex: Texture, epoch: number) {
   });
 }
 
+function failBillboardLoad(plantId: string, tex: Texture, epoch: number) {
+  const { textureCache, materialsWaitingForTexture } = billboardRuntime();
+  if (!textureCache.shouldAcceptLoad(epoch, plantId, tex)) return;
+  textureCache.delete(plantId);
+  materialsWaitingForTexture.discard(plantId);
+  tex.dispose();
+}
+
 function textureForPlant(plantId: string): Texture | null {
   const { loader, textureCache } = billboardRuntime();
   const hit = textureCache.get(plantId);
@@ -61,7 +69,12 @@ function textureForPlant(plantId: string): Texture | null {
   const url = BILLBOARD_TEXTURE_PATHS[plantId];
   if (!url) return null;
   const epoch = textureCache.beginLoadEpoch();
-  const tex = loader.load(url, (loaded) => applyLoadedTexture(plantId, loaded, epoch));
+  const tex = loader.load(
+    url,
+    (loaded) => applyLoadedTexture(plantId, loaded, epoch),
+    undefined,
+    () => failBillboardLoad(plantId, tex, epoch),
+  );
   textureCache.set(plantId, tex);
   return tex;
 }

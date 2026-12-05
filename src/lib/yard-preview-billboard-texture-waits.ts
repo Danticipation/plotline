@@ -22,6 +22,11 @@ export class KeyedMaterialWaits<T> {
     this.byKey.clear();
   }
 
+  /** Drop pending materials for a key without applying a texture (e.g. load error). */
+  discard(key: string): void {
+    this.byKey.delete(key);
+  }
+
   pendingCount(key: string): number {
     return this.byKey.get(key)?.size ?? 0;
   }
