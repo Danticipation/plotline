@@ -17,6 +17,7 @@ import {
   BILLBOARD_TEXTURE_PATHS,
   plantUsesBillboard,
 } from "@/lib/yard-preview-billboard-spec";
+import { KeyedMaterialWaits } from "@/lib/yard-preview-billboard-texture-waits";
 import { hexToColor } from "@/lib/yard-preview-textures";
 
 export { BILLBOARD_PLANT_IDS, BILLBOARD_TEXTURE_PATHS, plantUsesBillboard } from "@/lib/yard-preview-billboard-spec";
@@ -25,16 +26,15 @@ type Palette = { moss: string };
 
 const loader = new TextureLoader();
 const textureByPlantId = new Map<string, Texture>();
-const materialsWaitingForTexture = new Set<MeshStandardMaterial>();
+const materialsWaitingForTexture = new KeyedMaterialWaits<MeshStandardMaterial>();
 
-function applyLoadedTexture(tex: Texture) {
+function applyLoadedTexture(plantId: string, tex: Texture) {
   tex.colorSpace = SRGBColorSpace;
   tex.userData.cached = true;
-  for (const mat of materialsWaitingForTexture) {
+  materialsWaitingForTexture.resolve(plantId, (mat) => {
     mat.map = tex;
     mat.needsUpdate = true;
-  }
-  materialsWaitingForTexture.clear();
+  });
 }
 
 function textureForPlant(plantId: string): Texture | null {
@@ -42,7 +42,7 @@ function textureForPlant(plantId: string): Texture | null {
   if (hit) return hit;
   const url = BILLBOARD_TEXTURE_PATHS[plantId];
   if (!url) return null;
-  const tex = loader.load(url, applyLoadedTexture);
+  const tex = loader.load(url, (loaded) => applyLoadedTexture(plantId, loaded));
   textureByPlantId.set(plantId, tex);
   return tex;
 }
@@ -88,7 +88,7 @@ export function buildBillboardPlantMesh(plant: Plant, opts: OverlayOptions): Gro
   mat.userData.plantRole = "leaf";
   const img = tex?.image as { width?: number } | undefined;
   if (tex && (!img || !img.width)) {
-    materialsWaitingForTexture.add(mat);
+    materialsWaitingForTexture.add(plant.id, mat);
   }
 
   const plane = new Mesh(new PlaneGeometry(w, h), mat);

@@ -5,6 +5,7 @@ import {
   BILLBOARD_TEXTURE_PATHS,
   plantUsesBillboard,
 } from "./yard-preview-billboard-spec.ts";
+import { KeyedMaterialWaits } from "./yard-preview-billboard-texture-waits.ts";
 import { PLANTS } from "./plants.generated.ts";
 
 describe("yard-preview billboard spec", () => {
@@ -22,5 +23,28 @@ describe("yard-preview billboard spec", () => {
       BILLBOARD_TEXTURE_PATHS["japanese-maple"],
       "/textures/trees/japanese-maple/billboard.png",
     );
+  });
+
+  it("resolves async texture waits per plant id only", () => {
+    const waits = new KeyedMaterialWaits<{ map: string | null }>();
+    const mapleA = { map: null as string | null };
+    const mapleB = { map: null as string | null };
+    const pine = { map: null as string | null };
+    waits.add("japanese-maple", mapleA);
+    waits.add("japanese-maple", mapleB);
+    waits.add("ponderosa-pine", pine);
+
+    waits.resolve("japanese-maple", (mat) => {
+      mat.map = "/textures/trees/japanese-maple/billboard.png";
+    });
+
+    assert.equal(mapleA.map, "/textures/trees/japanese-maple/billboard.png");
+    assert.equal(mapleB.map, "/textures/trees/japanese-maple/billboard.png");
+    assert.equal(pine.map, null);
+    assert.equal(waits.pendingCount("japanese-maple"), 0);
+    assert.equal(waits.pendingCount("ponderosa-pine"), 1);
+
+    waits.clear();
+    assert.equal(waits.pendingCount("ponderosa-pine"), 0);
   });
 });
