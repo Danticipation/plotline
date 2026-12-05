@@ -22,8 +22,13 @@ export class KeyedMaterialWaits<T> {
     this.byKey.clear();
   }
 
-  /** Drop pending materials for a key without applying a texture (e.g. load error). */
-  discard(key: string): void {
+  /** Drop pending materials for a key, optionally clearing state before the load retry. */
+  discard(key: string, cleanup?: (item: T) => void): void {
+    const set = this.byKey.get(key);
+    if (!set) return;
+    if (cleanup) {
+      for (const item of set) cleanup(item);
+    }
     this.byKey.delete(key);
   }
 

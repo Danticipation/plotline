@@ -52,9 +52,11 @@ describe("yard-preview billboard spec", () => {
     assert.equal(waits.pendingCount("ponderosa-pine"), 0);
 
     waits.add("japanese-maple", mapleA);
-    waits.discard("japanese-maple");
+    waits.discard("japanese-maple", (mat) => {
+      mat.map = null;
+    });
     assert.equal(waits.pendingCount("japanese-maple"), 0);
-    assert.equal(mapleA.map, "/textures/trees/japanese-maple/billboard.png");
+    assert.equal(mapleA.map, null);
   });
 
   it("marks in-flight billboard textures shared before load finishes", () => {

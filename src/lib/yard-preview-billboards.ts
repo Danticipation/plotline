@@ -57,7 +57,10 @@ function failBillboardLoad(plantId: string, tex: Texture, epoch: number) {
   const { textureCache, materialsWaitingForTexture } = billboardRuntime();
   if (!textureCache.shouldAcceptLoad(epoch, plantId, tex)) return;
   textureCache.delete(plantId);
-  materialsWaitingForTexture.discard(plantId);
+  materialsWaitingForTexture.discard(plantId, (mat) => {
+    if (mat.map === tex) mat.map = null;
+    mat.needsUpdate = true;
+  });
   tex.dispose();
 }
 
