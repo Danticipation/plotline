@@ -23,11 +23,12 @@ import {
   type Material,
   type PerspectiveCamera,
   type WebGLRenderer,
-} from "three";
+} from "@/lib/three";
 import { getPlant } from "@/lib/plants";
 import { isBuildingKind, isNoPlantSpotKind, type Lot, Spot, SpotKind } from "@/lib/types";
 import { updateBillboardMeshes } from "@/lib/yard-preview-billboards";
 import { buildPlantMesh, disposePlantMapCache } from "@/lib/yard-preview-plants";
+import { isSharedPreviewTexture } from "@/lib/yard-preview-texture-singleton";
 import {
   hexToColor,
   makeClapboardBumpTexture,
@@ -714,8 +715,10 @@ function addInstancedLawnGrass(
 }
 
 function disposeMaterialMaps(mat: MeshStandardMaterial) {
-  if (mat.map && !mat.map.userData.cached) mat.map.dispose();
-  if (mat.bumpMap && !mat.bumpMap.userData.cached) mat.bumpMap.dispose();
+  const map = mat.map;
+  const bump = mat.bumpMap;
+  if (map && !isSharedPreviewTexture(map)) map.dispose();
+  if (bump && !isSharedPreviewTexture(bump)) bump.dispose();
 }
 
 function releaseMaterial(mat: Material, disposedMats: Set<Material>) {
@@ -723,8 +726,8 @@ function releaseMaterial(mat: Material, disposedMats: Set<Material>) {
   disposedMats.add(mat);
   if (mat instanceof MeshStandardMaterial) {
     disposeMaterialMaps(mat);
-    if (mat.map?.userData.cached) mat.map = null;
-    if (mat.bumpMap?.userData.cached) mat.bumpMap = null;
+    if (isSharedPreviewTexture(mat.map)) mat.map = null;
+    if (isSharedPreviewTexture(mat.bumpMap)) mat.bumpMap = null;
   }
   mat.dispose();
 }

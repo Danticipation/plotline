@@ -9,6 +9,7 @@ import {
   BillboardTextureCache,
   markBillboardTextureShared,
 } from "./yard-preview-billboard-texture-cache.ts";
+import { isSharedPreviewTexture } from "./yard-preview-texture-singleton.ts";
 import { KeyedMaterialWaits } from "./yard-preview-billboard-texture-waits.ts";
 import { PLANTS } from "./plants.generated.ts";
 
@@ -62,7 +63,7 @@ describe("yard-preview billboard spec", () => {
   it("marks in-flight billboard textures shared before load finishes", () => {
     const tex = { userData: {} as Record<string, unknown> };
     markBillboardTextureShared(tex);
-    assert.equal(tex.userData.cached, true);
+    assert.equal(isSharedPreviewTexture(tex), true);
     const cache = new BillboardTextureCache<typeof tex>();
     cache.set("japanese-maple", tex);
     assert.equal(cache.get("japanese-maple"), tex);

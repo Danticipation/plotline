@@ -1,8 +1,10 @@
+import { markSharedPreviewTexture } from "@/lib/yard-preview-texture-singleton";
+
 type TextureUserData = { userData: Record<string, unknown> };
 
 /** Shared billboard PNG entries survive per-mesh dispose during plant rebuilds. */
 export function markBillboardTextureShared(tex: TextureUserData): void {
-  tex.userData.cached = true;
+  markSharedPreviewTexture(tex);
 }
 
 /**

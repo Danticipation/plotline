@@ -11,12 +11,17 @@ import {
   SphereGeometry,
   type CanvasTexture,
   type Object3D,
-} from "three";
+} from "@/lib/three";
 import { plantArchetype, type PlantArchetype } from "@/lib/plant-archetypes";
 import type { Plant } from "@/lib/plants";
 import { buildBillboardPlantMesh, disposeBillboardTextures } from "@/lib/yard-preview-billboards";
 import { plantUsesBillboard } from "@/lib/yard-preview-billboard-spec";
-import { canvasTextureLive, singletonState } from "@/lib/yard-preview-texture-singleton";
+import {
+  canvasTextureLive,
+  markSharedPreviewTexture,
+  resetSharedPreviewTextures,
+  singletonState,
+} from "@/lib/yard-preview-texture-singleton";
 import { hexToColor, makeBarkAlbedoTexture, makeFoliageAlbedoTexture } from "@/lib/yard-preview-textures";
 
 type PreviewPalette = {
@@ -74,14 +79,16 @@ function mapsForPlant(plantId: string, foliage: Color): PlantMaps {
     canvasTextureLive(hit.bark) &&
     canvasTextureLive(hit.foliage)
   ) {
+    hit.bark.needsUpdate = true;
+    hit.foliage.needsUpdate = true;
     return hit;
   }
   if (hit) state.maps.delete(key);
   const rng = mulberry32(hashId(key));
   const bark = makeBarkAlbedoTexture(rng);
   const leaf = makeFoliageAlbedoTexture(foliage, rng);
-  bark.userData.cached = true;
-  leaf.userData.cached = true;
+  markSharedPreviewTexture(bark);
+  markSharedPreviewTexture(leaf);
   bark.userData.plantMapGeneration = state.generation;
   leaf.userData.plantMapGeneration = state.generation;
   const maps = { bark, foliage: leaf };
@@ -98,6 +105,7 @@ export function disposePlantMapCache() {
   }
   state.maps.clear();
   disposeBillboardTextures();
+  resetSharedPreviewTextures();
 }
 
 function overlayMat(

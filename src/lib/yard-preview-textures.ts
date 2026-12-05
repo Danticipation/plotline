@@ -5,7 +5,7 @@ import {
   LinearSRGBColorSpace,
   RepeatWrapping,
   SRGBColorSpace,
-} from "three";
+} from "@/lib/three";
 
 export function hexToColor(hex: string): Color {
   return new Color(hex);
@@ -268,21 +268,23 @@ export function makeRoofShingleTexture(size = 256): CanvasTexture {
   return finishAlbedo(canvas, 4);
 }
 
-export function makeFoliageAlbedoTexture(base: Color, rng: () => number, size = 128): CanvasTexture {
+export function makeFoliageAlbedoTexture(base: Color, rng: () => number, size = 256): CanvasTexture {
   const pack = canvas2d(size);
   if (!pack) return new CanvasTexture(document.createElement("canvas"));
   const { canvas, ctx } = pack;
   const [br, bg, bb] = base.toArray().map((v) => Math.round(v * 255));
   ctx.fillStyle = `rgb(${br},${bg},${bb})`;
   ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 80; i++) {
-    const t = rng();
-    ctx.fillStyle = `rgba(${Math.round(br * (0.7 + t * 0.5))},${Math.round(bg * (0.75 + t * 0.4))},${Math.round(bb * (0.65 + t * 0.4))},${0.35 + rng() * 0.35})`;
-    ctx.beginPath();
-    ctx.ellipse(rng() * size, rng() * size, 4 + rng() * 10, 3 + rng() * 7, rng(), 0, Math.PI * 2);
-    ctx.fill();
+  const img = ctx.createImageData(size, size);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (rng() - 0.5) * 36;
+    img.data[i] = Math.min(255, Math.max(0, br + n));
+    img.data[i + 1] = Math.min(255, Math.max(0, bg + n * 0.85));
+    img.data[i + 2] = Math.min(255, Math.max(0, bb + n * 0.7));
+    img.data[i + 3] = 255;
   }
-  return finishAlbedo(canvas, 3);
+  ctx.putImageData(img, 0, 0);
+  return finishAlbedo(canvas, 6);
 }
 
 export function makeBarkAlbedoTexture(rng: () => number, size = 128): CanvasTexture {
@@ -292,7 +294,8 @@ export function makeBarkAlbedoTexture(rng: () => number, size = 128): CanvasText
   ctx.fillStyle = "#5a3d2e";
   ctx.fillRect(0, 0, size, size);
   for (let x = 0; x < size; x += 6) {
-    ctx.strokeStyle = `rgba(30,18,12,${0.25 + rng() * 0.35})`;
+    const shade = 22 + Math.floor(rng() * 18);
+    ctx.strokeStyle = `rgb(${shade},${Math.round(shade * 0.65)},${Math.round(shade * 0.45)})`;
     ctx.lineWidth = 1 + rng();
     ctx.beginPath();
     ctx.moveTo(x + rng() * 2, 0);
