@@ -56,12 +56,8 @@ function applyLoadedTexture(plantId: string, tex: Texture, epoch: number) {
 function textureForPlant(plantId: string): Texture | null {
   const { loader, textureCache } = billboardRuntime();
   const hit = textureCache.get(plantId);
-  if (hit) {
-    const img = hit.image as { width?: number } | undefined;
-    if (img?.width) return hit;
-    textureCache.delete(plantId);
-    hit.dispose();
-  }
+  // TextureLoader returns before decode; multiple same-species billboards share one in-flight entry.
+  if (hit) return hit;
   const url = BILLBOARD_TEXTURE_PATHS[plantId];
   if (!url) return null;
   const epoch = textureCache.beginLoadEpoch();

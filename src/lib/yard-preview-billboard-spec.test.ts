@@ -70,4 +70,19 @@ describe("yard-preview billboard spec", () => {
     cache.invalidate();
     assert.equal(cache.shouldAcceptLoad(epoch, "japanese-maple", tex), false);
   });
+
+  it("keeps in-flight cache entries before PNG decode (no image width yet)", () => {
+    const cache = new BillboardTextureCache<{
+      userData: Record<string, unknown>;
+      image?: { width?: number };
+    }>();
+    const inflight: { userData: Record<string, unknown>; image?: { width?: number } } = {
+      userData: {},
+    };
+    cache.set("japanese-maple", inflight);
+    assert.equal(cache.get("japanese-maple"), inflight);
+    assert.equal(inflight.image?.width, undefined);
+    cache.set("japanese-maple", inflight);
+    assert.equal(cache.get("japanese-maple"), inflight);
+  });
 });
