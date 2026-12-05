@@ -17,6 +17,7 @@ import {
   BILLBOARD_TEXTURE_PATHS,
   plantUsesBillboard,
 } from "@/lib/yard-preview-billboard-spec";
+import { BillboardTextureCache, markBillboardTextureShared } from "@/lib/yard-preview-billboard-texture-cache";
 import { KeyedMaterialWaits } from "@/lib/yard-preview-billboard-texture-waits";
 import { hexToColor } from "@/lib/yard-preview-textures";
 
@@ -25,12 +26,13 @@ export { BILLBOARD_PLANT_IDS, BILLBOARD_TEXTURE_PATHS, plantUsesBillboard } from
 type Palette = { moss: string };
 
 const loader = new TextureLoader();
-const textureByPlantId = new Map<string, Texture>();
+const textureCache = new BillboardTextureCache<Texture>();
 const materialsWaitingForTexture = new KeyedMaterialWaits<MeshStandardMaterial>();
 
-function applyLoadedTexture(plantId: string, tex: Texture) {
+function applyLoadedTexture(plantId: string, tex: Texture, epoch: number) {
+  if (!textureCache.shouldAcceptLoad(epoch, plantId, tex)) return;
   tex.colorSpace = SRGBColorSpace;
-  tex.userData.cached = true;
+  markBillboardTextureShared(tex);
   materialsWaitingForTexture.resolve(plantId, (mat) => {
     mat.map = tex;
     mat.needsUpdate = true;
@@ -38,21 +40,23 @@ function applyLoadedTexture(plantId: string, tex: Texture) {
 }
 
 function textureForPlant(plantId: string): Texture | null {
-  const hit = textureByPlantId.get(plantId);
+  const hit = textureCache.get(plantId);
   if (hit) return hit;
   const url = BILLBOARD_TEXTURE_PATHS[plantId];
   if (!url) return null;
-  const tex = loader.load(url, (loaded) => applyLoadedTexture(plantId, loaded));
-  textureByPlantId.set(plantId, tex);
+  const epoch = textureCache.beginLoadEpoch();
+  const tex = loader.load(url, (loaded) => applyLoadedTexture(plantId, loaded, epoch));
+  textureCache.set(plantId, tex);
   return tex;
 }
 
 export function disposeBillboardTextures() {
-  for (const tex of textureByPlantId.values()) {
+  const toDispose = textureCache.values();
+  textureCache.invalidate();
+  materialsWaitingForTexture.clear();
+  for (const tex of toDispose) {
     tex.dispose();
   }
-  textureByPlantId.clear();
-  materialsWaitingForTexture.clear();
 }
 
 type OverlayOptions = {

@@ -5,6 +5,10 @@ import {
   BILLBOARD_TEXTURE_PATHS,
   plantUsesBillboard,
 } from "./yard-preview-billboard-spec.ts";
+import {
+  BillboardTextureCache,
+  markBillboardTextureShared,
+} from "./yard-preview-billboard-texture-cache.ts";
 import { KeyedMaterialWaits } from "./yard-preview-billboard-texture-waits.ts";
 import { PLANTS } from "./plants.generated.ts";
 
@@ -46,5 +50,24 @@ describe("yard-preview billboard spec", () => {
 
     waits.clear();
     assert.equal(waits.pendingCount("ponderosa-pine"), 0);
+  });
+
+  it("marks in-flight billboard textures shared before load finishes", () => {
+    const tex = { userData: {} as Record<string, unknown> };
+    markBillboardTextureShared(tex);
+    assert.equal(tex.userData.cached, true);
+    const cache = new BillboardTextureCache<typeof tex>();
+    cache.set("japanese-maple", tex);
+    assert.equal(cache.get("japanese-maple"), tex);
+  });
+
+  it("rejects stale loader callbacks after dispose invalidates the cache", () => {
+    const cache = new BillboardTextureCache<{ userData: Record<string, unknown> }>();
+    const tex = { userData: {} };
+    cache.set("japanese-maple", tex);
+    const epoch = cache.beginLoadEpoch();
+    assert.equal(cache.shouldAcceptLoad(epoch, "japanese-maple", tex), true);
+    cache.invalidate();
+    assert.equal(cache.shouldAcceptLoad(epoch, "japanese-maple", tex), false);
   });
 });
