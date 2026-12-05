@@ -142,6 +142,34 @@ function authPopupPlugin(): Plugin {
   };
 }
 
+const START_STORAGE_CONTEXT_CLIENT_ID = "\0plotline-start-storage-context-client";
+
+/**
+ * `@tanstack/react-start` re-exports `@tanstack/start-client-core`, whose barrel
+ * statically imports `@tanstack/start-storage-context` (AsyncLocalStorage).
+ * Vite's browser build then hits `new AsyncLocalStorage()` and the lot stays
+ * on "Loading the lot…". Stub that package on the client only; SSR keeps the
+ * real module.
+ */
+function stubStartStorageContextOnClient(): Plugin {
+  return {
+    name: "plotline:stub-start-storage-context-client",
+    enforce: "pre",
+    resolveId(source, _importer, options) {
+      if (source !== "@tanstack/start-storage-context") return;
+      if (options?.ssr) return;
+      return START_STORAGE_CONTEXT_CLIENT_ID;
+    },
+    load(id) {
+      if (id !== START_STORAGE_CONTEXT_CLIENT_ID) return;
+      return [
+        "export function getStartContext() { return undefined; }",
+        "export function runWithStartContext(_context, fn) { return fn(); }",
+      ].join("\n");
+    },
+  };
+}
+
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
@@ -157,7 +185,11 @@ export default defineConfig(({ command, isPreview }) => ({
     strictPort: true,
   },
   resolve: { tsconfigPaths: true },
+  optimizeDeps: {
+    exclude: ["@tanstack/start-storage-context"],
+  },
   plugins: [
+    stubStartStorageContextOnClient(),
     pgliteBootstrapPlugin(),
     // Before tanstackStart so /auth/popup never falls through to the SPA.
     authPopupPlugin(),

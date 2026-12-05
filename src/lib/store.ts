@@ -66,7 +66,7 @@ const emptyLot = (): Lot => ({
 
 export const usePlot = create<PlotState>()(
   persist(
-    (set) => ({
+    (set, _get, api) => ({
       configured: false,
       unit: "ft",
       lot: emptyLot(),
@@ -223,7 +223,10 @@ export const usePlot = create<PlotState>()(
         }),
       setLotSummaries: (items) => set({ lotSummaries: items }),
       setActiveLotId: (id) => set({ activeLotId: id }),
-      setCloudSync: (enabled) => set({ cloudSync: enabled }),
+      setCloudSync: (enabled) => {
+        if (!api.persist.hasHydrated()) return;
+        set({ cloudSync: enabled });
+      },
     }),
     {
       name: "plotline.v1",

@@ -1,20 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 /**
- * Better Auth HTTP entry. Dynamic-import the server handler so the client
- * route tree does not pull `auth/server` (pg, AsyncLocalStorage) into the
- * browser bundle — that crash left "Open the lot" unable to leave setup.
+ * Better Auth HTTP entry. The handler import must live inside `server.handlers`
+ * so the client compiler can drop it with that block. A sibling helper stays
+ * in the browser graph and pulls the Node auth runtime into the lot page.
  */
-async function handleAuth(request: Request) {
-  const { handleAuthRequest } = await import("@/lib/auth/handle-auth-request.server");
-  return handleAuthRequest(request);
-}
-
 export const Route = createFileRoute("/api/auth/$")({
   server: {
     handlers: {
-      GET: ({ request }) => handleAuth(request),
-      POST: ({ request }) => handleAuth(request),
+      GET: async ({ request }) => {
+        const { handleAuthRequest } = await import("@/lib/auth/handle-auth-request.server");
+        return handleAuthRequest(request);
+      },
+      POST: async ({ request }) => {
+        const { handleAuthRequest } = await import("@/lib/auth/handle-auth-request.server");
+        return handleAuthRequest(request);
+      },
     },
   },
 });
