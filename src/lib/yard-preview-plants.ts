@@ -16,6 +16,7 @@ import { plantArchetype, type PlantArchetype } from "@/lib/plant-archetypes";
 import type { Plant } from "@/lib/plants";
 import { buildBillboardPlantMesh, disposeBillboardTextures } from "@/lib/yard-preview-billboards";
 import { plantUsesBillboard } from "@/lib/yard-preview-billboard-spec";
+import { canvasTextureLive, singletonState } from "@/lib/yard-preview-texture-singleton";
 import { hexToColor, makeBarkAlbedoTexture, makeFoliageAlbedoTexture } from "@/lib/yard-preview-textures";
 
 type PreviewPalette = {
@@ -47,28 +48,55 @@ function mulberry32(seed: number) {
 }
 
 type PlantMaps = { bark: CanvasTexture; foliage: CanvasTexture };
-const plantMapCache = new Map<string, PlantMaps>();
+
+type PlantMapCacheState = {
+  generation: number;
+  maps: Map<string, PlantMaps>;
+};
+
+const PLANT_MAP_CACHE_KEY = "__plotlineYardPlantMapCache";
+
+function plantMapCacheState(): PlantMapCacheState {
+  return singletonState(PLANT_MAP_CACHE_KEY, () => ({
+    generation: 0,
+    maps: new Map<string, PlantMaps>(),
+  }));
+}
 
 function mapsForPlant(plantId: string, foliage: Color): PlantMaps {
+  const state = plantMapCacheState();
   const key = `${plantId}:${foliage.getHexString()}`;
-  const hit = plantMapCache.get(key);
-  if (hit) return hit;
+  const hit = state.maps.get(key);
+  if (
+    hit &&
+    hit.bark.userData.plantMapGeneration === state.generation &&
+    hit.foliage.userData.plantMapGeneration === state.generation &&
+    canvasTextureLive(hit.bark) &&
+    canvasTextureLive(hit.foliage)
+  ) {
+    return hit;
+  }
+  if (hit) state.maps.delete(key);
   const rng = mulberry32(hashId(key));
   const bark = makeBarkAlbedoTexture(rng);
   const leaf = makeFoliageAlbedoTexture(foliage, rng);
   bark.userData.cached = true;
   leaf.userData.cached = true;
+  bark.userData.plantMapGeneration = state.generation;
+  leaf.userData.plantMapGeneration = state.generation;
   const maps = { bark, foliage: leaf };
-  plantMapCache.set(key, maps);
+  state.maps.set(key, maps);
   return maps;
 }
 
 export function disposePlantMapCache() {
-  for (const maps of plantMapCache.values()) {
+  const state = plantMapCacheState();
+  state.generation += 1;
+  for (const maps of state.maps.values()) {
     maps.bark.dispose();
     maps.foliage.dispose();
   }
-  plantMapCache.clear();
+  state.maps.clear();
   disposeBillboardTextures();
 }
 

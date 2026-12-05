@@ -17,6 +17,10 @@ export class BillboardTextureCache<T extends TextureUserData> {
     return this.byPlantId.get(plantId);
   }
 
+  delete(plantId: string): void {
+    this.byPlantId.delete(plantId);
+  }
+
   set(plantId: string, tex: T): void {
     markBillboardTextureShared(tex);
     this.byPlantId.set(plantId, tex);

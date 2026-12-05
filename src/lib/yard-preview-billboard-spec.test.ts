@@ -50,6 +50,13 @@ describe("yard-preview billboard spec", () => {
 
     waits.clear();
     assert.equal(waits.pendingCount("ponderosa-pine"), 0);
+
+    waits.add("japanese-maple", mapleA);
+    waits.discard("japanese-maple", (mat) => {
+      mat.map = null;
+    });
+    assert.equal(waits.pendingCount("japanese-maple"), 0);
+    assert.equal(mapleA.map, null);
   });
 
   it("marks in-flight billboard textures shared before load finishes", () => {
@@ -69,5 +76,28 @@ describe("yard-preview billboard spec", () => {
     assert.equal(cache.shouldAcceptLoad(epoch, "japanese-maple", tex), true);
     cache.invalidate();
     assert.equal(cache.shouldAcceptLoad(epoch, "japanese-maple", tex), false);
+  });
+
+  it("keeps in-flight cache entries before PNG decode (no image width yet)", () => {
+    const cache = new BillboardTextureCache<{
+      userData: Record<string, unknown>;
+      image?: { width?: number };
+    }>();
+    const inflight: { userData: Record<string, unknown>; image?: { width?: number } } = {
+      userData: {},
+    };
+    cache.set("japanese-maple", inflight);
+    assert.equal(cache.get("japanese-maple"), inflight);
+    assert.equal(inflight.image?.width, undefined);
+    cache.set("japanese-maple", inflight);
+    assert.equal(cache.get("japanese-maple"), inflight);
+  });
+
+  it("drops failed load entries so a later request can retry", () => {
+    const cache = new BillboardTextureCache<{ userData: Record<string, unknown> }>();
+    const tex = { userData: {} };
+    cache.set("japanese-maple", tex);
+    cache.delete("japanese-maple");
+    assert.equal(cache.get("japanese-maple"), undefined);
   });
 });
