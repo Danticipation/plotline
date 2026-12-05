@@ -103,6 +103,7 @@ export function YardPreview3D({
   const fittedLotKeyRef = useRef<string | null>(null);
   const overlayPoseRef = useRef<CameraPose | null>(null);
   const overlayViewKeyRef = useRef<string | null>(null);
+  const viewSizeRef = useRef({ w: 0, h: 0 });
   const cameraOverlayRef = useRef(cameraOverlay);
   cameraOverlayRef.current = cameraOverlay;
   const [runtimeReady, setRuntimeReady] = useState(false);
@@ -126,12 +127,12 @@ export function YardPreview3D({
     const renderer = new WebGLRenderer({
       canvas,
       antialias: true,
-      alpha: false,
+      alpha: true,
       powerPreference: "high-performance",
     });
     configureRenderer(renderer);
 
-    const camera = new PerspectiveCamera(52, 1, 0.08, 500);
+    const camera = new PerspectiveCamera(52, 1, 0.5, 360);
     const preview = createYardPreview3D(palette);
     preview.bindRenderer(renderer);
     const controls = new OrbitControls(camera, canvas);
@@ -179,6 +180,7 @@ export function YardPreview3D({
       fittedLotKeyRef.current = null;
       overlayPoseRef.current = null;
       overlayViewKeyRef.current = null;
+      viewSizeRef.current = { w: 0, h: 0 };
       setRuntimeReady(false);
     };
     // First mount only. Real aspect and lot-size refits happen in the effect below.
@@ -193,7 +195,10 @@ export function YardPreview3D({
     const { renderer, camera, preview, controls } = state;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
+    if (viewSizeRef.current.w !== width || viewSizeRef.current.h !== height) {
+      renderer.setSize(width, height, false);
+      viewSizeRef.current = { w: width, h: height };
+    }
     renderer.setClearColor(YARD_PREVIEW_SKY, cameraOverlay ? 0 : 1);
     preview.rebuild(lot, selectedPlantId, live, cameraOverlay);
     configureOrbit(controls, lot);
