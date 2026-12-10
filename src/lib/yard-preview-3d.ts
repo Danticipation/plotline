@@ -17,6 +17,7 @@ import {
   PMREMGenerator,
   Raycaster,
   Scene,
+  SphereGeometry,
   SRGBColorSpace,
   Vector2,
   Vector3,
@@ -705,13 +706,48 @@ function addInstancedLawnGrass(
   for (let i = 0; i < samples.length; i++) {
     const s = samples[i]!;
     dummy.position.set(s.x * FT, GROUND_THICKNESS_FT + 0.04, s.z * FT);
-    dummy.rotation.set((rng() - 0.5) * 0.25, s.rot, (rng() - 0.5) * 0.2);
-    dummy.scale.set(s.s, s.h, s.s);
+    dummy.rotation.set((rng() - 0.5) * 0.55, s.rot, (rng() - 0.5) * 0.55);
+    dummy.scale.set(s.s * (0.7 + rng() * 0.6), s.h, s.s * (0.7 + rng() * 0.6));
     dummy.updateMatrix();
     mesh.setMatrixAt(i, dummy.matrix);
+    const c = new Color(0x4f8a42);
+    c.offsetHSL((rng() - 0.5) * 0.06, (rng() - 0.5) * 0.12, (rng() - 0.5) * 0.10);
+    mesh.setColorAt(i, c);
   }
   mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   parent.add(mesh);
+}
+
+/** Six-foot figure on the south apron so mature trees read at real height. */
+function addScalePerson(parent: Object3D, lot: Lot, overlay: boolean) {
+  if (overlay) return;
+  const g = new Group();
+  g.name = "scale-person";
+  g.position.set(Math.max(3, lot.widthFt * 0.2), GROUND_THICKNESS_FT, lot.depthFt + 1.45);
+  const skin = new MeshStandardMaterial({ color: 0xcbb08a, roughness: 0.74, metalness: 0, envMapIntensity: 0.28 });
+  const cloth = new MeshStandardMaterial({ color: 0x2c362c, roughness: 0.84, metalness: 0, envMapIntensity: 0.22 });
+  const pants = new MeshStandardMaterial({ color: 0x3c4650, roughness: 0.8, metalness: 0, envMapIntensity: 0.2 });
+  const legs = new Mesh(new CylinderGeometry(0.17, 0.2, 2.55, 8), pants);
+  legs.position.y = 1.28;
+  g.add(legs);
+  const torso = new Mesh(new CylinderGeometry(0.26, 0.32, 2.15, 8), cloth);
+  torso.position.y = 3.52;
+  g.add(torso);
+  const head = new Mesh(new SphereGeometry(0.42, 10, 8), skin);
+  head.position.y = 5.55;
+  g.add(head);
+  for (const x of [-0.4, 0.4] as const) {
+    const arm = new Mesh(new CylinderGeometry(0.09, 0.11, 2.05, 6), cloth);
+    arm.position.set(x, 3.45, 0);
+    g.add(arm);
+  }
+  g.traverse((node: Object3D) => {
+    if (!(node instanceof Mesh)) return;
+    node.castShadow = true;
+    node.receiveShadow = true;
+  });
+  parent.add(g);
 }
 
 function disposeMaterialMaps(mat: MeshStandardMaterial) {
@@ -752,14 +788,17 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
   let lastHardscapeKey = "";
   let lastPlantsKey = "";
 
-  const hemi = new HemisphereLight(0xd7e8f6, 0x6a7e58, 0.58);
+  const hemi = new HemisphereLight(0xd7e8f6, 0x6a7e58, 0.72);
   scene.add(hemi);
-  const ambient = new AmbientLight(0xfff4e8, 0.18);
+  const ambient = new AmbientLight(0xfff4e8, 0.22);
   scene.add(ambient);
-  const fill = new DirectionalLight(0xc5d6e8, 0.38);
+  const fill = new DirectionalLight(0xc5d6e8, 0.42);
   fill.position.set(-18, 16, -8);
   scene.add(fill);
-  const sun = new DirectionalLight(0xfff3dc, 1.85);
+  const rim = new DirectionalLight(0xc8dcee, 0.34);
+  rim.position.set(22, 11, -16);
+  scene.add(rim);
+  const sun = new DirectionalLight(0xfff3dc, 1.92);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0008;
@@ -879,6 +918,7 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
       addSpotMesh(hardscape, spot, palette, overlay);
     }
     addInstancedLawnGrass(hardscape, lot, palette, overlay);
+    addScalePerson(hardscape, lot, overlay);
   }
 
   function rebuildPlants(lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) {
@@ -1373,6 +1413,6 @@ export function configureRenderer(renderer: WebGLRenderer) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.1;
   renderer.setClearColor(YARD_PREVIEW_SKY, 1);
 }
