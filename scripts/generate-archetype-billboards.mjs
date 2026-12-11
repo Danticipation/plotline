@@ -1,6 +1,6 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
- * Generates billboard PNGs (256×512, PNG+alpha) for every tree archetype
+ * Generates billboard PNGs (256├ù512, PNG+alpha) for every tree archetype
  * that does not yet have one. Uses raw PNG encoding (no external deps).
  *
  * Usage: node scripts/generate-archetype-billboards.mjs
@@ -15,7 +15,7 @@ const H = 512;
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // ---------------------------------------------------------------------------
-// Raw PNG writer (no deps) — same technique as generate-japanese-maple-billboard.mjs
+// Raw PNG writer (no deps) ΓÇö same technique as generate-japanese-maple-billboard.mjs
 // ---------------------------------------------------------------------------
 function crc32(buf) {
   let c = 0xffffffff;
@@ -75,7 +75,7 @@ function hash(x, y) {
 }
 
 // ---------------------------------------------------------------------------
-// Pixel builders — each returns a {r,g,b,a} for one pixel
+// Pixel builders ΓÇö each returns a {r,g,b,a} for one pixel
 // ---------------------------------------------------------------------------
 
 /**
@@ -256,7 +256,7 @@ function drawSpreadingCedar(px, py) {
 }
 
 function drawShrubMound(px, py) {
-  // Low rounded mound — occupies bottom half of canvas
+  // Low rounded mound ΓÇö occupies bottom half of canvas
   const nx = (px - W / 2) / (W * 0.44);
   // Mound sits in bottom portion; top of mound at ~40% from bottom
   const groundY = H * 0.98;
@@ -503,9 +503,14 @@ const ARCHETYPES = [
   { slug: "round-magnolia",     fn: drawRoundMagnolia },
 ];
 
+const force = process.argv.includes("--force");
 for (const { slug, fn } of ARCHETYPES) {
   const outPath = join(root, `public/textures/trees/${slug}/billboard.png`);
+  if (!force && existsSync(outPath)) {
+    console.log(`skip  ${slug} (already exists; use --force to overwrite)`);
+    continue;
+  }
   const pixels = makePixels(fn);
   writePng(pixels, outPath);
 }
-console.log("Done — generated", ARCHETYPES.length, "billboards.");
+console.log("Done ΓÇö generated", ARCHETYPES.length, "billboards.");

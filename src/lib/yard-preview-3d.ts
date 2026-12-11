@@ -717,8 +717,10 @@ function addInstancedLawnGrass(
 function disposeMaterialMaps(mat: MeshStandardMaterial) {
   const map = mat.map;
   const bump = mat.bumpMap;
+  const norm = mat.normalMap;
   if (map && !isSharedPreviewTexture(map)) map.dispose();
   if (bump && !isSharedPreviewTexture(bump)) bump.dispose();
+  if (norm && !isSharedPreviewTexture(norm)) norm.dispose();
 }
 
 function releaseMaterial(mat: Material, disposedMats: Set<Material>) {
@@ -728,6 +730,7 @@ function releaseMaterial(mat: Material, disposedMats: Set<Material>) {
     disposeMaterialMaps(mat);
     if (isSharedPreviewTexture(mat.map)) mat.map = null;
     if (isSharedPreviewTexture(mat.bumpMap)) mat.bumpMap = null;
+    if (mat.normalMap && isSharedPreviewTexture(mat.normalMap)) mat.normalMap = null;
   }
   mat.dispose();
 }
@@ -916,8 +919,15 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
         if (!(mat instanceof MeshStandardMaterial)) return;
         const role = mat.userData.plantRole as string | undefined;
         if (role === "leaf") {
-          mat.emissive.copy(on ? moss : new Color(0x000000));
-          mat.emissiveIntensity = on ? 0.08 : 0;
+          if (on) {
+            mat.emissive.copy(moss);
+            mat.emissiveIntensity = 0.08;
+          } else {
+            // Restore fill glow; fallback to black if material predates userData
+            const fill = mat.userData.leafFillEmissive as import("three").Color | undefined;
+            mat.emissive.copy(fill ?? new Color(0x000000));
+            mat.emissiveIntensity = (mat.userData.leafFillIntensity as number | undefined) ?? 0;
+          }
           return;
         }
         if (role === "accent") {

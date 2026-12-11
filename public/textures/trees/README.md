@@ -24,7 +24,9 @@ Example — all lace-maple archetype plants (vine maple, red maple, etc.) once y
 
 `public/textures/trees/_default/billboard.png`
 
-After adding or replacing PNGs, run `node scripts/sync-billboard-manifest.mjs` — also runs automatically at **`npm run dev`** and during **`npm run typecheck`** — then reload the app if the dev server was already running.
+After adding or replacing PNGs, run `node scripts/sync-billboard-manifest.mjs` — also runs automatically at **`npm run dev`** and during **`npm run typecheck`** — then reload the app if the dev server was already running. Those hooks **only** update `yard-preview-billboard-manifest.generated.ts`; they **never** replace your PNG files.
+
+**Commit custom art in git** (`git add public/textures/trees/<slug>/`) so it survives `git reset --hard` and syncs across machines. Uncommitted folders (e.g. a local `saucer-magnolia/` texture) stay on disk after a hard reset but are not in the repo until you commit them.
 
 ## PNG requirements
 
@@ -33,8 +35,10 @@ After adding or replacing PNGs, run `node scripts/sync-billboard-manifest.mjs` �
 - **Framing:** Silhouette centered horizontally; **bottom of the trunk on the bottom row of the image** so the plane sits on the ground when scaled to catalog `heightFt` / `spreadFt`.
 - **Content:** One tree per file; avoid baked-in ground shadow unless you want it painted in.
 
-Regenerate the committed Japanese maple placeholder with:
+Regenerate the **green placeholder** Japanese maple PNG (only when you intend to reset art):
 
-`node scripts/generate-japanese-maple-billboard.mjs`
+`node scripts/generate-japanese-maple-billboard.mjs --force`
+
+If `japanese-maple/billboard.png` already exists, the script **does nothing** without `--force` so custom PNGs are not clobbered.
 
 User-facing scaling and art workflow: Project docs `docs/yard-view/billboard-tree-art.md`.

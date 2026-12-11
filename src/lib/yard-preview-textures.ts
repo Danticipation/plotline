@@ -424,19 +424,23 @@ export function makeFoliageAlbedoTexture(base: Color, rng: () => number, size = 
     const r = Math.round(br * (0.72 + t * 0.45));
     const g = Math.round(bg * (0.78 + t * 0.4));
     const b = Math.round(bb * (0.7 + t * 0.35));
-    ctx.fillStyle = `rgba(${r},${g},${b},${0.35 + rng() * 0.45})`;
+    // Blend opacity baked into RGB so canvas stays fully opaque (Three.js premultiplies alpha on upload)
+    const alpha = 0.35 + rng() * 0.45;
+    const rb = Math.round(r * alpha + br * (1 - alpha));
+    const gb2 = Math.round(g * alpha + bg * (1 - alpha));
+    const bb2 = Math.round(b * alpha + bb * (1 - alpha));
+    ctx.fillStyle = `rgb(${rb},${gb2},${bb2})`;
     ctx.beginPath();
     ctx.ellipse(rng() * size, rng() * size, 3 + rng() * 7, 1.6 + rng() * 4, rng() * Math.PI, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.globalAlpha = 0.18;
-  ctx.fillStyle = `rgb(${Math.min(255, br + 40)},${Math.min(255, bg + 48)},${Math.min(255, bb + 18)})`;
+  // Bake globalAlpha=0.18 highlight blobs into RGB to keep canvas fully opaque
+  ctx.fillStyle = `rgb(${Math.round(Math.min(255, br + 40) * 0.18 + br * 0.82)},${Math.round(Math.min(255, bg + 48) * 0.18 + bg * 0.82)},${Math.round(Math.min(255, bb + 18) * 0.18 + bb * 0.82)})`;
   for (let i = 0; i < 24; i++) {
     ctx.beginPath();
     ctx.arc(rng() * size, rng() * size, 6 + rng() * 14, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.globalAlpha = 1;
   return finishAlbedo(canvas, 6);
 }
 
@@ -464,8 +468,8 @@ export function makeBarkAlbedoTexture(rng: () => number, size = 128): CanvasText
     ctx.lineTo(x + rng() * 4, size);
     ctx.stroke();
   }
-  ctx.globalAlpha = 0.35;
-  ctx.strokeStyle = "#3a281c";
+  // Bake globalAlpha=0.35 groove strokes into RGB — avoids premultiplied-alpha black on Three.js upload
+  ctx.strokeStyle = `rgb(${Math.round(0x3a * 0.35 + 0x5a * 0.65)},${Math.round(0x28 * 0.35 + 0x3d * 0.65)},${Math.round(0x1c * 0.35 + 0x2e * 0.65)})`;
   ctx.lineWidth = 1;
   for (let i = 0; i < 8; i++) {
     const y = rng() * size;
