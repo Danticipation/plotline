@@ -1,16 +1,20 @@
 import {
   BoxGeometry,
+  CircleGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
+  DoubleSide,
   Group,
   IcosahedronGeometry,
+  InstancedMesh,
   Mesh,
   MeshStandardMaterial,
+  Object3D,
   OctahedronGeometry,
   SphereGeometry,
+  Vector2,
   type CanvasTexture,
-  type Object3D,
 } from "@/lib/three";
 import { plantArchetype, type PlantArchetype } from "@/lib/plant-archetypes";
 import type { Plant } from "@/lib/plants";
@@ -22,7 +26,7 @@ import {
   resetSharedPreviewTextures,
   singletonState,
 } from "@/lib/yard-preview-texture-singleton";
-import { hexToColor, makeBarkAlbedoTexture, makeFoliageAlbedoTexture } from "@/lib/yard-preview-textures";
+import { hexToColor, makeBarkAlbedoTexture, makeBarkNormalTexture, makeFoliageAlbedoTexture, makeFoliageNormalTexture } from "@/lib/yard-preview-textures";
 
 type PreviewPalette = {
   paper: string;
@@ -52,7 +56,7 @@ function mulberry32(seed: number) {
   };
 }
 
-type PlantMaps = { bark: CanvasTexture; foliage: CanvasTexture };
+type PlantMaps = { bark: CanvasTexture; foliage: CanvasTexture; barkNormal: CanvasTexture; foliageNormal: CanvasTexture };
 
 type PlantMapCacheState = {
   generation: number;
@@ -76,22 +80,34 @@ function mapsForPlant(plantId: string, foliage: Color): PlantMaps {
     hit &&
     hit.bark.userData.plantMapGeneration === state.generation &&
     hit.foliage.userData.plantMapGeneration === state.generation &&
+    hit.barkNormal.userData.plantMapGeneration === state.generation &&
+    hit.foliageNormal.userData.plantMapGeneration === state.generation &&
     canvasTextureLive(hit.bark) &&
-    canvasTextureLive(hit.foliage)
+    canvasTextureLive(hit.foliage) &&
+    canvasTextureLive(hit.barkNormal) &&
+    canvasTextureLive(hit.foliageNormal)
   ) {
     hit.bark.needsUpdate = true;
     hit.foliage.needsUpdate = true;
+    hit.barkNormal.needsUpdate = true;
+    hit.foliageNormal.needsUpdate = true;
     return hit;
   }
   if (hit) state.maps.delete(key);
   const rng = mulberry32(hashId(key));
   const bark = makeBarkAlbedoTexture(rng);
   const leaf = makeFoliageAlbedoTexture(foliage, rng);
+  const barkNormal = makeBarkNormalTexture(rng);
+  const foliageNormal = makeFoliageNormalTexture(foliage, rng);
   markSharedPreviewTexture(bark);
   markSharedPreviewTexture(leaf);
+  markSharedPreviewTexture(barkNormal);
+  markSharedPreviewTexture(foliageNormal);
   bark.userData.plantMapGeneration = state.generation;
   leaf.userData.plantMapGeneration = state.generation;
-  const maps = { bark, foliage: leaf };
+  barkNormal.userData.plantMapGeneration = state.generation;
+  foliageNormal.userData.plantMapGeneration = state.generation;
+  const maps = { bark, foliage: leaf, barkNormal, foliageNormal };
   state.maps.set(key, maps);
   return maps;
 }
@@ -102,6 +118,8 @@ export function disposePlantMapCache() {
   for (const maps of state.maps.values()) {
     maps.bark.dispose();
     maps.foliage.dispose();
+    maps.barkNormal.dispose();
+    maps.foliageNormal.dispose();
   }
   state.maps.clear();
   disposeBillboardTextures();
@@ -139,8 +157,83 @@ type BuildCtx = {
   palette: PreviewPalette;
   trunkMat: MeshStandardMaterial;
   leafMat: MeshStandardMaterial;
+  leafShadeMat: MeshStandardMaterial;
   accentMat: MeshStandardMaterial;
 };
+
+const foliageDummy = new Object3D();
+
+function foliageGeometry(kind: "ico" | "sphere" | "oct" | "cone" | "blade") {
+  if (kind === "sphere") return new SphereGeometry(1, 10, 8);
+  if (kind === "oct") return new OctahedronGeometry(1, 1);
+  if (kind === "cone") return new ConeGeometry(1, 1.55, 7);
+  if (kind === "blade") return new BoxGeometry(1, 1, 1);
+  return new IcosahedronGeometry(1, 1);
+}
+
+function addFoliageInstances(
+  ctx: BuildCtx,
+  count: number,
+  geo: "ico" | "sphere" | "oct" | "cone" | "blade",
+  place: (i: number, dummy: Object3D) => void,
+  shade = false,
+) {
+  const mesh = new InstancedMesh(foliageGeometry(geo), shade ? ctx.leafShadeMat : ctx.leafMat, count);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  for (let i = 0; i < count; i++) {
+    foliageDummy.position.set(0, 0, 0);
+    foliageDummy.rotation.set(0, 0, 0);
+    foliageDummy.scale.set(1, 1, 1);
+    place(i, foliageDummy);
+    foliageDummy.updateMatrix();
+    mesh.setMatrixAt(i, foliageDummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  ctx.g.add(mesh);
+  return mesh;
+}
+
+function addLimb(
+  ctx: BuildCtx,
+  px: number,
+  py: number,
+  pz: number,
+  length: number,
+  rBot: number,
+  rTop: number,
+  pitch: number,
+  yaw: number,
+) {
+  const mesh = new Mesh(new CylinderGeometry(Math.max(0.012, rTop), Math.max(0.016, rBot), length, 8), ctx.trunkMat);
+  mesh.position.set(px, py, pz);
+  mesh.rotation.order = "YZX";
+  mesh.rotation.y = yaw;
+  mesh.rotation.z = pitch;
+  mesh.translateY(length / 2);
+  mark(mesh);
+  ctx.g.add(mesh);
+  return mesh;
+}
+
+function addGroundShadow(ctx: BuildCtx) {
+  const mat = new MeshStandardMaterial({
+    color: 0x1c2418,
+    roughness: 1,
+    metalness: 0,
+    transparent: true,
+    opacity: ctx.overlay ? 0.1 : 0.2,
+    depthWrite: false,
+  });
+  mat.userData.plantRole = "shadow";
+  const disc = new Mesh(new CircleGeometry(ctx.radius * 0.88, 18), mat);
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.y = 0.025;
+  disc.renderOrder = -1;
+  ctx.g.add(disc);
+}
 
 function foliageFor(archetype: PlantArchetype, plant: Plant, palette: PreviewPalette): Color {
   const moss = hexToColor(palette.moss);
@@ -215,10 +308,14 @@ function fruitColor(plant: Plant): Color {
 }
 
 function addTrunk(ctx: BuildCtx, height: number, rTop: number, rBot: number) {
-  const mesh = new Mesh(new CylinderGeometry(rTop, rBot, height, 8), ctx.trunkMat);
+  const mesh = new Mesh(new CylinderGeometry(rTop, rBot, height, 10), ctx.trunkMat);
   mesh.position.y = height / 2;
   mark(mesh);
   ctx.g.add(mesh);
+  const flare = new Mesh(new CylinderGeometry(rBot * 1.35, rBot * 1.7, Math.min(0.55, height * 0.12), 10), ctx.trunkMat);
+  flare.position.y = Math.min(0.28, height * 0.06);
+  mark(flare);
+  ctx.g.add(flare);
   return mesh;
 }
 
@@ -237,7 +334,7 @@ function addBlob(
     geo === "sphere"
       ? new SphereGeometry(1, 12, 10)
       : geo === "oct"
-        ? new OctahedronGeometry(1, 0)
+        ? new OctahedronGeometry(1, 1)
         : new IcosahedronGeometry(1, 1);
   const mesh = new Mesh(geometry, mat);
   mesh.scale.set(rx, ry, rz);
@@ -247,276 +344,299 @@ function addBlob(
   return mesh;
 }
 
-function buildLaceMaple(ctx: BuildCtx) {
-  const { h, radius, rng } = ctx;
-  const trunkH = h * 0.38;
-  addTrunk(ctx, trunkH, radius * 0.04, radius * 0.08);
-  const stems = 6;
-  for (let i = 0; i < stems; i++) {
-    const a = (i / stems) * Math.PI * 2 + rng() * 0.25;
-    const len = radius * (0.45 + rng() * 0.4);
-    const branch = new Mesh(new CylinderGeometry(radius * 0.012, radius * 0.03, len, 5), ctx.trunkMat);
-    branch.position.set(Math.cos(a) * len * 0.32, trunkH * (0.72 + rng() * 0.35), Math.sin(a) * len * 0.32);
-    branch.rotation.z = Math.PI / 2.4;
-    branch.rotation.y = -a;
-    mark(branch);
-    ctx.g.add(branch);
-  }
-  const pads = 18;
-  for (let i = 0; i < pads; i++) {
-    const a = rng() * Math.PI * 2;
-    const r = radius * (0.12 + rng() * 0.88);
-    const y = trunkH + h * (0.05 + rng() * 0.52);
-    const pad = addBlob(ctx, ctx.leafMat, radius * (0.16 + rng() * 0.1), radius * (0.07 + rng() * 0.05), radius * (0.16 + rng() * 0.1), Math.cos(a) * r, y, Math.sin(a) * r, "oct");
-    pad.rotation.set(rng() * 0.8, rng() * Math.PI, rng() * 0.8);
-  }
-}
-
-function buildRoundMagnolia(ctx: BuildCtx) {
-  const { h, radius, rng, plant } = ctx;
-  const trunkH = h * 0.26;
-  addTrunk(ctx, trunkH, radius * 0.12, radius * 0.2);
-  addBlob(ctx, ctx.leafMat, radius * 1.02, h * 0.4, radius * 1.02, 0, trunkH + h * 0.34, 0, "sphere");
-  addBlob(ctx, ctx.leafMat, radius * 0.55, h * 0.22, radius * 0.55, radius * 0.28, trunkH + h * 0.22, radius * 0.12, "sphere");
-  addBlob(ctx, ctx.leafMat, radius * 0.48, h * 0.2, radius * 0.48, -radius * 0.22, trunkH + h * 0.2, -radius * 0.18, "sphere");
-  const blooms = plant.id.includes("saucer") ? 10 : 7;
-  for (let i = 0; i < blooms; i++) {
-    const a = (i / blooms) * Math.PI * 2 + rng() * 0.2;
-    const r = radius * (0.35 + rng() * 0.5);
-    const flower = new Mesh(new SphereGeometry(0.18 + rng() * 0.12, 8, 6), ctx.accentMat);
-    flower.position.set(Math.cos(a) * r, trunkH + h * (0.28 + rng() * 0.28), Math.sin(a) * r);
+function addAccents(ctx: BuildCtx, count: number, y0: number, ySpan: number, r0: number, rSpan: number, size: number) {
+  const { rng } = ctx;
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + rng() * 0.28;
+    const r = r0 + rng() * rSpan;
+    const flower = new Mesh(new SphereGeometry(size * (0.7 + rng() * 0.55), 7, 6), ctx.accentMat);
+    flower.position.set(Math.cos(a) * r, y0 + rng() * ySpan, Math.sin(a) * r);
     mark(flower, false);
     ctx.g.add(flower);
   }
 }
 
+function buildLaceMaple(ctx: BuildCtx) {
+  const { h, radius, rng } = ctx;
+  const trunkH = h * 0.34;
+  addTrunk(ctx, trunkH, radius * 0.035, radius * 0.075);
+  const stems = 8;
+  for (let i = 0; i < stems; i++) {
+    const a = (i / stems) * Math.PI * 2 + rng() * 0.2;
+    const len = radius * (0.55 + rng() * 0.42);
+    const lift = trunkH * (0.55 + rng() * 0.4);
+    addLimb(ctx, Math.cos(a) * radius * 0.04, lift, Math.sin(a) * radius * 0.04, len, radius * 0.028, radius * 0.01, Math.PI / 2.15, -a);
+  }
+  addFoliageInstances(ctx, 28, "oct", (i, dummy) => {
+    const a = rng() * Math.PI * 2;
+    const r = radius * (0.08 + (i / 28) * 0.9);
+    dummy.position.set(Math.cos(a) * r, trunkH + h * (0.08 + rng() * 0.5), Math.sin(a) * r);
+    dummy.rotation.set(rng() * 0.9, rng() * Math.PI, rng() * 0.9);
+    const s = radius * (0.14 + rng() * 0.11);
+    dummy.scale.set(s, s * (0.42 + rng() * 0.22), s);
+  });
+  addFoliageInstances(
+    ctx,
+    10,
+    "oct",
+    (i, dummy) => {
+      const a = (i / 10) * Math.PI * 2;
+      dummy.position.set(Math.cos(a) * radius * 0.38, trunkH + h * 0.22, Math.sin(a) * radius * 0.38);
+      dummy.scale.set(radius * 0.22, radius * 0.1, radius * 0.22);
+    },
+    true,
+  );
+}
+
+function buildRoundMagnolia(ctx: BuildCtx) {
+  const { h, radius, rng, plant } = ctx;
+  const trunkH = h * 0.24;
+  addTrunk(ctx, trunkH, radius * 0.11, radius * 0.2);
+  addBlob(ctx, ctx.leafMat, radius * 1.02, h * 0.42, radius * 1.02, 0, trunkH + h * 0.36, 0, "sphere");
+  addFoliageInstances(ctx, 8, "sphere", (i, dummy) => {
+    const a = (i / 8) * Math.PI * 2 + rng() * 0.15;
+    dummy.position.set(Math.cos(a) * radius * 0.55, trunkH + h * (0.18 + rng() * 0.22), Math.sin(a) * radius * 0.48);
+    dummy.scale.set(radius * (0.38 + rng() * 0.16), h * 0.18, radius * (0.38 + rng() * 0.14));
+  });
+  addFoliageInstances(
+    ctx,
+    4,
+    "sphere",
+    (i, dummy) => {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
+      dummy.position.set(Math.cos(a) * radius * 0.22, trunkH + h * 0.2, Math.sin(a) * radius * 0.22);
+      dummy.scale.set(radius * 0.42, h * 0.16, radius * 0.42);
+    },
+    true,
+  );
+  addAccents(ctx, plant.id.includes("saucer") ? 14 : 10, trunkH + h * 0.26, h * 0.32, radius * 0.3, radius * 0.55, 0.22);
+}
+
 function buildUprightPine(ctx: BuildCtx) {
   const { h, radius, rng, plant } = ctx;
-  const lean = plant.id === "shore-pine" ? 0.18 : 0;
+  const lean = plant.id === "shore-pine" ? 0.16 : 0;
   ctx.g.rotation.z = lean;
-  const trunkH = h * 0.92;
-  addTrunk(ctx, trunkH, radius * 0.035, radius * 0.11);
-  const whorls = plant.id.includes("mugo") || plant.id.includes("alberta") ? 4 : 6;
-  for (let w = 0; w < whorls; w++) {
+  const trunkH = h * 0.94;
+  addTrunk(ctx, trunkH, radius * 0.03, radius * 0.12);
+  const dwarf = plant.id.includes("mugo") || plant.id.includes("alberta");
+  const whorls = dwarf ? 5 : 8;
+  const pads = dwarf ? 5 : 6;
+  addFoliageInstances(ctx, whorls * pads, "cone", (i, dummy) => {
+    const w = Math.floor(i / pads);
+    const p = i % pads;
     const t = w / Math.max(1, whorls - 1);
-    const y = h * (0.2 + t * 0.72);
-    const ringR = radius * (1 - t * 0.58) * (plant.id.includes("mugo") ? 1.15 : 1);
-    const pads = 5;
-    for (let p = 0; p < pads; p++) {
-      const a = (p / pads) * Math.PI * 2 + w * 0.28 + rng() * 0.08;
-      const pad = new Mesh(new ConeGeometry(ringR * 0.42, h * (0.1 + (1 - t) * 0.06), 7), ctx.leafMat);
-      pad.position.set(Math.cos(a) * ringR * 0.52, y, Math.sin(a) * ringR * 0.52);
-      pad.rotation.z = Math.PI / 2.5;
-      pad.rotation.y = a;
-      mark(pad);
-      ctx.g.add(pad);
-    }
-  }
-  const cap = new Mesh(new ConeGeometry(radius * 0.18, h * 0.12, 8), ctx.leafMat);
-  cap.position.y = h * 0.96;
+    const y = h * (0.16 + t * 0.76);
+    const ringR = radius * (1.02 - t * 0.62) * (dwarf ? 1.12 : 1);
+    const a = (p / pads) * Math.PI * 2 + w * 0.31 + rng() * 0.06;
+    dummy.position.set(Math.cos(a) * ringR * 0.48, y, Math.sin(a) * ringR * 0.48);
+    dummy.rotation.set(0, a, Math.PI / 2.35 + (1 - t) * 0.12);
+    dummy.scale.set(ringR * 0.4, h * (0.09 + (1 - t) * 0.07), ringR * 0.4);
+  });
+  const cap = new Mesh(new ConeGeometry(radius * 0.2, h * 0.14, 9), ctx.leafMat);
+  cap.position.y = h * 0.97;
   mark(cap);
   ctx.g.add(cap);
 }
 
 function buildColumnarCypress(ctx: BuildCtx) {
   const { h, radius } = ctx;
-  addTrunk(ctx, h * 0.12, radius * 0.08, radius * 0.12);
-  const body = new Mesh(new SphereGeometry(1, 10, 16), ctx.leafMat);
-  body.scale.set(radius * 0.62, h * 0.46, radius * 0.62);
-  body.position.y = h * 0.48;
+  addTrunk(ctx, h * 0.1, radius * 0.07, radius * 0.11);
+  const body = new Mesh(new SphereGeometry(1, 12, 18), ctx.leafMat);
+  body.scale.set(radius * 0.58, h * 0.46, radius * 0.58);
+  body.position.y = h * 0.46;
   mark(body);
   ctx.g.add(body);
-  const tip = new Mesh(new ConeGeometry(radius * 0.38, h * 0.22, 8), ctx.leafMat);
+  addBlob(ctx, ctx.leafShadeMat, radius * 0.42, h * 0.28, radius * 0.42, 0, h * 0.38, radius * 0.08, "sphere");
+  const tip = new Mesh(new ConeGeometry(radius * 0.36, h * 0.26, 10), ctx.leafMat);
   tip.position.y = h * 0.9;
   mark(tip);
   ctx.g.add(tip);
 }
 
 function buildSpreadingCedar(ctx: BuildCtx) {
-  const { h, radius } = ctx;
-  addTrunk(ctx, h * 0.2, radius * 0.07, radius * 0.12);
-  const layers = 5;
-  for (let i = 0; i < layers; i++) {
+  const { h, radius, rng } = ctx;
+  addTrunk(ctx, h * 0.18, radius * 0.06, radius * 0.12);
+  const layers = 7;
+  addFoliageInstances(ctx, layers, "cone", (i, dummy) => {
     const t = i / (layers - 1);
-    const y = h * (0.16 + t * 0.7);
-    const r = radius * (1.05 - t * 0.55);
-    const layer = new Mesh(new ConeGeometry(r, h * 0.16, 10), ctx.leafMat);
-    layer.scale.y = 0.42;
-    layer.position.y = y;
-    mark(layer);
-    ctx.g.add(layer);
-  }
+    dummy.position.y = h * (0.14 + t * 0.74);
+    dummy.rotation.y = rng() * 0.4;
+    const r = radius * (1.08 - t * 0.58);
+    dummy.scale.set(r, h * 0.07, r);
+  });
 }
 
 function buildBroadOak(ctx: BuildCtx) {
   const { h, radius, rng } = ctx;
-  const trunkH = h * 0.34;
-  addTrunk(ctx, trunkH, radius * 0.1, radius * 0.18);
-  addBlob(ctx, ctx.leafMat, radius * 1.05, h * 0.36, radius * 1.05, 0, trunkH + h * 0.3, 0, "sphere");
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 + rng() * 0.2;
-    addBlob(
-      ctx,
-      ctx.leafMat,
-      radius * (0.42 + rng() * 0.18),
-      h * 0.2,
-      radius * (0.42 + rng() * 0.18),
-      Math.cos(a) * radius * 0.55,
-      trunkH + h * (0.22 + rng() * 0.12),
-      Math.sin(a) * radius * 0.55,
-      "ico",
-    );
+  const trunkH = h * 0.32;
+  addTrunk(ctx, trunkH, radius * 0.09, radius * 0.2);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + rng() * 0.12;
+    addLimb(ctx, Math.cos(a) * radius * 0.05, trunkH * 0.82, Math.sin(a) * radius * 0.05, radius * (0.45 + rng() * 0.25), radius * 0.05, radius * 0.02, Math.PI / 2.5, -a);
   }
+  addBlob(ctx, ctx.leafMat, radius * 1.05, h * 0.38, radius * 1.05, 0, trunkH + h * 0.32, 0, "sphere");
+  addFoliageInstances(ctx, 9, "ico", (i, dummy) => {
+    const a = (i / 9) * Math.PI * 2 + rng() * 0.18;
+    dummy.position.set(Math.cos(a) * radius * 0.62, trunkH + h * (0.2 + rng() * 0.18), Math.sin(a) * radius * 0.62);
+    const s = radius * (0.38 + rng() * 0.2);
+    dummy.scale.set(s, h * 0.2, s);
+  });
+  addFoliageInstances(
+    ctx,
+    4,
+    "ico",
+    (i, dummy) => {
+      const a = (i / 4) * Math.PI * 2 + 0.5;
+      dummy.position.set(Math.cos(a) * radius * 0.28, trunkH + h * 0.18, Math.sin(a) * radius * 0.28);
+      dummy.scale.set(radius * 0.4, h * 0.16, radius * 0.4);
+    },
+    true,
+  );
 }
 
 function buildOpenCanopy(ctx: BuildCtx) {
   const { h, radius, rng } = ctx;
-  const trunkH = h * 0.48;
-  const greenTrunk = ctx.plant.id.includes("palo");
-  if (greenTrunk) ctx.trunkMat.color = new Color(0x5a7a32);
-  addTrunk(ctx, trunkH, radius * 0.035, radius * 0.07);
-  const arms = 5;
+  const trunkH = h * 0.5;
+  if (ctx.plant.id.includes("palo")) ctx.trunkMat.color = new Color(0x5a7a32);
+  addTrunk(ctx, trunkH, radius * 0.03, radius * 0.065);
+  const arms = 7;
   for (let i = 0; i < arms; i++) {
-    const a = (i / arms) * Math.PI * 2;
-    const len = radius * (0.7 + rng() * 0.25);
-    const arm = new Mesh(new CylinderGeometry(radius * 0.012, radius * 0.028, len, 5), ctx.trunkMat);
-    arm.position.set(Math.cos(a) * len * 0.4, trunkH * 0.92, Math.sin(a) * len * 0.4);
-    arm.rotation.z = Math.PI / 2.8;
-    arm.rotation.y = -a;
-    mark(arm);
-    ctx.g.add(arm);
-    addBlob(ctx, ctx.leafMat, radius * 0.22, radius * 0.12, radius * 0.22, Math.cos(a) * radius * 0.7, trunkH + h * 0.12, Math.sin(a) * radius * 0.7, "oct");
+    const a = (i / arms) * Math.PI * 2 + rng() * 0.1;
+    const len = radius * (0.72 + rng() * 0.28);
+    addLimb(ctx, Math.cos(a) * radius * 0.03, trunkH * 0.9, Math.sin(a) * radius * 0.03, len, radius * 0.024, radius * 0.01, Math.PI / 2.55, -a);
   }
+  addFoliageInstances(ctx, arms * 2, "oct", (i, dummy) => {
+    const a = (i / (arms * 2)) * Math.PI * 2 + rng() * 0.2;
+    dummy.position.set(Math.cos(a) * radius * (0.45 + rng() * 0.45), trunkH + h * (0.04 + rng() * 0.18), Math.sin(a) * radius * (0.45 + rng() * 0.45));
+    dummy.rotation.set(rng() * 0.6, a, rng() * 0.6);
+    dummy.scale.set(radius * 0.2, radius * 0.1, radius * 0.2);
+  });
 }
 
 function buildOrnamentalFlower(ctx: BuildCtx) {
   const { h, radius, rng, plant } = ctx;
   const layered = plant.id.includes("dogwood");
-  const trunkH = layered ? h * 0.32 : h * 0.4;
-  addTrunk(ctx, trunkH, radius * 0.05, radius * 0.09);
+  const trunkH = layered ? h * 0.3 : h * 0.38;
+  addTrunk(ctx, trunkH, radius * 0.045, radius * 0.085);
   if (layered) {
-    for (let i = 0; i < 3; i++) {
-      const y = trunkH + h * (0.12 + i * 0.18);
+    addFoliageInstances(ctx, 3, "sphere", (i, dummy) => {
+      dummy.position.y = trunkH + h * (0.12 + i * 0.18);
       const r = radius * (1 - i * 0.22);
-      addBlob(ctx, ctx.leafMat, r, h * 0.08, r, 0, y, 0, "sphere");
-    }
+      dummy.scale.set(r, h * 0.09, r);
+    });
   } else {
-    addBlob(ctx, ctx.leafMat, radius * 0.95, h * 0.32, radius * 0.95, 0, trunkH + h * 0.22, 0, "ico");
+    addBlob(ctx, ctx.leafMat, radius * 0.95, h * 0.34, radius * 0.95, 0, trunkH + h * 0.24, 0, "ico");
+    addFoliageInstances(ctx, 5, "ico", (i, dummy) => {
+      const a = (i / 5) * Math.PI * 2;
+      dummy.position.set(Math.cos(a) * radius * 0.48, trunkH + h * 0.18, Math.sin(a) * radius * 0.48);
+      dummy.scale.set(radius * 0.32, h * 0.14, radius * 0.32);
+    });
   }
-  const blooms = 12;
-  for (let i = 0; i < blooms; i++) {
-    const a = (i / blooms) * Math.PI * 2 + rng() * 0.15;
-    const r = radius * (0.2 + rng() * 0.7);
-    const flower = new Mesh(new SphereGeometry(0.14 + rng() * 0.1, 7, 6), ctx.accentMat);
-    flower.position.set(Math.cos(a) * r, trunkH + h * (0.18 + rng() * 0.3), Math.sin(a) * r);
-    mark(flower, false);
-    ctx.g.add(flower);
-  }
+  addAccents(ctx, 16, trunkH + h * 0.16, h * 0.32, radius * 0.18, radius * 0.7, 0.15);
 }
 
 function buildFruitTree(ctx: BuildCtx) {
   const { h, radius, rng } = ctx;
-  const trunkH = h * 0.36;
-  addTrunk(ctx, trunkH, radius * 0.06, radius * 0.11);
-  addBlob(ctx, ctx.leafMat, radius * 0.92, h * 0.34, radius * 0.92, 0, trunkH + h * 0.28, 0, "ico");
-  addBlob(ctx, ctx.leafMat, radius * 0.5, h * 0.2, radius * 0.5, radius * 0.28, trunkH + h * 0.18, 0, "ico");
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2 + rng() * 0.2;
-    const fruit = new Mesh(new SphereGeometry(0.16, 7, 6), ctx.accentMat);
-    fruit.position.set(Math.cos(a) * radius * 0.55, trunkH + h * (0.12 + rng() * 0.28), Math.sin(a) * radius * 0.55);
-    mark(fruit, false);
-    ctx.g.add(fruit);
+  const trunkH = h * 0.34;
+  addTrunk(ctx, trunkH, radius * 0.055, radius * 0.11);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    addLimb(ctx, Math.cos(a) * radius * 0.04, trunkH * 0.88, Math.sin(a) * radius * 0.04, radius * 0.55, radius * 0.03, radius * 0.012, Math.PI / 2.4, -a);
   }
+  addBlob(ctx, ctx.leafMat, radius * 0.92, h * 0.34, radius * 0.92, 0, trunkH + h * 0.28, 0, "ico");
+  addFoliageInstances(ctx, 5, "ico", (i, dummy) => {
+    const a = (i / 5) * Math.PI * 2 + rng() * 0.15;
+    dummy.position.set(Math.cos(a) * radius * 0.5, trunkH + h * 0.18, Math.sin(a) * radius * 0.5);
+    dummy.scale.set(radius * 0.38, h * 0.16, radius * 0.38);
+  });
+  addAccents(ctx, 12, trunkH + h * 0.12, h * 0.28, radius * 0.28, radius * 0.45, 0.16);
 }
 
 function buildShrubMound(ctx: BuildCtx) {
   const { h, radius, rng } = ctx;
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2;
-    addBlob(ctx, ctx.leafMat, radius * 0.62, Math.max(h * 0.42, radius * 0.35), radius * 0.62, Math.cos(a) * radius * 0.32, h * 0.38, Math.sin(a) * radius * 0.32, "ico");
-  }
-  addBlob(ctx, ctx.leafMat, radius * 0.85, h * 0.48, radius * 0.85, 0, h * 0.4, 0, "ico");
-  if (ctx.plant.kind === "shrub" && rng() > 0.35) {
-    for (let i = 0; i < 6; i++) {
-      const a = rng() * Math.PI * 2;
-      const flower = new Mesh(new SphereGeometry(0.1, 6, 5), ctx.accentMat);
-      flower.position.set(Math.cos(a) * radius * 0.5, h * (0.45 + rng() * 0.25), Math.sin(a) * radius * 0.5);
-      mark(flower, false);
-      ctx.g.add(flower);
-    }
+  addFoliageInstances(ctx, 7, "ico", (i, dummy) => {
+    const a = (i / 7) * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * radius * 0.32, h * (0.32 + rng() * 0.1), Math.sin(a) * radius * 0.32);
+    dummy.scale.set(radius * 0.55, Math.max(h * 0.38, radius * 0.32), radius * 0.55);
+  });
+  addBlob(ctx, ctx.leafMat, radius * 0.88, h * 0.5, radius * 0.88, 0, h * 0.42, 0, "ico");
+  if (ctx.plant.kind === "shrub" && rng() > 0.28) {
+    addAccents(ctx, 8, h * 0.42, h * 0.28, radius * 0.2, radius * 0.45, 0.11);
   }
 }
 
 function buildClippedHedge(ctx: BuildCtx) {
   const { h, radius } = ctx;
-  const body = new Mesh(new SphereGeometry(1, 10, 8), ctx.leafMat);
-  body.scale.set(radius, h * 0.48, radius);
+  const body = new Mesh(new SphereGeometry(1, 12, 10), ctx.leafMat);
+  body.scale.set(radius, h * 0.5, radius);
   body.position.y = h * 0.5;
   mark(body);
   ctx.g.add(body);
+  addBlob(ctx, ctx.leafShadeMat, radius * 0.72, h * 0.32, radius * 0.72, radius * 0.12, h * 0.38, 0, "sphere");
 }
 
 function buildDesertSpike(ctx: BuildCtx) {
   const { h, radius, plant } = ctx;
   if (plant.id.includes("barrel") || plant.id.includes("cactus")) {
-    const body = new Mesh(new SphereGeometry(Math.max(radius, h * 0.45), 12, 10), ctx.leafMat);
+    const body = new Mesh(new SphereGeometry(Math.max(radius, h * 0.45), 14, 12), ctx.leafMat);
     body.position.y = Math.max(radius, h * 0.45);
-    body.scale.y = 1.15;
+    body.scale.y = 1.18;
     mark(body);
     ctx.g.add(body);
     return;
   }
   if (plant.id.includes("ocotillo")) {
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * Math.PI * 2;
-      const stem = new Mesh(new CylinderGeometry(0.04, 0.07, h, 5), ctx.leafMat);
-      stem.position.set(Math.cos(a) * radius * 0.15, h / 2, Math.sin(a) * radius * 0.15);
-      stem.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.12;
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      const stem = new Mesh(new CylinderGeometry(0.035, 0.065, h * (0.85 + (i % 3) * 0.08), 6), ctx.leafMat);
+      stem.position.set(Math.cos(a) * radius * 0.16, h / 2, Math.sin(a) * radius * 0.16);
+      stem.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.14;
       mark(stem);
       ctx.g.add(stem);
     }
     return;
   }
-  const leaves = 10;
-  for (let i = 0; i < leaves; i++) {
-    const a = (i / leaves) * Math.PI * 2;
-    const leaf = new Mesh(new ConeGeometry(radius * 0.12, radius * 0.9, 5), ctx.leafMat);
-    leaf.position.set(Math.cos(a) * radius * 0.18, h * 0.18, Math.sin(a) * radius * 0.18);
-    leaf.rotation.z = Math.PI / 2.2;
-    leaf.rotation.y = a;
-    mark(leaf);
-    ctx.g.add(leaf);
-  }
+  addFoliageInstances(ctx, 14, "cone", (i, dummy) => {
+    const a = (i / 14) * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * radius * 0.16, h * 0.16, Math.sin(a) * radius * 0.16);
+    dummy.rotation.set(0, a, Math.PI / 2.15);
+    dummy.scale.set(radius * 0.12, radius * 0.95, radius * 0.12);
+  });
 }
 
 function buildOrnamentalGrass(ctx: BuildCtx) {
   const { h, radius, rng } = ctx;
-  const blades = 14;
-  for (let i = 0; i < blades; i++) {
-    const a = (i / blades) * Math.PI * 2;
-    const r = radius * (0.12 + (i % 4) * 0.18);
-    const blade = new Mesh(new BoxGeometry(0.06, h * (0.75 + rng() * 0.3), 0.03), ctx.leafMat);
-    blade.position.set(Math.cos(a) * r, h * 0.42, Math.sin(a) * r);
-    blade.rotation.set((rng() - 0.5) * 0.35, a, (rng() - 0.5) * 0.4);
-    mark(blade);
-    ctx.g.add(blade);
-  }
-  addBlob(ctx, ctx.leafMat, radius * 0.55, h * 0.16, radius * 0.55, 0, h * 0.12, 0, "sphere");
+  addFoliageInstances(ctx, 22, "blade", (i, dummy) => {
+    const a = (i / 22) * Math.PI * 2;
+    const r = radius * (0.08 + (i % 5) * 0.16);
+    dummy.position.set(Math.cos(a) * r, h * 0.42, Math.sin(a) * r);
+    dummy.rotation.set((rng() - 0.5) * 0.45, a, (rng() - 0.5) * 0.5);
+    dummy.scale.set(0.05, h * (0.7 + rng() * 0.35), 0.03);
+  });
+  addBlob(ctx, ctx.leafMat, radius * 0.58, h * 0.16, radius * 0.58, 0, h * 0.12, 0, "sphere");
 }
 
 function buildGroundcover(ctx: BuildCtx) {
-  const { h, radius } = ctx;
-  addBlob(ctx, ctx.leafMat, radius, Math.max(h * 0.55, 0.12), radius, 0, Math.max(h * 0.28, 0.08), 0, "sphere");
-  addBlob(ctx, ctx.leafMat, radius * 0.55, h * 0.35, radius * 0.55, radius * 0.35, h * 0.22, radius * 0.1, "ico");
+  const { h, radius, rng } = ctx;
+  addBlob(ctx, ctx.leafMat, radius, Math.max(h * 0.5, 0.12), radius, 0, Math.max(h * 0.26, 0.08), 0, "sphere");
+  addFoliageInstances(ctx, 5, "ico", (i, dummy) => {
+    const a = (i / 5) * Math.PI * 2 + rng() * 0.2;
+    dummy.position.set(Math.cos(a) * radius * 0.42, h * 0.18, Math.sin(a) * radius * 0.42);
+    dummy.scale.set(radius * 0.4, h * 0.28, radius * 0.4);
+  });
 }
 
 function buildPerennialClump(ctx: BuildCtx) {
   const { h, radius, rng } = ctx;
-  addBlob(ctx, ctx.leafMat, radius * 0.9, h * 0.32, radius * 0.9, 0, h * 0.22, 0, "ico");
-  const spikes = 7;
-  for (let i = 0; i < spikes; i++) {
-    const a = (i / spikes) * Math.PI * 2 + rng() * 0.2;
-    const spike = new Mesh(new ConeGeometry(0.08, h * 0.45, 6), ctx.accentMat);
+  addBlob(ctx, ctx.leafMat, radius * 0.92, h * 0.34, radius * 0.92, 0, h * 0.22, 0, "ico");
+  addFoliageInstances(ctx, 4, "ico", (i, dummy) => {
+    const a = (i / 4) * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * radius * 0.35, h * 0.2, Math.sin(a) * radius * 0.35);
+    dummy.scale.set(radius * 0.4, h * 0.22, radius * 0.4);
+  });
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + rng() * 0.18;
+    const spike = new Mesh(new ConeGeometry(0.07, h * 0.48, 6), ctx.accentMat);
     spike.position.set(Math.cos(a) * radius * 0.28, h * 0.55, Math.sin(a) * radius * 0.28);
     mark(spike, false);
     ctx.g.add(spike);
@@ -524,31 +644,25 @@ function buildPerennialClump(ctx: BuildCtx) {
 }
 
 function buildEdibleBush(ctx: BuildCtx) {
-  const { h, radius, rng } = ctx;
-  addTrunk(ctx, h * 0.18, radius * 0.04, radius * 0.07);
-  addBlob(ctx, ctx.leafMat, radius * 0.9, h * 0.45, radius * 0.9, 0, h * 0.42, 0, "ico");
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const berry = new Mesh(new SphereGeometry(0.08, 6, 5), ctx.accentMat);
-    berry.position.set(Math.cos(a) * radius * 0.5, h * (0.35 + rng() * 0.25), Math.sin(a) * radius * 0.5);
-    mark(berry, false);
-    ctx.g.add(berry);
-  }
+  const { h, radius } = ctx;
+  addTrunk(ctx, h * 0.16, radius * 0.035, radius * 0.065);
+  addBlob(ctx, ctx.leafMat, radius * 0.92, h * 0.48, radius * 0.92, 0, h * 0.44, 0, "ico");
+  addFoliageInstances(ctx, 5, "ico", (i, dummy) => {
+    const a = (i / 5) * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * radius * 0.42, h * 0.38, Math.sin(a) * radius * 0.42);
+    dummy.scale.set(radius * 0.38, h * 0.28, radius * 0.38);
+  });
+  addAccents(ctx, 10, h * 0.32, h * 0.28, radius * 0.28, radius * 0.4, 0.09);
 }
 
 function buildVine(ctx: BuildCtx) {
   const { h, radius, rng } = ctx;
-  addBlob(ctx, ctx.leafMat, radius, h * 0.22, radius * 0.45, 0, h * 0.18, 0, "ico");
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2;
-    const cane = new Mesh(new CylinderGeometry(0.03, 0.05, radius * 0.8, 5), ctx.trunkMat);
-    cane.position.set(Math.cos(a) * radius * 0.3, h * 0.2, Math.sin(a) * radius * 0.3);
-    cane.rotation.z = Math.PI / 2.4;
-    cane.rotation.y = a;
-    mark(cane);
-    ctx.g.add(cane);
+  addBlob(ctx, ctx.leafMat, radius, h * 0.22, radius * 0.48, 0, h * 0.18, 0, "ico");
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    addLimb(ctx, Math.cos(a) * radius * 0.18, h * 0.12, Math.sin(a) * radius * 0.18, radius * 0.72, 0.045, 0.02, Math.PI / 2.3, a);
     const fruit = new Mesh(new SphereGeometry(0.12, 6, 5), ctx.accentMat);
-    fruit.position.set(Math.cos(a) * radius * 0.55, h * (0.15 + rng() * 0.1), Math.sin(a) * radius * 0.55);
+    fruit.position.set(Math.cos(a) * radius * 0.58, h * (0.14 + rng() * 0.1), Math.sin(a) * radius * 0.58);
     mark(fruit, false);
     ctx.g.add(fruit);
   }
@@ -631,27 +745,42 @@ export function buildPlantMesh(
   const maps = mapsForPlant(plant.id, foliage);
   const trunkMat = overlayMat(new Color(0x5c4033).lerp(hexToColor(palette.ink), 0.2), overlay, {
     map: maps.bark,
-    roughness: 0.92,
-    envMapIntensity: 0.22,
+    roughness: 0.94,
+    envMapIntensity: 0.18,
   });
+  trunkMat.normalMap = maps.barkNormal;
+  trunkMat.normalScale = new Vector2(0.9, 0.9);
   trunkMat.userData.plantRole = "trunk";
   const leafMat = overlayMat(foliage, overlay, {
     map: maps.foliage,
-    roughness: archetype === "round-magnolia" ? 0.38 : 0.68,
-    metalness: archetype === "round-magnolia" ? 0.06 : 0,
-    envMapIntensity: archetype === "round-magnolia" ? 0.62 : 0.48,
-    emissive: selected ? hexToColor(palette.moss) : new Color(0x000000),
-    emissiveIntensity: selected ? 0.08 : 0,
+    roughness: archetype === "round-magnolia" ? 0.36 : 0.44,
+    metalness: archetype === "round-magnolia" ? 0.05 : 0,
+    envMapIntensity: archetype === "round-magnolia" ? 0.82 : 0.78,
+    side: DoubleSide,
+    emissive: selected ? hexToColor(palette.moss) : foliage.clone().multiplyScalar(0.04),
+    emissiveIntensity: selected ? 0.08 : 0.06,
   });
+  leafMat.normalMap = maps.foliageNormal;
+  leafMat.normalScale = new Vector2(0.6, 0.6);
   leafMat.userData.plantRole = "leaf";
+  const leafShadeMat = overlayMat(foliage.clone().multiplyScalar(0.72), overlay, {
+    map: maps.foliage,
+    roughness: 0.56,
+    metalness: 0,
+    envMapIntensity: 0.42,
+    side: DoubleSide,
+    emissive: foliage.clone().multiplyScalar(0.025),
+    emissiveIntensity: selected ? 0.06 : 0.04,
+  });
+  leafShadeMat.userData.plantRole = "leaf";
   const accent =
     archetype === "fruit-tree" || archetype === "edible-bush" || archetype === "vine"
       ? fruitColor(plant)
       : flowerColor(plant);
   const accentMat = overlayMat(accent, overlay, {
-    roughness: 0.42,
+    roughness: 0.4,
     metalness: 0.04,
-    envMapIntensity: 0.4,
+    envMapIntensity: 0.45,
     emissive: selected ? accent.clone().multiplyScalar(0.2) : new Color(0x000000),
     emissiveIntensity: selected ? 0.06 : 0,
   });
@@ -668,8 +797,11 @@ export function buildPlantMesh(
     palette,
     trunkMat,
     leafMat,
+    leafShadeMat,
     accentMat,
   };
+  addGroundShadow(ctx);
   buildArchetype(archetype, ctx);
+  g.rotation.y = (hashId(plant.id) / 4294967296) * Math.PI * 2;
   return g;
 }

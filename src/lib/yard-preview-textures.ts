@@ -268,6 +268,141 @@ export function makeRoofShingleTexture(size = 256): CanvasTexture {
   return finishAlbedo(canvas, 4);
 }
 
+export function makeFoliageNormalTexture(base: Color, rng: () => number, size = 256): CanvasTexture {
+  const pack = canvas2d(size);
+  if (!pack) return new CanvasTexture(document.createElement("canvas"));
+  const { canvas, ctx } = pack;
+  const [br, bg, bb] = base.toArray().map((v) => Math.round(v * 255));
+
+  // Build height map using same leaf-ellipse shapes as the albedo
+  const height = new Float32Array(size * size);
+  // Base noise
+  for (let i = 0; i < size * size; i++) {
+    height[i] = (rng() - 0.5) * 0.18;
+  }
+  // Leaf ellipses as height bumps
+  for (let i = 0; i < 420; i++) {
+    const t = rng();
+    const cx = rng() * size;
+    const cy = rng() * size;
+    const rx = 3 + rng() * 7;
+    const ry = 1.6 + rng() * 4;
+    const angle = rng() * Math.PI;
+    const h = 0.35 + rng() * 0.45;
+    const cosA = Math.cos(angle);
+    const sinA = Math.sin(angle);
+    const x0 = Math.max(0, Math.floor(cx - rx - 2));
+    const x1 = Math.min(size - 1, Math.ceil(cx + rx + 2));
+    const y0 = Math.max(0, Math.floor(cy - ry - 2));
+    const y1 = Math.min(size - 1, Math.ceil(cy + ry + 2));
+    for (let py = y0; py <= y1; py++) {
+      for (let px = x0; px <= x1; px++) {
+        const dx = px - cx;
+        const dy = py - cy;
+        const lx = dx * cosA + dy * sinA;
+        const ly = -dx * sinA + dy * cosA;
+        const d = (lx / rx) ** 2 + (ly / ry) ** 2;
+        if (d < 1) {
+          const falloff = (1 - d) * (1 - d);
+          height[py * size + px] += falloff * h * (0.72 + t * 0.28);
+        }
+      }
+    }
+    void [br, bg, bb]; // used only for albedo colour reference; suppresses unused-var lint
+  }
+
+  // Sobel kernel height-to-normal derivation
+  const img = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = (py: number, px: number) => {
+        const cy2 = Math.min(size - 1, Math.max(0, py));
+        const cx2 = Math.min(size - 1, Math.max(0, px));
+        return height[cy2 * size + cx2];
+      };
+      const tl = idx(y - 1, x - 1); const tc = idx(y - 1, x); const tr = idx(y - 1, x + 1);
+      const ml = idx(y,     x - 1);                             const mr = idx(y,     x + 1);
+      const bl = idx(y + 1, x - 1); const bc = idx(y + 1, x); const br2 = idx(y + 1, x + 1);
+      const nx = (tl + 2 * ml + bl) - (tr + 2 * mr + br2);
+      const ny = (tl + 2 * tc + tr) - (bl + 2 * bc + br2);
+      const nz = 1.0;
+      const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+      const base2 = (y * size + x) * 4;
+      img.data[base2]     = Math.round((nx / len * 0.5 + 0.5) * 255);
+      img.data[base2 + 1] = Math.round((ny / len * 0.5 + 0.5) * 255);
+      img.data[base2 + 2] = Math.round((nz / len * 0.5 + 0.5) * 255);
+      img.data[base2 + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return finishBump(canvas, 6);
+}
+
+export function makeBarkNormalTexture(rng: () => number, size = 128): CanvasTexture {
+  const pack = canvas2d(size);
+  if (!pack) return new CanvasTexture(document.createElement("canvas"));
+  const { canvas, ctx } = pack;
+
+  // Build height map: vertical grain lines = bright ridges, horizontal = dark grooves
+  const height = new Float32Array(size * size);
+  // Base noise
+  for (let i = 0; i < size * size; i++) {
+    height[i] = (rng() - 0.5) * 0.1;
+  }
+  // Vertical grain ridges (same rhythm as bark albedo: every ~5px with jitter)
+  for (let x = 0; x < size; x += 5) {
+    const ridge = 0.5 + rng() * 0.5;
+    const width = 1 + rng() * 1.6;
+    for (let y = 0; y < size; y++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const px = x + dx;
+        if (px < 0 || px >= size) continue;
+        const falloff = Math.max(0, 1 - Math.abs(dx) / width);
+        height[y * size + px] += falloff * ridge * 0.6;
+      }
+    }
+  }
+  // Horizontal grooves (same 8 lines as bark albedo)
+  for (let i = 0; i < 8; i++) {
+    const y = Math.floor(rng() * size);
+    const depth = -0.4 - rng() * 0.3;
+    for (let x = 0; x < size; x++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const py = y + dy;
+        if (py < 0 || py >= size) continue;
+        const falloff = 1 - Math.abs(dy);
+        height[py * size + x] += falloff * depth;
+      }
+    }
+  }
+
+  // Sobel kernel to normals
+  const img = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = (py: number, px: number) => {
+        const cy2 = Math.min(size - 1, Math.max(0, py));
+        const cx2 = Math.min(size - 1, Math.max(0, px));
+        return height[cy2 * size + cx2];
+      };
+      const tl = idx(y - 1, x - 1); const tc = idx(y - 1, x); const tr = idx(y - 1, x + 1);
+      const ml = idx(y,     x - 1);                             const mr = idx(y,     x + 1);
+      const bl = idx(y + 1, x - 1); const bc = idx(y + 1, x); const br2 = idx(y + 1, x + 1);
+      const nx = (tl + 2 * ml + bl) - (tr + 2 * mr + br2);
+      const ny = (tl + 2 * tc + tr) - (bl + 2 * bc + br2);
+      const nz = 1.0;
+      const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+      const base2 = (y * size + x) * 4;
+      img.data[base2]     = Math.round((nx / len * 0.5 + 0.5) * 255);
+      img.data[base2 + 1] = Math.round((ny / len * 0.5 + 0.5) * 255);
+      img.data[base2 + 2] = Math.round((nz / len * 0.5 + 0.5) * 255);
+      img.data[base2 + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return finishBump(canvas, 2);
+}
+
 export function makeFoliageAlbedoTexture(base: Color, rng: () => number, size = 256): CanvasTexture {
   const pack = canvas2d(size);
   if (!pack) return new CanvasTexture(document.createElement("canvas"));
@@ -277,13 +412,35 @@ export function makeFoliageAlbedoTexture(base: Color, rng: () => number, size = 
   ctx.fillRect(0, 0, size, size);
   const img = ctx.createImageData(size, size);
   for (let i = 0; i < img.data.length; i += 4) {
-    const n = (rng() - 0.5) * 36;
+    const n = (rng() - 0.5) * 28;
     img.data[i] = Math.min(255, Math.max(0, br + n));
     img.data[i + 1] = Math.min(255, Math.max(0, bg + n * 0.85));
     img.data[i + 2] = Math.min(255, Math.max(0, bb + n * 0.7));
     img.data[i + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
+  for (let i = 0; i < 420; i++) {
+    const t = rng();
+    const r = Math.round(br * (0.72 + t * 0.45));
+    const g = Math.round(bg * (0.78 + t * 0.4));
+    const b = Math.round(bb * (0.7 + t * 0.35));
+    // Blend opacity baked into RGB so canvas stays fully opaque (Three.js premultiplies alpha on upload)
+    const alpha = 0.35 + rng() * 0.45;
+    const rb = Math.round(r * alpha + br * (1 - alpha));
+    const gb2 = Math.round(g * alpha + bg * (1 - alpha));
+    const bb2 = Math.round(b * alpha + bb * (1 - alpha));
+    ctx.fillStyle = `rgb(${rb},${gb2},${bb2})`;
+    ctx.beginPath();
+    ctx.ellipse(rng() * size, rng() * size, 3 + rng() * 7, 1.6 + rng() * 4, rng() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Bake globalAlpha=0.18 highlight blobs into RGB to keep canvas fully opaque
+  ctx.fillStyle = `rgb(${Math.round(Math.min(255, br + 40) * 0.18 + br * 0.82)},${Math.round(Math.min(255, bg + 48) * 0.18 + bg * 0.82)},${Math.round(Math.min(255, bb + 18) * 0.18 + bb * 0.82)})`;
+  for (let i = 0; i < 24; i++) {
+    ctx.beginPath();
+    ctx.arc(rng() * size, rng() * size, 6 + rng() * 14, 0, Math.PI * 2);
+    ctx.fill();
+  }
   return finishAlbedo(canvas, 6);
 }
 
@@ -293,13 +450,32 @@ export function makeBarkAlbedoTexture(rng: () => number, size = 128): CanvasText
   const { canvas, ctx } = pack;
   ctx.fillStyle = "#5a3d2e";
   ctx.fillRect(0, 0, size, size);
-  for (let x = 0; x < size; x += 6) {
-    const shade = 22 + Math.floor(rng() * 18);
-    ctx.strokeStyle = `rgb(${shade},${Math.round(shade * 0.65)},${Math.round(shade * 0.45)})`;
-    ctx.lineWidth = 1 + rng();
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (rng() > 0.86) {
+        const n = 70 + Math.floor(rng() * 50);
+        ctx.fillStyle = `rgb(${n},${Math.round(n * 0.62)},${Math.round(n * 0.42)})`;
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+  for (let x = 0; x < size; x += 5) {
+    const shade = 28 + Math.floor(rng() * 26);
+    ctx.strokeStyle = `rgb(${shade},${Math.round(shade * 0.62)},${Math.round(shade * 0.42)})`;
+    ctx.lineWidth = 1 + rng() * 1.6;
     ctx.beginPath();
     ctx.moveTo(x + rng() * 2, 0);
-    ctx.lineTo(x + rng() * 3, size);
+    ctx.lineTo(x + rng() * 4, size);
+    ctx.stroke();
+  }
+  // Bake globalAlpha=0.35 groove strokes into RGB — avoids premultiplied-alpha black on Three.js upload
+  ctx.strokeStyle = `rgb(${Math.round(0x3a * 0.35 + 0x5a * 0.65)},${Math.round(0x28 * 0.35 + 0x3d * 0.65)},${Math.round(0x1c * 0.35 + 0x2e * 0.65)})`;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 8; i++) {
+    const y = rng() * size;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(size, y + (rng() - 0.5) * 8);
     ctx.stroke();
   }
   return finishAlbedo(canvas, 2);
