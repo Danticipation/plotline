@@ -97,11 +97,12 @@ function mapsForPlant(plantId: string, foliage: Color): PlantMaps {
     return hit;
   }
   if (hit) state.maps.delete(key);
-  const rng = mulberry32(hashId(key));
-  const bark = makeBarkAlbedoTexture(rng);
-  const leaf = makeFoliageAlbedoTexture(foliage, rng);
-  const barkNormal = makeBarkNormalTexture(rng);
-  const foliageNormal = makeFoliageNormalTexture(foliage, rng);
+  // Each texture pair shares one seeded rng so albedo and normal map get the same stream.
+  const seed = hashId(key);
+  const bark = makeBarkAlbedoTexture(mulberry32(seed));
+  const leaf = makeFoliageAlbedoTexture(foliage, mulberry32(seed + 1));
+  const barkNormal = makeBarkNormalTexture(mulberry32(seed));
+  const foliageNormal = makeFoliageNormalTexture(foliage, mulberry32(seed + 1));
   markSharedPreviewTexture(bark);
   markSharedPreviewTexture(leaf);
   markSharedPreviewTexture(barkNormal);
@@ -767,6 +768,9 @@ export function buildPlantMesh(
   leafMat.normalMap = maps.foliageNormal;
   leafMat.normalScale = new Vector2(0.6, 0.6);
   leafMat.userData.plantRole = "leaf";
+  // Store fill values so applyPlantSelection can restore them on deselect
+  leafMat.userData.leafFillEmissive = foliage.clone().multiplyScalar(0.04);
+  leafMat.userData.leafFillIntensity = 0.06;
   const leafShadeMat = overlayMat(foliage.clone().multiplyScalar(0.72), overlay, {
     map: maps.foliage,
     roughness: 0.56,
@@ -777,6 +781,8 @@ export function buildPlantMesh(
     emissiveIntensity: selected ? 0.06 : 0.04,
   });
   leafShadeMat.userData.plantRole = "leaf";
+  leafShadeMat.userData.leafFillEmissive = foliage.clone().multiplyScalar(0.025);
+  leafShadeMat.userData.leafFillIntensity = 0.04;
   const accent =
     archetype === "fruit-tree" || archetype === "edible-bush" || archetype === "vine"
       ? fruitColor(plant)
