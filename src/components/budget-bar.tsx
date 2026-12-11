@@ -1,11 +1,36 @@
 import { estimateLotBudget, formatUsdBand } from "@/lib/budget";
+import { cn } from "@/lib/cn";
 import { usePlot } from "@/lib/store";
+
+function SpendMeter({
+  hasBudget,
+  overBudget,
+  spentMid,
+  cap,
+}: {
+  hasBudget: boolean;
+  overBudget: boolean;
+  spentMid: number;
+  cap: number;
+}) {
+  if (!hasBudget || cap <= 0) return null;
+  const pct = Math.min(100, Math.max(2, (spentMid / cap) * 100));
+  return (
+    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-deep">
+      <div
+        className={cn("h-full rounded-full transition-[width,background-color] duration-300 ease-out", overBudget ? "bg-clay" : "bg-moss")}
+        style={{ width: `${pct}%` }}
+      />
+    </div>
+  );
+}
 
 export function BudgetBar({ compact = false }: { compact?: boolean }) {
   const lot = usePlot((state) => state.lot);
   const flags = { includeInstall: lot.budgetIncludesInstall };
   const estimate = estimateLotBudget(lot, flags);
   const hasBudget = lot.budgetTotalUsd != null && lot.budgetTotalUsd > 0;
+  const spentMid = (estimate.totalLow + estimate.totalHigh) / 2;
 
   const status =
     !hasBudget
@@ -30,13 +55,14 @@ export function BudgetBar({ compact = false }: { compact?: boolean }) {
           Total {formatUsdBand(estimate.totalLow, estimate.totalHigh)}
           {hasBudget && ` / ${formatUsdBand(lot.budgetTotalUsd!, lot.budgetTotalUsd!)}`}
         </p>
+        <SpendMeter hasBudget={hasBudget} overBudget={estimate.overBudget} spentMid={spentMid} cap={lot.budgetTotalUsd ?? 0} />
         {status && <p className="pt-0.5 text-xs text-muted">{status}</p>}
       </div>
     );
   }
 
   return (
-    <section className="rounded-md border border-line p-3">
+    <section className="rounded-lg border border-line p-3 shadow-card">
       <p className="text-xs font-medium tracking-wide text-muted uppercase">Budget estimate</p>
       <p className="pt-1 text-xs text-muted">
         Typical US material{lot.budgetIncludesInstall ? " + install" : ""} bands — not a quote.
@@ -61,6 +87,7 @@ export function BudgetBar({ compact = false }: { compact?: boolean }) {
           </div>
         )}
       </dl>
+      <SpendMeter hasBudget={hasBudget} overBudget={estimate.overBudget} spentMid={spentMid} cap={lot.budgetTotalUsd ?? 0} />
       {status && <p className={`pt-2 text-sm ${estimate.overBudget ? "text-clay" : "text-muted"}`}>{status}</p>}
     </section>
   );
