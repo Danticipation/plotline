@@ -80,6 +80,9 @@ function mapsForPlant(plantId: string, foliage: Color): PlantMaps {
     hit &&
     hit.bark.userData.plantMapGeneration === state.generation &&
     hit.foliage.userData.plantMapGeneration === state.generation &&
+    // HMR guard: pre-normal-map cache entries won't have these fields
+    hit.barkNormal != null &&
+    hit.foliageNormal != null &&
     hit.barkNormal.userData.plantMapGeneration === state.generation &&
     hit.foliageNormal.userData.plantMapGeneration === state.generation &&
     canvasTextureLive(hit.bark) &&
@@ -118,8 +121,9 @@ export function disposePlantMapCache() {
   for (const maps of state.maps.values()) {
     maps.bark.dispose();
     maps.foliage.dispose();
-    maps.barkNormal.dispose();
-    maps.foliageNormal.dispose();
+    // Guard with ?. — HMR can leave pre-normal-map cache entries on globalThis
+    maps.barkNormal?.dispose();
+    maps.foliageNormal?.dispose();
   }
   state.maps.clear();
   disposeBillboardTextures();
