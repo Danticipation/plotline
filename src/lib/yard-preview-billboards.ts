@@ -150,7 +150,9 @@ export function buildBillboardPlantMesh(plant: Plant, opts: OverlayOptions): Gro
 
   const cross = new Mesh(new PlaneGeometry(w * 0.92, h * 0.96), mat);
   cross.position.y = h / 2;
-  cross.rotation.y = Math.PI / 2;
+  // Cross card tracks billboard yaw + 90 so it stays perpendicular.
+  cross.userData.billboardY = true;
+  cross.userData.billboardYOffset = Math.PI / 2;
   cross.castShadow = true;
   cross.receiveShadow = true;
   g.add(cross);
@@ -183,7 +185,8 @@ export function updateBillboardMeshes(plantRoots: Iterable<Object3D>, camera: Ca
       if (!node.userData.billboardY) return;
       node.getWorldPosition(worldPos);
       const cam = camera.position;
-      node.rotation.y = Math.atan2(cam.x - worldPos.x, cam.z - worldPos.z);
+      const offset = (node.userData.billboardYOffset as number | undefined) ?? 0;
+      node.rotation.y = Math.atan2(cam.x - worldPos.x, cam.z - worldPos.z) + offset;
     });
   }
 }
