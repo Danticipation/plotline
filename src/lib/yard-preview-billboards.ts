@@ -1,4 +1,5 @@
 import {
+  CircleGeometry,
   Color,
   DoubleSide,
   Group,
@@ -131,6 +132,9 @@ export function buildBillboardPlantMesh(plant: Plant, opts: OverlayOptions): Gro
     emissiveIntensity: selected ? 0.12 : 0,
   });
   mat.userData.plantRole = "leaf";
+  // No fill glow for photo sprites; write explicit zeros so applyPlantSelection restore reads defined values.
+  mat.userData.leafFillEmissive = new Color(0x000000);
+  mat.userData.leafFillIntensity = 0;
   const img = tex?.image as { width?: number } | undefined;
   const cacheKey = url ?? plant.id;
   if (tex && (!img || !img.width)) {
@@ -143,6 +147,31 @@ export function buildBillboardPlantMesh(plant: Plant, opts: OverlayOptions): Gro
   plane.receiveShadow = true;
   plane.userData.billboardY = true;
   g.add(plane);
+
+  const cross = new Mesh(new PlaneGeometry(w * 0.92, h * 0.96), mat);
+  cross.position.y = h / 2;
+  // Cross card tracks billboard yaw + 90 so it stays perpendicular.
+  cross.userData.billboardY = true;
+  cross.userData.billboardYOffset = Math.PI / 2;
+  cross.castShadow = true;
+  cross.receiveShadow = true;
+  g.add(cross);
+
+  const shadow = new Mesh(
+    new CircleGeometry(w * 0.38, 16),
+    new MeshStandardMaterial({
+      color: 0x1c2418,
+      roughness: 1,
+      transparent: true,
+      opacity: overlay ? 0.1 : 0.2,
+      depthWrite: false,
+    }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.025;
+  shadow.renderOrder = -1;
+  shadow.userData.plantRole = "shadow";
+  g.add(shadow);
   return g;
 }
 
@@ -156,7 +185,8 @@ export function updateBillboardMeshes(plantRoots: Iterable<Object3D>, camera: Ca
       if (!node.userData.billboardY) return;
       node.getWorldPosition(worldPos);
       const cam = camera.position;
-      node.rotation.y = Math.atan2(cam.x - worldPos.x, cam.z - worldPos.z);
+      const offset = (node.userData.billboardYOffset as number | undefined) ?? 0;
+      node.rotation.y = Math.atan2(cam.x - worldPos.x, cam.z - worldPos.z) + offset;
     });
   }
 }
