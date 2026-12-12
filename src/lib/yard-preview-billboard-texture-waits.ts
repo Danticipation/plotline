@@ -22,6 +22,13 @@ export class KeyedMaterialWaits<T> {
     this.byKey.clear();
   }
 
+  /** Apply to pending materials without removing them (e.g. unbind a disposed map mid-fallthrough). */
+  forEach(key: string, apply: (item: T) => void): void {
+    const set = this.byKey.get(key);
+    if (!set) return;
+    for (const item of set) apply(item);
+  }
+
   /** Drop pending materials for a key, optionally clearing state before the load retry. */
   discard(key: string, cleanup?: (item: T) => void): void {
     const set = this.byKey.get(key);

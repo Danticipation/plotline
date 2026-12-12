@@ -2,6 +2,10 @@
 /**
  * Scans public/textures/trees/<slug>/billboard.png and writes folder slugs
  * (plant id, archetype name, or _default) for runtime billboard routing.
+ *
+ * Only directories that contain a real `billboard.png` file are emitted — empty
+ * folders or alternate filenames (e.g. ponderosa-pine.png) are ignored so the
+ * manifest never lists orphan plant-id slugs that 404 at runtime.
  */
 import { readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
