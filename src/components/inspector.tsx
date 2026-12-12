@@ -40,7 +40,7 @@ export function VerdictBar({ onOpen }: { onOpen: () => void }) {
   }
 
   return (
-    <button type="button" onClick={onOpen} className="flex w-full items-start gap-3 border-t border-line bg-paper px-3 py-3 text-left xl:hidden">
+    <button type="button" onClick={onOpen} className="flex w-full items-start gap-3 border-t border-line bg-paper px-3 py-3 text-left transition-colors duration-150 hover:bg-paper-deep/50 xl:hidden">
       {badge && <Badge verdict={badge} />}
       <span className="line-clamp-2 text-sm leading-snug">{text}</span>
     </button>
@@ -64,24 +64,24 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
     const advice = placed ? advisePlaced(placed, lot) : null;
     if (!placed || !plant || !advice) return <p className="p-4 text-sm text-muted">That plant is gone.</p>;
     return (
-      <div className="flex flex-col gap-4 p-4">
-        <div>
+      <div className="flex flex-col gap-3 p-4">
+        <div className="rounded-lg bg-paper-deep/60 p-3">
           <p className="text-xs tracking-wide text-muted uppercase">What it is</p>
-          <h2 className="font-display text-3xl leading-tight">{plant.name}</h2>
+          <h2 className="font-display text-3xl leading-tight tracking-tight">{plant.name}</h2>
           <p className="text-sm text-muted italic">{plant.latin}</p>
           <p className="pt-2 text-sm leading-relaxed">{plant.note}</p>
           <p className="pt-2 text-sm text-muted">
             {KIND_LABEL[plant.kind]} · zones {plant.zoneMin}–{plant.zoneMax} · {sunWord(plant.sun)} · {plant.water} water
           </p>
         </div>
-        <div>
-          <p className="text-xs tracking-wide text-muted uppercase">Size</p>
+        <div className="rounded-lg bg-paper-deep/60 p-3">
+          <p className="text-xs tracking-wide text-muted uppercase">Mature size</p>
           <p className="text-sm tabular-nums">
             {formatFt(plant.heightFt, unit, plant.heightFt < 1 ? 1 : 0)} tall · {formatFt(plant.spreadFt, unit, plant.spreadFt < 1 ? 1 : 0)} across
           </p>
           <p className="text-sm text-muted">Drawn at mature spread, to scale. Not a nursery pot.</p>
         </div>
-        <div>
+        <div className="rounded-lg bg-paper-deep/60 p-3">
           <p className="text-xs tracking-wide text-muted uppercase">Should it go here</p>
           <div className="flex items-center gap-2 pt-1">
             <Badge verdict={advice.verdict} />
@@ -168,7 +168,7 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
       <BudgetBar />
       <div>
         <p className="text-xs tracking-wide text-muted uppercase">This lot</p>
-        <h2 className="font-display text-3xl leading-tight">{lot.name}</h2>
+        <h2 className="font-display text-3xl leading-tight tracking-tight">{lot.name}</h2>
         <p className="pt-1 text-sm text-muted">
           {place?.name} · zone {zone} · {lot.soil} soil
         </p>

@@ -85,15 +85,15 @@ export function LensView({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-paper">
-      <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
+      <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2.5">
         <div className="min-w-0 flex-1">
-          <p className="font-display text-2xl leading-none">From the south edge</p>
-          <p className="text-xs text-muted">Drag empty ground to look around. Scroll or pinch to zoom. Drag a plant to move it.</p>
+          <p className="font-display text-2xl leading-none tracking-tight">From the south edge</p>
+          <p className="text-xs text-muted">Drag empty ground to look around. Scroll or pinch to zoom. Drag a plant to move it. The figure is six feet tall.</p>
         </div>
-        <button type="button" onClick={toggleCamera} className="h-11 shrink-0 rounded-md border border-line px-3 text-sm">
+        <button type="button" onClick={toggleCamera} className="h-11 shrink-0 rounded-md border border-line px-3 text-sm transition-[border-color,transform] duration-150 ease-out hover:border-ink active:scale-[0.96]">
           {camera === "on" ? "Close camera" : "Camera"}
         </button>
-        <button type="button" aria-label="Close view" onClick={onClose} className="inline-flex size-11 items-center justify-center rounded-md border border-line">
+        <button type="button" aria-label="Close view" onClick={onClose} className="inline-flex size-11 items-center justify-center rounded-md border border-line transition-[border-color,transform] duration-150 ease-out hover:border-ink active:scale-[0.96]">
           <X className="size-4" />
         </button>
       </div>

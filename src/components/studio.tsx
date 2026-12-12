@@ -59,8 +59,9 @@ export function StudioGate() {
   }, []);
   if (!hydrated) {
     return (
-      <main className="flex h-dvh items-center justify-center bg-paper text-ink">
-        <p className="text-sm text-muted">Loading the lot…</p>
+      <main className="flex h-dvh flex-col items-center justify-center bg-paper text-ink">
+        <p className="font-display text-2xl">Plotline</p>
+        <p className="pt-2 text-sm text-muted">Loading the lot…</p>
       </main>
     );
   }
@@ -152,22 +153,22 @@ function Planner() {
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden bg-paper text-ink">
-      <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
+      <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2.5">
         <div className="min-w-0 flex-1">
-          <p className="font-display text-2xl leading-none">Plotline</p>
+          <p className="font-display text-2xl leading-none tracking-tight">Plotline</p>
           <p className="truncate text-xs text-muted">
             Zone {zone} · {place?.name} · {lot.name}
           </p>
         </div>
-        <button type="button" aria-label="Lot settings" onClick={() => setLotOpen(true)} className="inline-flex h-11 items-center gap-2 rounded-md border border-line px-3 text-sm">
+        <button type="button" aria-label="Lot settings" onClick={() => setLotOpen(true)} className="inline-flex h-11 items-center gap-2 rounded-md border border-line px-3 text-sm transition-[border-color,transform] duration-150 ease-out hover:border-ink active:scale-[0.96]">
           <Ruler className="size-4" />
           <span className="hidden sm:inline">Lot</span>
         </button>
-        <button type="button" aria-label="Stand in the lot" onClick={() => setLens(true)} className="inline-flex h-11 items-center gap-2 rounded-md border border-line px-3 text-sm">
+        <button type="button" aria-label="Stand in the lot" onClick={() => setLens(true)} className="inline-flex h-11 items-center gap-2 rounded-md border border-line px-3 text-sm transition-[border-color,transform] duration-150 ease-out hover:border-ink active:scale-[0.96]">
           <Camera className="size-4" />
           <span className="hidden sm:inline">View</span>
         </button>
-        <button type="button" aria-label="Ask Plotline" onClick={() => setAsk(true)} className="inline-flex h-11 items-center gap-2 rounded-md bg-moss px-3 text-sm text-paper">
+        <button type="button" aria-label="Ask Plotline" onClick={() => setAsk(true)} className="inline-flex h-11 items-center gap-2 rounded-md bg-moss px-3 text-sm text-paper transition-[background-color,transform] duration-150 ease-out hover:bg-moss-deep active:scale-[0.96]">
           <Sparkles className="size-4" />
           <span className="hidden sm:inline">Ask</span>
         </button>
@@ -186,7 +187,7 @@ function Planner() {
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <PlantRail lifting={lifting} onPlantPointerDown={onPlantPointerDown} />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col max-md:order-1 md:order-2">
-          <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-2 py-2">
+          <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-line bg-paper-deep/40 px-2 py-2">
             {TOOLS.map((item) => {
               const Icon = item.icon;
               const on = tool === item.id;
@@ -196,7 +197,7 @@ function Planner() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setTool(item.id)}
-                  className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-md px-3 text-sm ${on ? "bg-ink text-paper" : "text-ink"}`}
+                  className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-md px-3 text-sm transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.96] ${on ? "bg-ink text-paper shadow-card" : "text-ink hover:bg-paper"}`}
                 >
                   <Icon className="size-4" />
                   {item.label}

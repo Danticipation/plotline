@@ -1,5 +1,6 @@
 import { adviseAt } from "@/lib/advice";
 import { FT_PER_M } from "@/lib/format";
+import { plantArchetype, type PlantArchetype } from "@/lib/plant-archetypes";
 import { getPlant, type Plant } from "@/lib/plants";
 import { isBuildingKind, type Lot, PlantKind, Selection, Spot, SpotKind, Unit, Verdict } from "@/lib/types";
 
@@ -132,9 +133,21 @@ function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors:
       ctx.lineTo(a.sx + w / 2, ridgeY);
       ctx.lineTo(a.sx + w * 0.92, ridgeY + h * 0.08);
       ctx.stroke();
+      ctx.fillStyle = `${colors.ink}28`;
+      const winW = Math.max(6, w * 0.1);
+      const winH = Math.max(5, h * 0.12);
+      ctx.fillRect(a.sx + w * 0.18, a.sy + h * 0.48, winW, winH);
+      ctx.fillRect(a.sx + w * 0.7, a.sy + h * 0.48, winW, winH);
+      ctx.fillStyle = `${colors.ink}44`;
+      ctx.fillRect(a.sx + w * 0.44, a.sy + h * 0.58, Math.max(7, w * 0.12), Math.max(10, h * 0.28));
     } else if (spot.kind === "shop") {
       ctx.fillStyle = `${colors.ink}66`;
       ctx.fillRect(a.sx + w * 0.12, a.sy + h * 0.12, w * 0.76, h * 0.1);
+      ctx.fillStyle = `${colors.ink}40`;
+      ctx.fillRect(a.sx + w * 0.22, a.sy + h * 0.42, w * 0.56, h * 0.42);
+    } else if (spot.kind === "shed") {
+      ctx.fillStyle = `${colors.ink}33`;
+      ctx.fillRect(a.sx + w * 0.38, a.sy + h * 0.52, w * 0.24, h * 0.32);
     }
     ctx.globalAlpha = 1;
   } else if (spot.kind === "driveway") {
@@ -226,16 +239,16 @@ function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors:
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
   } else if (spot.kind === "water") {
-    ctx.globalAlpha = 0.18;
-    ctx.fillStyle = colors.mossDeep;
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = `${colors.mossDeep}99`;
     ctx.fillRect(a.sx, a.sy, w, h);
-    ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = colors.mossDeep;
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = colors.ink;
     ctx.lineWidth = 1;
-    for (let y = 6; y < h; y += 7) {
+    for (let y = 6; y < h; y += 8) {
       ctx.beginPath();
-      ctx.moveTo(a.sx + 4, a.sy + y);
-      ctx.lineTo(a.sx + w - 4, a.sy + y);
+      ctx.moveTo(a.sx + 4, a.sy + y + Math.sin(y) * 1.2);
+      ctx.bezierCurveTo(a.sx + w * 0.35, a.sy + y - 2, a.sx + w * 0.65, a.sy + y + 2, a.sx + w - 4, a.sy + y);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -312,6 +325,50 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
+function canopyOutline(ctx: CanvasRenderingContext2D, archetype: PlantArchetype, r: number) {
+  ctx.beginPath();
+  if (archetype === "columnar-cypress") {
+    ctx.ellipse(0, 0, r * 0.42, r, 0, 0, Math.PI * 2);
+    return;
+  }
+  if (archetype === "upright-pine" || archetype === "spreading-cedar") {
+    const lobes = archetype === "upright-pine" ? 10 : 8;
+    for (let i = 0; i <= lobes; i++) {
+      const a = (i / lobes) * Math.PI * 2 - Math.PI / 2;
+      const rr = r * (i % 2 === 0 ? 1 : 0.74);
+      const x = Math.cos(a) * rr;
+      const y = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    return;
+  }
+  if (archetype === "lace-maple" || archetype === "open-canopy" || archetype === "ornamental-flower") {
+    const lobes = 7;
+    for (let i = 0; i <= lobes; i++) {
+      const a = (i / lobes) * Math.PI * 2;
+      const rr = r * (0.78 + (i % 2) * 0.22);
+      const x = Math.cos(a) * rr;
+      const y = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.quadraticCurveTo(Math.cos(a - Math.PI / lobes) * r * 0.7, Math.sin(a - Math.PI / lobes) * r * 0.7, x, y);
+    }
+    ctx.closePath();
+    return;
+  }
+  if (archetype === "clipped-hedge") {
+    const s = r * 0.92;
+    roundRect(ctx, -s, -s, s * 2, s * 2, s * 0.28);
+    return;
+  }
+  if (archetype === "ornamental-grass" || archetype === "groundcover") {
+    ctx.ellipse(0, 0, r, r * 0.72, 0, 0, Math.PI * 2);
+    return;
+  }
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+}
+
 function drawPlant(
   ctx: CanvasRenderingContext2D,
   view: View,
@@ -324,23 +381,23 @@ function drawPlant(
 ) {
   const c = worldToScreen(view, x, y);
   const r = Math.max(3, (plant.spreadFt / 2) * view.ppm);
+  const archetype = plantArchetype(plant);
   ctx.save();
   ctx.translate(c.sx, c.sy);
   const canopy = ctx.createRadialGradient(-r * 0.15, -r * 0.2, r * 0.08, 0, 0, r);
-  canopy.addColorStop(0, `${colors.moss}66`);
-  canopy.addColorStop(0.55, `${colors.moss}33`);
-  canopy.addColorStop(1, `${colors.mossDeep}22`);
+  canopy.addColorStop(0, `${colors.moss}70`);
+  canopy.addColorStop(0.55, `${colors.moss}38`);
+  canopy.addColorStop(1, `${colors.mossDeep}24`);
   ctx.fillStyle = canopy;
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  canopyOutline(ctx, archetype, r);
   ctx.fill();
-  ctx.strokeStyle = `${colors.mossDeep}88`;
-  ctx.lineWidth = selected ? 1.75 : 1.1;
+  ctx.strokeStyle = `${colors.mossDeep}99`;
+  ctx.lineWidth = selected ? 1.75 : 1.15;
   ctx.stroke();
   ctx.fillStyle = colors.mossDeep;
   ctx.globalAlpha = 0.55;
   ctx.beginPath();
-  ctx.arc(0, 0, Math.max(2.5, r * 0.12), 0, Math.PI * 2);
+  ctx.arc(0, 0, Math.max(2.5, r * 0.1), 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 0.85;
   ctx.strokeStyle = `${colors.ink}bb`;
@@ -518,7 +575,7 @@ export function drawPlan(ctx: CanvasRenderingContext2D, model: DrawModel) {
     const cy = (origin.sy + far.sy) / 2;
     ctx.fillText("Drag a plant onto the lot", cx, cy);
     ctx.font = "400 12px Outfit, sans-serif";
-    ctx.fillText("Circles are mature spread, to scale", cx, cy + 18);
+    ctx.fillText("Marks are mature spread, to scale", cx, cy + 18);
   }
 
   return view;

@@ -70,10 +70,10 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/40 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="ask-title">
-      <div className="max-h-5/6 w-full overflow-y-auto border border-line bg-paper p-5 sm:max-w-lg sm:rounded-lg">
+      <div className="max-h-5/6 w-full overflow-y-auto border border-line bg-paper p-5 shadow-card sm:max-w-lg sm:rounded-xl sm:p-6">
         <div className="flex items-start gap-3">
-          <h2 id="ask-title" className="font-display text-3xl leading-none">Ask Plotline</h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="ml-auto inline-flex size-11 items-center justify-center rounded-md border border-line">
+          <h2 id="ask-title" className="font-display text-3xl leading-none tracking-tight">Ask Plotline</h2>
+          <button type="button" aria-label="Close" onClick={onClose} className="ml-auto inline-flex size-11 items-center justify-center rounded-md border border-line transition-[border-color,transform] duration-150 ease-out hover:border-ink active:scale-[0.96]">
             <X className="size-4" />
           </button>
         </div>

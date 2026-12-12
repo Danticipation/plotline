@@ -40,14 +40,14 @@ export function PlantRail({
       )}
     >
       <div className="flex items-center gap-2 px-3 pt-3">
-        <h2 className="font-display text-xl leading-none">{lifting ? "Pull out" : "Plants"}</h2>
+        <h2 className="font-display text-xl leading-none tracking-tight">{lifting ? "Pull out" : "Plants"}</h2>
         <button
           type="button"
           aria-pressed={fitsOnly}
           onClick={() => setFitsOnly((value) => !value)}
           className={cn(
-            "ml-auto h-10 rounded-md px-3 text-sm",
-            fitsOnly ? "bg-moss text-paper" : "border border-line text-ink",
+            "ml-auto h-10 rounded-md px-3 text-sm transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.96]",
+            fitsOnly ? "bg-moss text-paper" : "border border-line text-ink hover:border-ink",
           )}
         >
           Fits here
@@ -62,7 +62,7 @@ export function PlantRail({
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search"
           aria-label="Search plants"
-          className="h-10 w-28 shrink-0 rounded-md border border-line bg-paper px-3 text-sm text-ink outline-none focus:border-moss"
+          className="h-10 w-28 shrink-0 rounded-md border border-line bg-paper px-3 text-sm text-ink outline-none transition-[border-color] duration-150 focus:border-moss"
         />
         {FILTERS.map((item) => (
           <button
@@ -71,8 +71,8 @@ export function PlantRail({
             aria-pressed={filter === item.id}
             onClick={() => setFilter(item.id)}
             className={cn(
-              "h-10 shrink-0 rounded-md px-3 text-sm",
-              filter === item.id ? "bg-ink text-paper" : "text-muted",
+              "h-10 shrink-0 rounded-md px-3 text-sm transition-[background-color,color] duration-150 ease-out",
+              filter === item.id ? "bg-ink text-paper" : "text-muted hover:text-ink",
             )}
           >
             {item.label}
@@ -93,7 +93,7 @@ export function PlantRail({
             key={plant.id}
             type="button"
             onPointerDown={(event) => onPlantPointerDown(event, plant.id)}
-            className="flex w-40 shrink-0 items-center gap-2 rounded-md border border-line bg-paper p-2 text-left md:w-auto"
+            className="flex w-40 shrink-0 items-center gap-2 rounded-lg border border-line bg-paper p-2 text-left shadow-card transition-[box-shadow,border-color,transform] duration-150 ease-out hover:border-ink/40 hover:shadow-card-hover active:scale-[0.99] md:w-auto"
           >
             <PlantMark kind={plant.kind} />
             <span className="min-w-0">

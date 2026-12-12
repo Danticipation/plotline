@@ -3,3 +3,15 @@ node_modules/
 .github_repo
 .env
 .env.*
+
+# TanStack Router generated snapshots
+.tanstack/tmp/
+
+# Local LLM config (not part of this app)
+Modelfile
+data/Modelfile
+
+# Archetype billboard PNGs (not committed until billboard spec supports archetype routing)
+public/textures/trees/*/billboard.png
+!public/textures/trees/japanese-maple/billboard.png
+
