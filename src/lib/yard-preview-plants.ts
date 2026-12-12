@@ -763,6 +763,8 @@ export function buildPlantMesh(
   leafMat.normalMap = maps.foliageNormal;
   leafMat.normalScale = new Vector2(0.6, 0.6);
   leafMat.userData.plantRole = "leaf";
+  leafMat.userData.leafFillEmissive = foliage.clone().multiplyScalar(0.04);
+  leafMat.userData.leafFillIntensity = 0.06;
   const leafShadeMat = overlayMat(foliage.clone().multiplyScalar(0.72), overlay, {
     map: maps.foliage,
     roughness: 0.56,
@@ -773,6 +775,8 @@ export function buildPlantMesh(
     emissiveIntensity: selected ? 0.06 : 0.04,
   });
   leafShadeMat.userData.plantRole = "leaf";
+  leafShadeMat.userData.leafFillEmissive = foliage.clone().multiplyScalar(0.025);
+  leafShadeMat.userData.leafFillIntensity = 0.04;
   const accent =
     archetype === "fruit-tree" || archetype === "edible-bush" || archetype === "vine"
       ? fruitColor(plant)
