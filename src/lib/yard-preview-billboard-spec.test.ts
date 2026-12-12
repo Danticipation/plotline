@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import {
   BILLBOARD_TEXTURE_PATH_OVERRIDES,
   billboardPlantIds,
   plantUsesBillboard,
   resolveBillboardTextureUrl,
+  resolveBillboardTextureUrlCandidates,
 } from "./yard-preview-billboard-spec.ts";
+import { BILLBOARD_TEXTURE_SLUGS } from "./yard-preview-billboard-manifest.generated.ts";
 import {
   BillboardTextureCache,
   markBillboardTextureShared,
@@ -15,7 +20,17 @@ import { KeyedMaterialWaits } from "./yard-preview-billboard-texture-waits.ts";
 import { plantArchetype } from "./plant-archetypes.ts";
 import { PLANTS } from "./plants.generated.ts";
 
+const treesRoot = join(dirname(fileURLToPath(import.meta.url)), "../../public/textures/trees");
+
 describe("yard-preview billboard spec", () => {
+  it("every BILLBOARD_TEXTURE_SLUGS entry has a committed billboard.png", () => {
+    assert.ok(BILLBOARD_TEXTURE_SLUGS.size > 0);
+    for (const slug of BILLBOARD_TEXTURE_SLUGS) {
+      const png = join(treesRoot, slug, "billboard.png");
+      assert.equal(existsSync(png), true, `orphan manifest slug missing PNG: ${slug}`);
+    }
+  });
+
   it("uses billboard only for tree-like plants with committed art", () => {
     const japanese = PLANTS.find((p) => p.id === "japanese-maple");
     const vine = PLANTS.find((p) => p.id === "vine-maple");
@@ -24,18 +39,20 @@ describe("yard-preview billboard spec", () => {
     assert.equal(plantUsesBillboard(japanese), true);
     assert.equal(plantUsesBillboard(vine), false);
     assert.equal(plantUsesBillboard(ponderosa), false);
-    assert.deepEqual(billboardPlantIds(PLANTS), ["japanese-maple"]);
+    assert.deepEqual(billboardPlantIds(PLANTS).sort(), ["japanese-maple", "saucer-magnolia"]);
   });
 
-  it("saucer-magnolia needs a synced manifest slug (plant id or round-magnolia archetype)", () => {
+  it("saucer-magnolia uses its committed plant-id billboard.png", () => {
     const saucer = PLANTS.find((p) => p.id === "saucer-magnolia");
     assert.ok(saucer);
     assert.equal(plantArchetype(saucer), "round-magnolia");
     assert.equal(saucer.heightFt, 20);
     assert.equal(saucer.spreadFt, 20);
-    // No PNG committed on main → manifest omits slug → procedural mesh in View.
-    assert.equal(resolveBillboardTextureUrl(saucer), null);
-    assert.equal(plantUsesBillboard(saucer), false);
+    assert.equal(
+      resolveBillboardTextureUrl(saucer),
+      "/textures/trees/saucer-magnolia/billboard.png",
+    );
+    assert.equal(plantUsesBillboard(saucer), true);
   });
 
   it("maps japanese-maple to a public texture path via override", () => {
@@ -49,6 +66,24 @@ describe("yard-preview billboard spec", () => {
       BILLBOARD_TEXTURE_PATH_OVERRIDES["japanese-maple"],
       "/textures/trees/japanese-maple/billboard.png",
     );
+  });
+
+  it("candidate list falls through plant id → archetype → _default", () => {
+    const leyland = PLANTS.find((p) => p.id === "leyland-cypress");
+    assert.ok(leyland);
+    assert.equal(plantArchetype(leyland), "spreading-cedar");
+    // No plant-id / archetype PNG on main → empty candidates → procedural mesh.
+    assert.deepEqual(resolveBillboardTextureUrlCandidates(leyland), []);
+    assert.equal(resolveBillboardTextureUrl(leyland), null);
+    assert.equal(plantUsesBillboard(leyland), false);
+
+    // Historic bug: orphan plant-id slug in the Set without a PNG. Resolution
+    // still lists archetype next so the loader can fall through on 404.
+    const orphanSlugs = new Set(["leyland-cypress", "spreading-cedar"]);
+    assert.deepEqual(resolveBillboardTextureUrlCandidates(leyland, orphanSlugs, {}), [
+      "/textures/trees/leyland-cypress/billboard.png",
+      "/textures/trees/spreading-cedar/billboard.png",
+    ]);
   });
 
   it("resolves async texture waits per texture URL (shared across species)", () => {

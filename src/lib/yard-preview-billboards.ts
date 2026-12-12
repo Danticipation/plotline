@@ -14,7 +14,7 @@ import {
   type Object3D,
 } from "@/lib/three";
 import type { Plant } from "@/lib/plants";
-import { resolveBillboardTextureUrl } from "@/lib/yard-preview-billboard-spec";
+import { resolveBillboardTextureUrlCandidates } from "@/lib/yard-preview-billboard-spec";
 import { BillboardTextureCache, markBillboardTextureShared } from "@/lib/yard-preview-billboard-texture-cache";
 import { KeyedMaterialWaits } from "@/lib/yard-preview-billboard-texture-waits";
 import { singletonState } from "@/lib/yard-preview-texture-singleton";
@@ -26,13 +26,30 @@ export {
   billboardPlantIds,
   plantUsesBillboard,
   resolveBillboardTextureUrl,
+  resolveBillboardTextureUrlCandidates,
 } from "@/lib/yard-preview-billboard-spec";
 
 type Palette = { moss: string };
 
+type UrlLoadSubscriber = {
+  waitKey: string;
+  /** Advance this plant's candidate chain after the shared URL fails. */
+  onFail: () => void;
+};
+
+type InFlightUrlLoad = {
+  tex: Texture;
+  epoch: number;
+  subscribers: UrlLoadSubscriber[];
+};
+
 type BillboardRuntime = {
   loader: TextureLoader;
+  /** Decoded (or in-flight) textures keyed by public URL. */
   textureCache: BillboardTextureCache<Texture>;
+  /** In-flight URL loads so plant-id → archetype fallthrough shares one request. */
+  inFlightByUrl: Map<string, InFlightUrlLoad>;
+  /** Materials waiting keyed by plant id (survives plant-id → archetype fallthrough). */
   materialsWaitingForTexture: KeyedMaterialWaits<MeshStandardMaterial>;
 };
 
@@ -42,59 +59,120 @@ function billboardRuntime(): BillboardRuntime {
   return singletonState(BILLBOARD_RUNTIME_KEY, () => ({
     loader: new TextureLoader(),
     textureCache: new BillboardTextureCache<Texture>(),
+    inFlightByUrl: new Map(),
     materialsWaitingForTexture: new KeyedMaterialWaits<MeshStandardMaterial>(),
   }));
 }
 
-function applyLoadedTexture(cacheKey: string, tex: Texture, epoch: number) {
-  const { textureCache, materialsWaitingForTexture } = billboardRuntime();
-  if (!textureCache.shouldAcceptLoad(epoch, cacheKey, tex)) return;
-  tex.colorSpace = SRGBColorSpace;
-  markBillboardTextureShared(tex);
-  materialsWaitingForTexture.resolve(cacheKey, (mat) => {
+function bindTextureToWaiters(waitKey: string, tex: Texture) {
+  const { materialsWaitingForTexture } = billboardRuntime();
+  materialsWaitingForTexture.resolve(waitKey, (mat) => {
     mat.map = tex;
     mat.needsUpdate = true;
   });
 }
 
-function failBillboardLoad(cacheKey: string, tex: Texture, epoch: number) {
-  const { textureCache, materialsWaitingForTexture } = billboardRuntime();
-  if (!textureCache.shouldAcceptLoad(epoch, cacheKey, tex)) return;
-  textureCache.delete(cacheKey);
-  materialsWaitingForTexture.discard(cacheKey, (mat) => {
-    if (mat.map === tex) mat.map = null;
-    mat.needsUpdate = true;
-  });
-  tex.dispose();
+function isDecoded(tex: Texture): boolean {
+  const img = tex.image as { width?: number } | undefined;
+  return Boolean(img?.width);
 }
 
-function textureForUrl(cacheKey: string, url: string): Texture | null {
-  const { loader, textureCache } = billboardRuntime();
-  const hit = textureCache.get(cacheKey);
-  // TextureLoader returns before decode; multiple same-species billboards share one in-flight entry.
-  if (hit) return hit;
+/**
+ * Load one public URL, sharing in-flight requests. `onFail` runs for every
+ * subscriber when the shared request errors (so each plant can try its next candidate).
+ */
+function loadBillboardUrl(url: string, subscriber: UrlLoadSubscriber): Texture {
+  const { loader, textureCache, inFlightByUrl } = billboardRuntime();
+
+  const cached = textureCache.get(url);
+  if (cached && isDecoded(cached)) {
+    bindTextureToWaiters(subscriber.waitKey, cached);
+    return cached;
+  }
+
+  const existing = inFlightByUrl.get(url);
+  if (existing) {
+    existing.subscribers.push(subscriber);
+    return existing.tex;
+  }
+
   const epoch = textureCache.beginLoadEpoch();
+  const subscribers: UrlLoadSubscriber[] = [subscriber];
   const tex = loader.load(
     url,
-    (loaded) => applyLoadedTexture(cacheKey, loaded, epoch),
+    (loaded) => {
+      const flight = inFlightByUrl.get(url);
+      inFlightByUrl.delete(url);
+      if (!textureCache.shouldAcceptLoad(epoch, url, tex)) return;
+      loaded.colorSpace = SRGBColorSpace;
+      markBillboardTextureShared(loaded);
+      for (const sub of flight?.subscribers ?? subscribers) {
+        bindTextureToWaiters(sub.waitKey, loaded);
+      }
+    },
     undefined,
-    () => failBillboardLoad(cacheKey, tex, epoch),
+    () => {
+      const flight = inFlightByUrl.get(url);
+      inFlightByUrl.delete(url);
+      if (!textureCache.shouldAcceptLoad(epoch, url, tex)) return;
+      textureCache.delete(url);
+      tex.dispose();
+      for (const sub of flight?.subscribers ?? subscribers) {
+        sub.onFail();
+      }
+    },
   );
-  textureCache.set(cacheKey, tex);
+  textureCache.set(url, tex);
+  inFlightByUrl.set(url, { tex, epoch, subscribers });
   return tex;
 }
 
-function textureForPlant(plant: Plant): Texture | null {
-  const url = resolveBillboardTextureUrl(plant);
-  if (!url) return null;
-  return textureForUrl(url, url);
+/**
+ * Try candidate URLs in order. Materials wait on `waitKey` (plant id) so a
+ * plant-id 404 can still paint them when an archetype / _default PNG loads.
+ */
+function textureForUrlChain(
+  waitKey: string,
+  urls: readonly string[],
+  onExhausted: () => void,
+): Texture | null {
+  if (urls.length === 0) {
+    onExhausted();
+    return null;
+  }
+
+  const tryAt = (index: number): Texture | null => {
+    if (index >= urls.length) {
+      onExhausted();
+      return null;
+    }
+    const url = urls[index]!;
+    return loadBillboardUrl(url, {
+      waitKey,
+      onFail: () => {
+        tryAt(index + 1);
+      },
+    });
+  };
+
+  return tryAt(0);
+}
+
+function textureForPlant(plant: Plant, onExhausted: () => void): Texture | null {
+  const urls = resolveBillboardTextureUrlCandidates(plant);
+  if (urls.length === 0) {
+    onExhausted();
+    return null;
+  }
+  return textureForUrlChain(plant.id, urls, onExhausted);
 }
 
 export function disposeBillboardTextures() {
-  const { textureCache, materialsWaitingForTexture } = billboardRuntime();
+  const { textureCache, materialsWaitingForTexture, inFlightByUrl } = billboardRuntime();
   const toDispose = textureCache.values();
   textureCache.invalidate();
   materialsWaitingForTexture.clear();
+  inFlightByUrl.clear();
   for (const tex of toDispose) {
     tex.dispose();
   }
@@ -106,18 +184,52 @@ type OverlayOptions = {
   palette: Palette;
 };
 
+export type BillboardMeshOptions = OverlayOptions & {
+  /** Built when every candidate texture URL fails — replaces empty billboard planes. */
+  buildFallback?: () => Group;
+};
+
+function replaceGroupContents(target: Group, source: Group) {
+  while (target.children.length > 0) {
+    target.remove(target.children[0]!);
+  }
+  while (source.children.length > 0) {
+    target.add(source.children[0]!);
+  }
+  for (const key of Object.keys(source.userData)) {
+    target.userData[key] = source.userData[key];
+  }
+}
+
 /**
  * Camera-facing tree sprite: width = spreadFt, height = heightFt, base on y=0.
  * Meshes use userData.billboardY for per-frame Y rotation toward the camera.
  */
-export function buildBillboardPlantMesh(plant: Plant, opts: OverlayOptions): Group {
-  const { overlay, selected, palette } = opts;
+export function buildBillboardPlantMesh(plant: Plant, opts: BillboardMeshOptions): Group {
+  const { overlay, selected, palette, buildFallback } = opts;
   const g = new Group();
   const h = plant.heightFt;
   const w = plant.spreadFt;
+  let settled = false;
 
-  const url = resolveBillboardTextureUrl(plant);
-  const tex = textureForPlant(plant);
+  const settleExhausted = () => {
+    if (settled) return;
+    settled = true;
+    billboardRuntime().materialsWaitingForTexture.discard(plant.id, (mat) => {
+      mat.map = null;
+      mat.needsUpdate = true;
+    });
+    if (buildFallback) {
+      replaceGroupContents(g, buildFallback());
+      return;
+    }
+    // No procedural fallback wired — hide empty sprite planes rather than leave ghosts.
+    for (const child of g.children) {
+      if (child.userData.billboardY) child.visible = false;
+    }
+  };
+
+  const tex = textureForPlant(plant, settleExhausted);
   const mat = new MeshStandardMaterial({
     color: new Color(0xffffff),
     map: tex ?? undefined,
@@ -135,10 +247,8 @@ export function buildBillboardPlantMesh(plant: Plant, opts: OverlayOptions): Gro
   // No fill glow for photo sprites; write explicit zeros so applyPlantSelection restore reads defined values.
   mat.userData.leafFillEmissive = new Color(0x000000);
   mat.userData.leafFillIntensity = 0;
-  const img = tex?.image as { width?: number } | undefined;
-  const cacheKey = url ?? plant.id;
-  if (tex && (!img || !img.width)) {
-    billboardRuntime().materialsWaitingForTexture.add(cacheKey, mat);
+  if (tex && !isDecoded(tex)) {
+    billboardRuntime().materialsWaitingForTexture.add(plant.id, mat);
   }
 
   const plane = new Mesh(new PlaneGeometry(w, h), mat);
