@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * Generates billboard PNGs (256├ù512, PNG+alpha) for every tree archetype
  * that does not yet have one. Uses raw PNG encoding (no external deps).
@@ -481,22 +481,6 @@ function drawRoundMagnolia(px, py) {
   return { r: clamp(gr,0,255), g: clamp(gg,0,255), b: clamp(gb,0,255), a: alpha };
 }
 
-function drawUprightPine(px, py) {
-  // Tall pointed conical pine, blue-green layered boughs (ponderosa-pine archetype)
-  const PINE_GREEN = { r0:0x2e, g0:0x60, b0:0x48, r1:0x0e, g1:0x2c, b1:0x20 };
-  const nx = (px - W / 2) / (W * 0.46);
-  const ny = 1 - py / (H * 0.97);
-  if (ny < 0) return { r:0,g:0,b:0,a:0 };
-  if (ny < 0.05) {
-    return trunkAlpha(px, py, W * 0.045, H * 0.97, H * 0.93) ? trunkPixel(px, py) : { r:0,g:0,b:0,a:0 };
-  }
-  const cy = (ny - 0.05) / 0.95;
-  const coneW = 0.30 * (1 - cy) + 0.015;
-  const droop = 0.04 * Math.sin(cy * 14) * (1 - cy * 0.6);
-  const edgeDist = coneW + droop - Math.abs(nx);
-  return shadedGreen(PINE_GREEN, edgeDist, px, py);
-}
-
 // ---------------------------------------------------------------------------
 // Archetype table
 // ---------------------------------------------------------------------------
@@ -517,9 +501,6 @@ const ARCHETYPES = [
   { slug: "edible-bush",        fn: drawEdibleBush },
   { slug: "vine",               fn: drawVine },
   { slug: "round-magnolia",     fn: drawRoundMagnolia },
-  // Plant-id entries for species whose archetype PNGs already exist
-  { slug: "leyland-cypress",    fn: drawSpreadingCedar },
-  { slug: "ponderosa-pine",     fn: drawUprightPine },
 ];
 
 const force = process.argv.includes("--force");
@@ -533,4 +514,3 @@ for (const { slug, fn } of ARCHETYPES) {
   writePng(pixels, outPath);
 }
 console.log("Done ΓÇö generated", ARCHETYPES.length, "billboards.");
-

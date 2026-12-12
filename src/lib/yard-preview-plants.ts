@@ -728,15 +728,13 @@ function buildArchetype(archetype: PlantArchetype, ctx: BuildCtx) {
   }
 }
 
-export function buildPlantMesh(
+/** Procedural (non-billboard) mesh — also used when billboard PNG candidates all fail. */
+export function buildProceduralPlantMesh(
   plant: Plant,
   palette: PreviewPalette,
   overlay: boolean,
   selected: boolean,
 ): Group {
-  if (plantUsesBillboard(plant)) {
-    return buildBillboardPlantMesh(plant, { overlay, selected, palette });
-  }
   const g = new Group();
   const h = plant.heightFt;
   const radius = plant.spreadFt / 2;
@@ -808,4 +806,21 @@ export function buildPlantMesh(
   buildArchetype(archetype, ctx);
   g.rotation.y = (hashId(plant.id) / 4294967296) * Math.PI * 2;
   return g;
+}
+
+export function buildPlantMesh(
+  plant: Plant,
+  palette: PreviewPalette,
+  overlay: boolean,
+  selected: boolean,
+): Group {
+  if (plantUsesBillboard(plant)) {
+    return buildBillboardPlantMesh(plant, {
+      overlay,
+      selected,
+      palette,
+      buildFallback: () => buildProceduralPlantMesh(plant, palette, overlay, selected),
+    });
+  }
+  return buildProceduralPlantMesh(plant, palette, overlay, selected);
 }
