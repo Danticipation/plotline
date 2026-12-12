@@ -116,8 +116,21 @@ function loadBillboardUrl(url: string, subscriber: UrlLoadSubscriber): Texture {
       inFlightByUrl.delete(url);
       if (!textureCache.shouldAcceptLoad(epoch, url, tex)) return;
       textureCache.delete(url);
+      // Unbind before dispose so live materials never sample a disposed map
+      // (black sprites) while the candidate chain tries the next URL. Keep
+      // waiters queued so a later archetype / _default bind can still paint them.
+      const { materialsWaitingForTexture } = billboardRuntime();
+      const failedSubs = flight?.subscribers ?? subscribers;
+      for (const sub of failedSubs) {
+        materialsWaitingForTexture.forEach(sub.waitKey, (mat) => {
+          if (mat.map === tex) {
+            mat.map = null;
+            mat.needsUpdate = true;
+          }
+        });
+      }
       tex.dispose();
-      for (const sub of flight?.subscribers ?? subscribers) {
+      for (const sub of failedSubs) {
         sub.onFail();
       }
     },
@@ -196,6 +209,7 @@ function replaceGroupContents(target: Group, source: Group) {
   while (source.children.length > 0) {
     target.add(source.children[0]!);
   }
+  target.rotation.copy(source.rotation);
   for (const key of Object.keys(source.userData)) {
     target.userData[key] = source.userData[key];
   }

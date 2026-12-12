@@ -117,6 +117,22 @@ describe("yard-preview billboard spec", () => {
     assert.equal(mapleA.map, null);
   });
 
+  it("forEach unbinds a disposed map without dropping waiters for fallthrough", () => {
+    const waits = new KeyedMaterialWaits<{ map: string | null }>();
+    const mat = { map: "dead" as string | null };
+    waits.add("leyland-cypress", mat);
+    waits.forEach("leyland-cypress", (item) => {
+      if (item.map === "dead") item.map = null;
+    });
+    assert.equal(mat.map, null);
+    assert.equal(waits.pendingCount("leyland-cypress"), 1);
+    waits.resolve("leyland-cypress", (item) => {
+      item.map = "spreading-cedar";
+    });
+    assert.equal(mat.map, "spreading-cedar");
+    assert.equal(waits.pendingCount("leyland-cypress"), 0);
+  });
+
   it("marks in-flight billboard textures shared before load finishes", () => {
     const tex = { userData: {} as Record<string, unknown> };
     markBillboardTextureShared(tex);
