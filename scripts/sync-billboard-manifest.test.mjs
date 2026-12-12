@@ -1,20 +1,34 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
-import { collectBillboardSlugs, writeBillboardManifest } from "./sync-billboard-manifest.mjs";
+import {
+  collectBillboardSlugs,
+  formatBillboardManifestSource,
+  writeBillboardManifest,
+} from "./sync-billboard-manifest.mjs";
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const committedTrees = join(repoRoot, "public/textures/trees");
+const committedManifest = join(
+  repoRoot,
+  "src/lib/yard-preview-billboard-manifest.generated.ts",
+);
 
 describe("sync-billboard-manifest", () => {
   it("does not write the committed manifest when imported as a module", () => {
-    const manifestPath = join(
-      import.meta.dirname,
-      "..",
-      "src/lib/yard-preview-billboard-manifest.generated.ts",
-    );
-    const before = statSync(manifestPath).mtimeMs;
+    const before = statSync(committedManifest).mtimeMs;
     assert.deepEqual(collectBillboardSlugs(mkdtempSync(join(tmpdir(), "plotline-no-write-"))), []);
-    const after = statSync(manifestPath).mtimeMs;
+    const after = statSync(committedManifest).mtimeMs;
     assert.equal(after, before);
   });
 
@@ -27,6 +41,17 @@ describe("sync-billboard-manifest", () => {
     mkdirSync(join(root, "empty-folder"), { recursive: true });
 
     assert.deepEqual(collectBillboardSlugs(root), ["japanese-maple", "saucer-magnolia"]);
+  });
+
+  it("skips orphan folders that lack billboard.png (wrong name or empty)", () => {
+    const root = mkdtempSync(join(tmpdir(), "plotline-billboards-orphan-"));
+    mkdirSync(join(root, "ponderosa-pine"), { recursive: true });
+    writeFileSync(join(root, "ponderosa-pine", "ponderosa-pine.png"), "fake");
+    mkdirSync(join(root, "leyland-cypress"), { recursive: true });
+    mkdirSync(join(root, "lace-maple"), { recursive: true });
+    writeFileSync(join(root, "lace-maple", "billboard.png"), "fake");
+
+    assert.deepEqual(collectBillboardSlugs(root), ["lace-maple"]);
   });
 
   it("includes round-magnolia archetype folder when present", () => {
@@ -46,5 +71,27 @@ describe("sync-billboard-manifest", () => {
     writeBillboardManifest({ treesRoot, outPath });
 
     assert.match(readFileSync(outPath, "utf8"), /saucer-magnolia/);
+  });
+
+  it("committed BILLBOARD_TEXTURE_SLUGS matches disk billboard.png files only", () => {
+    const onDisk = collectBillboardSlugs(committedTrees);
+    const expected = formatBillboardManifestSource(onDisk);
+    const actual = readFileSync(committedManifest, "utf8");
+    assert.equal(
+      actual,
+      expected,
+      "manifest is stale — run node scripts/sync-billboard-manifest.mjs",
+    );
+    for (const slug of onDisk) {
+      assert.equal(
+        existsSync(join(committedTrees, slug, "billboard.png")),
+        true,
+        `missing public/textures/trees/${slug}/billboard.png`,
+      );
+    }
+    // Guard the historic failure mode: plant-id folders without billboard.png
+    // must never appear in the committed Set.
+    assert.equal(onDisk.includes("leyland-cypress"), false);
+    assert.equal(onDisk.includes("ponderosa-pine"), false);
   });
 });

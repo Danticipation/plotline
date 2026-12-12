@@ -1,4 +1,4 @@
-import { markSharedPreviewTexture } from "@/lib/yard-preview-texture-singleton";
+import { markSharedPreviewTexture } from "./yard-preview-texture-singleton.ts";
 
 type TextureUserData = { userData: Record<string, unknown> };
 

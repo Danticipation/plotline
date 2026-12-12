@@ -1,6 +1,6 @@
-import type { Plant } from "@/lib/plants";
-import { plantArchetype } from "@/lib/plant-archetypes";
-import { BILLBOARD_TEXTURE_SLUGS } from "@/lib/yard-preview-billboard-manifest.generated";
+import type { Plant } from "./plants.ts";
+import { plantArchetype } from "./plant-archetypes.ts";
+import { BILLBOARD_TEXTURE_SLUGS } from "./yard-preview-billboard-manifest.generated.ts";
 
 /** Per-plant texture paths that override id / archetype folder resolution. */
 export const BILLBOARD_TEXTURE_PATH_OVERRIDES: Record<string, string> = {
@@ -24,30 +24,58 @@ function textureUrlForSlug(slug: string): string {
   return `/textures/trees/${slug}/billboard.png`;
 }
 
+type BillboardSlugSet = ReadonlySet<string>;
+
+/**
+ * Ordered public URLs to try for a plant's billboard PNG.
+ * Order: per-id override → plant id folder → archetype folder → _default.
+ * Callers should try the next URL on load failure so a stale plant-id slug
+ * can still fall through to archetype / default art.
+ *
+ * `slugs` defaults to the committed manifest; tests pass a fake Set to prove
+ * plant-id → archetype fallthrough without writing disk art.
+ */
+export function resolveBillboardTextureUrlCandidates(
+  plant: Plant,
+  slugs: BillboardSlugSet = BILLBOARD_TEXTURE_SLUGS,
+  overrides: Readonly<Record<string, string>> = BILLBOARD_TEXTURE_PATH_OVERRIDES,
+): string[] {
+  const urls: string[] = [];
+  const seen = new Set<string>();
+  const push = (url: string) => {
+    if (seen.has(url)) return;
+    seen.add(url);
+    urls.push(url);
+  };
+
+  const override = overrides[plant.id];
+  if (override) {
+    push(override);
+  } else if (slugs.has(plant.id)) {
+    push(textureUrlForSlug(plant.id));
+  }
+
+  const archetype = plantArchetype(plant);
+  if (slugs.has(archetype)) {
+    push(textureUrlForSlug(archetype));
+  }
+
+  if (slugs.has("_default")) {
+    push(textureUrlForSlug("_default"));
+  }
+
+  return urls;
+}
+
 /**
  * Resolved public URL for a billboard PNG, or null when no committed art exists
  * (caller keeps procedural meshes).
  *
- * Order: per-id override → plant id folder → archetype folder → _default.
+ * Prefer {@link resolveBillboardTextureUrlCandidates} when the loader can retry
+ * later URLs after a 404 / decode failure.
  */
 export function resolveBillboardTextureUrl(plant: Plant): string | null {
-  const override = BILLBOARD_TEXTURE_PATH_OVERRIDES[plant.id];
-  if (override) return override;
-
-  if (BILLBOARD_TEXTURE_SLUGS.has(plant.id)) {
-    return textureUrlForSlug(plant.id);
-  }
-
-  const archetype = plantArchetype(plant);
-  if (BILLBOARD_TEXTURE_SLUGS.has(archetype)) {
-    return textureUrlForSlug(archetype);
-  }
-
-  if (BILLBOARD_TEXTURE_SLUGS.has("_default")) {
-    return textureUrlForSlug("_default");
-  }
-
-  return null;
+  return resolveBillboardTextureUrlCandidates(plant)[0] ?? null;
 }
 
 /** Catalog plants with committed billboard art in the 3D yard View. */
