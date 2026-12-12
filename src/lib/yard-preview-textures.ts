@@ -478,6 +478,7 @@ export function makeBarkAlbedoTexture(rng: () => number, size = 128): CanvasText
     ctx.lineTo(size, y + (rng() - 0.5) * 8);
     ctx.stroke();
   }
+  ctx.globalAlpha = 1;
   return finishAlbedo(canvas, 2);
 }
 
