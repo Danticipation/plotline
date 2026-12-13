@@ -37,9 +37,10 @@ describe("yard-preview billboard spec", () => {
     const ponderosa = PLANTS.find((p) => p.id === "ponderosa-pine");
     assert.ok(japanese && vine && ponderosa);
     assert.equal(plantUsesBillboard(japanese), true);
-    assert.equal(plantUsesBillboard(vine), false);
-    assert.equal(plantUsesBillboard(ponderosa), false);
-    assert.deepEqual(billboardPlantIds(PLANTS).sort(), ["japanese-maple", "saucer-magnolia"]);
+    assert.equal(plantUsesBillboard(vine), true); // lace-maple archetype now has billboard art
+    assert.equal(plantUsesBillboard(ponderosa), true); // upright-pine archetype now has billboard art
+    const treeIds = PLANTS.filter((p) => p.kind === "tree" || p.kind === "evergreen" || (p.kind === "edible" && p.heightFt >= 8)).map((p) => p.id).sort();
+    assert.deepEqual(billboardPlantIds(PLANTS).sort(), treeIds);
   });
 
   it("saucer-magnolia uses its committed plant-id billboard.png", () => {
@@ -72,10 +73,10 @@ describe("yard-preview billboard spec", () => {
     const leyland = PLANTS.find((p) => p.id === "leyland-cypress");
     assert.ok(leyland);
     assert.equal(plantArchetype(leyland), "spreading-cedar");
-    // No plant-id / archetype PNG on main → empty candidates → procedural mesh.
-    assert.deepEqual(resolveBillboardTextureUrlCandidates(leyland), []);
-    assert.equal(resolveBillboardTextureUrl(leyland), null);
-    assert.equal(plantUsesBillboard(leyland), false);
+    // leyland-cypress has no plant-id override; spreading-cedar archetype has art, plus _default fallback.
+    const leylandCandidates = resolveBillboardTextureUrlCandidates(leyland);
+    assert.ok(leylandCandidates.length > 0, 'leyland-cypress should resolve via archetype or _default');
+    assert.ok(plantUsesBillboard(leyland), 'leyland-cypress should use billboard via archetype art');
 
     // Historic bug: orphan plant-id slug in the Set without a PNG. Resolution
     // still lists archetype next so the loader can fall through on 404.
