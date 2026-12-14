@@ -14,6 +14,7 @@ export const BILLBOARD_TEXTURE_SLUGS = new Set<string>([
   "ornamental-flower",
   "ornamental-grass",
   "perennial-clump",
+  "ponderosa-pine",
   "round-magnolia",
   "saucer-magnolia",
   "shrub-mound",

@@ -92,6 +92,5 @@ describe("sync-billboard-manifest", () => {
     // Guard the historic failure mode: plant-id folders without billboard.png
     // must never appear in the committed Set.
     assert.equal(onDisk.includes("leyland-cypress"), false);
-    assert.equal(onDisk.includes("ponderosa-pine"), false);
   });
 });
