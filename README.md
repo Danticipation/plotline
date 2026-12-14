@@ -9,7 +9,7 @@ The plan is a top-down drawing, north up. Circles are mature spread, not nursery
 - Set a lot by name, size (feet or meters), soil, and city. Location can come from the browser and snaps to the nearest catalog city.
 - Start from a typical house, beds, and lawn, or draw your own.
 - Draw **beds**, **lawn**, **patio**, **path**, **water**, **driveway**, and buildings (**house**, **shop**, **shed**). Drag to move them. North of a house is treated as shade.
-- Browse 110 plants (trees, evergreens, shrubs, flowers, grasses, groundcovers, edibles). The rail is sorted by whether they belong in this climate.
+- Browse 142 plants (trees, evergreens, shrubs, flowers, grasses, groundcovers, edibles). The rail is sorted by whether they belong in this climate.
 - Tap a plant to drop it in the best open spot, or drag it onto the plan. Positions snap to half a foot.
 - Open the **View** to see the same planting as an elevation, or as a 3D yard. The camera, if you allow it, sits behind the elevation so you can stand in the yard and compare.
 - Set a total budget in **Lot**. The bar estimates plants and hardscape on the device. **Suggest within budget** is a separate request and stays off unless the server enables it.
