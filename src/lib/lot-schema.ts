@@ -44,13 +44,11 @@ export const lotSchema = z
     if (!getPlace(lot.placeId)) {
       ctx.addIssue({ code: "custom", message: "Unknown place" });
     }
-    for (const placed of lot.placed) {
-      if (!getPlant(placed.plantId)) {
-        ctx.addIssue({ code: "custom", message: "Unknown plant" });
-        break;
-      }
-    }
-  });
+  })
+  .transform((lot) => ({
+    ...lot,
+    placed: lot.placed.filter((placed) => getPlant(placed.plantId)),
+  }));
 
 export const lotPayloadSchema = z.object({
   lot: lotSchema,
