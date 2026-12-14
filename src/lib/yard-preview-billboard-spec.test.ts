@@ -5,10 +5,14 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import {
   BILLBOARD_TEXTURE_PATH_OVERRIDES,
+  GENERAL_BILLBOARD_DIR,
+  GENERAL_BILLBOARD_FILES,
   billboardPlantIds,
   plantUsesBillboard,
   resolveBillboardTextureUrl,
   resolveBillboardTextureUrlCandidates,
+  resolveGeneralBillboardFile,
+  resolveGeneralBillboardUrl,
 } from "./yard-preview-billboard-spec.ts";
 import { BILLBOARD_TEXTURE_SLUGS } from "./yard-preview-billboard-manifest.generated.ts";
 import {
@@ -31,16 +35,13 @@ describe("yard-preview billboard spec", () => {
     }
   });
 
-  it("uses billboard only for tree-like plants with committed art", () => {
+  it("uses billboard for all plants (general PNG or fallback covers every plant)", () => {
     const japanese = PLANTS.find((p) => p.id === "japanese-maple");
-    const vine = PLANTS.find((p) => p.id === "vine-maple");
-    const ponderosa = PLANTS.find((p) => p.id === "ponderosa-pine");
-    assert.ok(japanese && vine && ponderosa);
+    const hydrangea = PLANTS.find((p) => p.id === "hydrangea");
+    assert.ok(japanese && hydrangea);
     assert.equal(plantUsesBillboard(japanese), true);
-    assert.equal(plantUsesBillboard(vine), true); // lace-maple archetype now has billboard art
-    assert.equal(plantUsesBillboard(ponderosa), true); // upright-pine archetype now has billboard art
-    const treeIds = PLANTS.filter((p) => p.kind === "tree" || p.kind === "evergreen" || (p.kind === "edible" && p.heightFt >= 8)).map((p) => p.id).sort();
-    assert.deepEqual(billboardPlantIds(PLANTS).sort(), treeIds);
+    assert.equal(plantUsesBillboard(hydrangea), true);
+    assert.equal(billboardPlantIds(PLANTS).length, PLANTS.length);
   });
 
   it("saucer-magnolia uses its committed plant-id billboard.png", () => {
@@ -69,22 +70,57 @@ describe("yard-preview billboard spec", () => {
     );
   });
 
-  it("candidate list falls through plant id → archetype → _default", () => {
+  it("candidate list falls through plant id -> general -> archetype -> _default", () => {
     const leyland = PLANTS.find((p) => p.id === "leyland-cypress");
     assert.ok(leyland);
     assert.equal(plantArchetype(leyland), "spreading-cedar");
-    // leyland-cypress has no plant-id override; spreading-cedar archetype has art, plus _default fallback.
     const leylandCandidates = resolveBillboardTextureUrlCandidates(leyland);
-    assert.ok(leylandCandidates.length > 0, 'leyland-cypress should resolve via archetype or _default');
-    assert.ok(plantUsesBillboard(leyland), 'leyland-cypress should use billboard via archetype art');
+    assert.ok(leylandCandidates.length > 0, "leyland-cypress should resolve");
+    assert.ok(plantUsesBillboard(leyland), "leyland-cypress should use billboard");
 
-    // Historic bug: orphan plant-id slug in the Set without a PNG. Resolution
-    // still lists archetype next so the loader can fall through on 404.
-    const orphanSlugs = new Set(["leyland-cypress", "spreading-cedar"]);
+    // Orphan plant-id slug with no PNG: plant-id, then general category PNG,
+    // then archetype, then _default so the loader can fall through on 404.
+    const orphanSlugs = new Set(["leyland-cypress", "spreading-cedar", "_default"]);
     assert.deepEqual(resolveBillboardTextureUrlCandidates(leyland, orphanSlugs, {}), [
       "/textures/trees/leyland-cypress/billboard.png",
+      `${GENERAL_BILLBOARD_DIR}/conifer-pine.png`,
       "/textures/trees/spreading-cedar/billboard.png",
+      "/textures/trees/_default/billboard.png",
     ]);
+  });
+
+  it("maps plants to the closest general billboard", () => {
+    assert.equal(GENERAL_BILLBOARD_DIR, "/textures/trees/general");
+    const cases: Array<[string, string]> = [
+      ["red-oak", "deciduous-tree"],
+      ["japanese-maple", "small-ornamental-tree"],
+      ["ponderosa-pine", "conifer-pine"],
+      ["hydrangea", "rounded-shrub"],
+      ["boxwood", "upright-hedge"],
+      ["lavender", "flowering-perennial"],
+      ["feather-reed", "ornamental-grass"],
+      ["creeping-thyme", "groundcover-mound"],
+      ["grape", "vine"],
+      ["agave", "desert-succulent"],
+      ["golden-barrel", "cactus"],
+      ["saguaro", "cactus"],
+    ];
+    for (const [id, expected] of cases) {
+      const p = PLANTS.find((x) => x.id === id);
+      assert.ok(p, id);
+      assert.equal(resolveGeneralBillboardFile(p), expected, id);
+      assert.equal(resolveGeneralBillboardUrl(p), `${GENERAL_BILLBOARD_DIR}/${expected}.png`, id);
+    }
+  });
+
+  it("every plant maps to a known general billboard file", () => {
+    for (const plant of PLANTS) {
+      const file = resolveGeneralBillboardFile(plant);
+      assert.ok(file, `${plant.id} should map to a general billboard`);
+      assert.ok((GENERAL_BILLBOARD_FILES as readonly string[]).includes(file));
+      const url = resolveGeneralBillboardUrl(plant);
+      assert.match(url!, /^\/textures\/trees\/general\/.+\.png$/);
+    }
   });
 
   it("resolves async texture waits per texture URL (shared across species)", () => {

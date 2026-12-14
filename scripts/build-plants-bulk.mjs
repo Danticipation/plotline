@@ -87,8 +87,20 @@ const rows = [
   ["Sage", "Salvia officinalis", "edible", "4a", "8a", "full", "low", 2, 2, "Culinary herb; dry sunny sites.", [], {}, {} ],
 ];
 
-const plants = rows.map(([name, latin, kind, zoneMin, zoneMax, sun, water, h, s, note, tags, avoid, caution], i) => ({
-  id: `plant-${i + 1}`,
+const usedIds = new Map();
+function stableId(latin) {
+  const base =
+    String(latin)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "plant";
+  const count = (usedIds.get(base) ?? 0) + 1;
+  usedIds.set(base, count);
+  return count === 1 ? base : `${base}-${count}`;
+}
+
+const plants = rows.map(([name, latin, kind, zoneMin, zoneMax, sun, water, h, s, note, tags, avoid, caution]) => ({
+  id: stableId(latin),
   name,
   latin,
   kind,

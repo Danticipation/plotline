@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { clamp, snapHalf } from "@/lib/format";
+import { southEdgeName } from "@/lib/orientation";
 import { usePlot } from "@/lib/store";
 const YardPreview3D = lazy(() =>
   import("@/components/yard-preview-3d").then((mod) => ({ default: mod.YardPreview3D })),
@@ -87,7 +88,7 @@ export function LensView({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-40 flex flex-col bg-paper">
       <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2.5">
         <div className="min-w-0 flex-1">
-          <p className="font-display text-2xl leading-none tracking-tight">From the south edge</p>
+          <p className="font-display text-2xl leading-none tracking-tight">From the {southEdgeName(lot)} edge</p>
           <p className="text-xs text-muted">Drag empty ground to look around. Scroll or pinch to zoom. Drag a plant to move it. The figure is six feet tall.</p>
         </div>
         <button type="button" onClick={toggleCamera} className="h-11 shrink-0 rounded-md border border-line px-3 text-sm transition-[border-color,transform] duration-150 ease-out hover:border-ink active:scale-[0.96]">

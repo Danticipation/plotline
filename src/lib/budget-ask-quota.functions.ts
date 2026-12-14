@@ -1,7 +1,9 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
+import { askDailyLimitFromSettings } from "@/lib/assistant-key.server";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { getSql } from "@/lib/db";
-import { askDailyLimit } from "@/lib/plotline-limits";
+
+const dailyLimit = createServerOnlyFn(() => askDailyLimitFromSettings());
 
 export type BudgetAskQuota = {
   limit: number;
@@ -12,7 +14,7 @@ export type BudgetAskQuota = {
 export async function consumeBudgetAskQuota(
   userId: string,
 ): Promise<{ ok: true; used: number; usageDate: string } | { ok: false; error: string }> {
-  const limit = askDailyLimit();
+  const limit = dailyLimit();
   const sql = await getSql();
   // One statement inserts the day's row or increments it only while under the cap.
   // The primary key serializes concurrent Asks, so both cannot pass the limit.
@@ -50,7 +52,7 @@ export async function releaseBudgetAskQuota(userId: string, usageDate: string): 
 export const getBudgetAskQuota = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }): Promise<BudgetAskQuota> => {
-    const limit = askDailyLimit();
+    const limit = dailyLimit();
     const sql = await getSql();
     const rows = await sql<{ count: number }>`
       select count from budget_ask_usage

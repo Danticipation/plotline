@@ -38,6 +38,7 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
   const [name, setName] = useState(lot.name);
   const [width, setWidth] = useState(String(Math.round(toDisplay(lot.widthFt, unit) * 10) / 10));
   const [depth, setDepth] = useState(String(Math.round(toDisplay(lot.depthFt, unit) * 10) / 10));
+  const [northDeg, setNorthDeg] = useState<0 | 90 | 180 | 270>(lot.northDeg ?? 0);
   const [placeId, setPlaceId] = useState(lot.placeId);
   const [soil, setSoil] = useState<Soil>(lot.soil);
   const [zone, setZone] = useState(lot.zoneOverride ?? "");
@@ -45,7 +46,14 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
     lot.budgetTotalUsd != null && lot.budgetTotalUsd > 0 ? String(lot.budgetTotalUsd) : "",
   );
   const [includeInstall, setIncludeInstall] = useState(lot.budgetIncludesInstall);
+  const [budgetPlants, setBudgetPlants] = useState(
+    lot.budgetPlantsUsd != null && lot.budgetPlantsUsd > 0 ? String(lot.budgetPlantsUsd) : "",
+  );
+  const [budgetHardscape, setBudgetHardscape] = useState(
+    lot.budgetHardscapeUsd != null && lot.budgetHardscapeUsd > 0 ? String(lot.budgetHardscapeUsd) : "",
+  );
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [shareUrl, setShareUrl] = useState("");
   const [shareBusy, setShareBusy] = useState(false);
@@ -61,18 +69,27 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
       return;
     }
     const budgetParsed = budget.trim() === "" ? null : Number(budget.replace(/,/g, ""));
-    if (budgetParsed != null && (!Number.isFinite(budgetParsed) || budgetParsed < 0)) {
-      setError("Budget must be a positive number or blank.");
+    const plantsParsed = budgetPlants.trim() === "" ? null : Number(budgetPlants.replace(/,/g, ""));
+    const hardscapeParsed = budgetHardscape.trim() === "" ? null : Number(budgetHardscape.replace(/,/g, ""));
+    if (
+      [budgetParsed, plantsParsed, hardscapeParsed].some(
+        (value) => value != null && (!Number.isFinite(value) || value < 0),
+      )
+    ) {
+      setError("Budgets must be positive numbers or blank.");
       return;
     }
     setLotMeta({
       name: name.trim() || "Back lot",
       widthFt: Math.round(widthFt * 2) / 2,
       depthFt: Math.round(depthFt * 2) / 2,
+      northDeg,
       placeId,
       soil,
       zoneOverride: zone || null,
       budgetTotalUsd: budgetParsed,
+      budgetPlantsUsd: plantsParsed,
+      budgetHardscapeUsd: hardscapeParsed,
       budgetIncludesInstall: includeInstall,
     });
     onClose();
@@ -99,7 +116,53 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
         {cloudSync && lotSync && (
           <div className="mt-4 space-y-2 border-b border-line pb-4">
             {FREE_LOT_LIMIT === 1 && lotSummaries.length >= 1 ? (
-              <p className="text-sm text-muted">Your plan syncs to your account.</p>
+              <>
+                <p className="text-sm text-muted">Your plan syncs to your account.</p>
+                <ul className="max-h-32 space-y-1 overflow-y-auto">
+                  {lotSummaries.map((item) => (
+                    <li key={item.id} className="flex items-stretch gap-1">
+                      <span
+                        className={`min-w-0 flex-1 rounded-md px-3 py-2 text-sm ${item.id === activeLotId ? "bg-ink text-paper" : "border border-line"}`}
+                      >
+                        {item.name}
+                      </span>
+                      {confirmDeleteId === item.id ? (
+                        <>
+                          <button
+                            type="button"
+                            aria-label={`Confirm delete ${item.name}`}
+                            onClick={() => {
+                              setConfirmDeleteId(null);
+                              void lotSync.removeLot(item.id).catch(() => setLotError("Could not delete lot."));
+                            }}
+                            className="shrink-0 rounded-md bg-clay px-3 text-sm text-paper"
+                          >
+                            Delete?
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Cancel delete"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="shrink-0 rounded-md border border-line px-3 text-sm"
+                          >
+                            Keep
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={`Delete ${item.name}`}
+                          onClick={() => setConfirmDeleteId(item.id)}
+                          className="shrink-0 rounded-md border border-line px-3 text-sm text-muted hover:text-clay"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {lotError && <p className="text-sm text-clay">{lotError}</p>}
+              </>
             ) : (
               <>
                 <p className="text-sm font-medium">
@@ -107,14 +170,46 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
                 </p>
                 <ul className="max-h-32 space-y-1 overflow-y-auto">
                   {lotSummaries.map((item) => (
-                    <li key={item.id}>
+                    <li key={item.id} className="flex items-stretch gap-1">
                       <button
                         type="button"
                         onClick={() => void lotSync.switchLot(item.id).then(onClose)}
-                        className={`w-full rounded-md px-3 py-2 text-left text-sm ${item.id === activeLotId ? "bg-ink text-paper" : "border border-line"}`}
+                        className={`min-w-0 flex-1 rounded-md px-3 py-2 text-left text-sm ${item.id === activeLotId ? "bg-ink text-paper" : "border border-line"}`}
                       >
                         {item.name}
                       </button>
+                      {confirmDeleteId === item.id ? (
+                        <>
+                          <button
+                            type="button"
+                            aria-label={`Confirm delete ${item.name}`}
+                            onClick={() => {
+                              setConfirmDeleteId(null);
+                              void lotSync.removeLot(item.id).catch(() => setLotError("Could not delete lot."));
+                            }}
+                            className="shrink-0 rounded-md bg-clay px-3 text-sm text-paper"
+                          >
+                            Delete?
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Cancel delete"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="shrink-0 rounded-md border border-line px-3 text-sm"
+                          >
+                            Keep
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={`Delete ${item.name}`}
+                          onClick={() => setConfirmDeleteId(item.id)}
+                          className="shrink-0 rounded-md border border-line px-3 text-sm text-muted hover:text-clay"
+                        >
+                          Delete
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -160,7 +255,28 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
             <input inputMode="decimal" value={depth} onChange={(event) => setDepth(event.target.value)} className="mt-1 h-11 w-full rounded-md border border-line bg-paper px-3 tabular-nums outline-none focus:border-moss" />
           </label>
         </div>
-        <p className="pt-2 text-xs text-muted">Plants that land outside a smaller lot get removed.</p>
+        <p className="pt-2 text-xs text-muted tabular-nums">
+          Area{" "}
+          {Number.isFinite(fromDisplay(Number(width), unit)) && Number.isFinite(fromDisplay(Number(depth), unit))
+            ? unit === "ft"
+              ? `${Math.round(fromDisplay(Number(width), unit) * fromDisplay(Number(depth), unit)).toLocaleString()} sq ft`
+              : `${Math.round(toDisplay(fromDisplay(Number(width), unit), unit) * toDisplay(fromDisplay(Number(depth), unit), unit)).toLocaleString()} sq m`
+            : "—"}
+          . Plants that land outside a smaller lot get removed.
+        </p>
+        <label className="mt-4 block text-sm">
+          North points
+          <select
+            value={northDeg}
+            onChange={(event) => setNorthDeg(Number(event.target.value) as 0 | 90 | 180 | 270)}
+            className="mt-1 h-11 w-full rounded-md border border-line bg-paper px-3 outline-none focus:border-moss"
+          >
+            <option value={0}>Up on the plan (north up)</option>
+            <option value={90}>Right on the plan (north right)</option>
+            <option value={180}>Down on the plan (north down)</option>
+            <option value={270}>Left on the plan (north left)</option>
+          </select>
+        </label>
         <label className="mt-4 block text-sm">
           City
           <select value={placeId} onChange={(event) => setPlaceId(event.target.value)} className="mt-1 h-11 w-full rounded-md border border-line bg-paper px-3 outline-none focus:border-moss">
@@ -188,6 +304,29 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
             className="mt-1 h-11 w-full rounded-md border border-line bg-paper px-3 tabular-nums outline-none focus:border-moss"
           />
         </label>
+        <div className="grid grid-cols-2 gap-3 pt-3">
+          <label className="text-sm">
+            Landscape budget — plants (USD)
+            <input
+              inputMode="decimal"
+              placeholder="Optional"
+              value={budgetPlants}
+              onChange={(event) => setBudgetPlants(event.target.value)}
+              className="mt-1 h-11 w-full rounded-md border border-line bg-paper px-3 tabular-nums outline-none focus:border-moss"
+            />
+          </label>
+          <label className="text-sm">
+            Hardscape budget (USD)
+            <input
+              inputMode="decimal"
+              placeholder="Optional"
+              value={budgetHardscape}
+              onChange={(event) => setBudgetHardscape(event.target.value)}
+              className="mt-1 h-11 w-full rounded-md border border-line bg-paper px-3 tabular-nums outline-none focus:border-moss"
+            />
+          </label>
+        </div>
+        <p className="pt-1 text-xs text-muted">Separate caps are optional. Leave blank to use only the total above.</p>
         <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"

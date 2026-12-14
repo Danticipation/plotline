@@ -60,6 +60,15 @@ export const HARDSCAPE_ECONOMICS: Partial<Record<SpotKind, HardscapeEconomics>> 
     unit: "per_sqft",
     note: "Gravel low; poured concrete high.",
   },
+  gravel: {
+    label: "Gravel (pea gravel or decomposed granite)",
+    materialLow: 2,
+    materialHigh: 6,
+    installLow: 1.5,
+    installHigh: 4,
+    unit: "per_sqft",
+    note: "Decomposed granite low; washed pea gravel high. Edging extra.",
+  },
   water: {
     label: "Water feature (pond or fountain basin)",
     materialLow: 25,

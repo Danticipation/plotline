@@ -2,7 +2,7 @@
   "version": 1,
   "plants": [
     {
-      "id": "plant-1",
+      "id": "acer-rubrum",
       "name": "Red maple",
       "latin": "Acer rubrum",
       "kind": "tree",
@@ -18,7 +18,7 @@
       "caution": {}
     },
     {
-      "id": "plant-2",
+      "id": "acer-saccharum",
       "name": "Sugar maple",
       "latin": "Acer saccharum",
       "kind": "tree",
@@ -34,7 +34,7 @@
       "caution": {}
     },
     {
-      "id": "plant-3",
+      "id": "quercus-alba",
       "name": "White oak",
       "latin": "Quercus alba",
       "kind": "tree",
@@ -50,7 +50,7 @@
       "caution": {}
     },
     {
-      "id": "plant-4",
+      "id": "pinus-strobus",
       "name": "Eastern white pine",
       "latin": "Pinus strobus",
       "kind": "evergreen",
@@ -66,7 +66,7 @@
       "caution": {}
     },
     {
-      "id": "plant-5",
+      "id": "betula-papyrifera",
       "name": "Paper birch",
       "latin": "Betula papyrifera",
       "kind": "tree",
@@ -82,7 +82,7 @@
       "caution": {}
     },
     {
-      "id": "plant-6",
+      "id": "cornus-florida",
       "name": "Flowering dogwood",
       "latin": "Cornus florida",
       "kind": "tree",
@@ -98,7 +98,7 @@
       "caution": {}
     },
     {
-      "id": "plant-7",
+      "id": "cercis-canadensis",
       "name": "Redbud",
       "latin": "Cercis canadensis",
       "kind": "tree",
@@ -114,7 +114,7 @@
       "caution": {}
     },
     {
-      "id": "plant-8",
+      "id": "magnolia-x-soulangeana",
       "name": "Saucer magnolia",
       "latin": "Magnolia x soulangeana",
       "kind": "tree",
@@ -130,7 +130,7 @@
       "caution": {}
     },
     {
-      "id": "plant-9",
+      "id": "acer-palmatum",
       "name": "Japanese maple",
       "latin": "Acer palmatum",
       "kind": "tree",
@@ -146,7 +146,7 @@
       "caution": {}
     },
     {
-      "id": "plant-10",
+      "id": "lagerstroemia-indica",
       "name": "Crape myrtle",
       "latin": "Lagerstroemia indica",
       "kind": "tree",
@@ -162,7 +162,7 @@
       "caution": {}
     },
     {
-      "id": "plant-11",
+      "id": "liriodendron-tulipifera",
       "name": "Tulip tree",
       "latin": "Liriodendron tulipifera",
       "kind": "tree",
@@ -178,7 +178,7 @@
       "caution": {}
     },
     {
-      "id": "plant-12",
+      "id": "ginkgo-biloba",
       "name": "Ginkgo",
       "latin": "Ginkgo biloba",
       "kind": "tree",
@@ -194,7 +194,7 @@
       "caution": {}
     },
     {
-      "id": "plant-13",
+      "id": "ilex-opaca",
       "name": "American holly",
       "latin": "Ilex opaca",
       "kind": "evergreen",
@@ -210,7 +210,7 @@
       "caution": {}
     },
     {
-      "id": "plant-14",
+      "id": "taxodium-distichum",
       "name": "Bald cypress",
       "latin": "Taxodium distichum",
       "kind": "evergreen",
@@ -226,7 +226,7 @@
       "caution": {}
     },
     {
-      "id": "plant-15",
+      "id": "amelanchier-alnifolia",
       "name": "Serviceberry",
       "latin": "Amelanchier alnifolia",
       "kind": "tree",
@@ -242,7 +242,7 @@
       "caution": {}
     },
     {
-      "id": "plant-16",
+      "id": "syringa-vulgaris",
       "name": "Lilac",
       "latin": "Syringa vulgaris",
       "kind": "shrub",
@@ -258,7 +258,7 @@
       "caution": {}
     },
     {
-      "id": "plant-17",
+      "id": "hydrangea-macrophylla",
       "name": "Hydrangea",
       "latin": "Hydrangea macrophylla",
       "kind": "shrub",
@@ -274,7 +274,7 @@
       "caution": {}
     },
     {
-      "id": "plant-18",
+      "id": "buxus-sempervirens",
       "name": "Boxwood",
       "latin": "Buxus sempervirens",
       "kind": "evergreen",
@@ -290,7 +290,7 @@
       "caution": {}
     },
     {
-      "id": "plant-19",
+      "id": "rhododendron",
       "name": "Azalea",
       "latin": "Rhododendron",
       "kind": "shrub",
@@ -306,7 +306,7 @@
       "caution": {}
     },
     {
-      "id": "plant-20",
+      "id": "spiraea-japonica",
       "name": "Spirea",
       "latin": "Spiraea japonica",
       "kind": "shrub",
@@ -322,7 +322,7 @@
       "caution": {}
     },
     {
-      "id": "plant-21",
+      "id": "hamamelis-virginiana",
       "name": "Witch hazel",
       "latin": "Hamamelis virginiana",
       "kind": "shrub",
@@ -338,7 +338,7 @@
       "caution": {}
     },
     {
-      "id": "plant-22",
+      "id": "viburnum-dentatum",
       "name": "Viburnum",
       "latin": "Viburnum dentatum",
       "kind": "shrub",
@@ -354,7 +354,7 @@
       "caution": {}
     },
     {
-      "id": "plant-23",
+      "id": "hibiscus-syriacus",
       "name": "Rose of sharon",
       "latin": "Hibiscus syriacus",
       "kind": "shrub",
@@ -370,7 +370,7 @@
       "caution": {}
     },
     {
-      "id": "plant-24",
+      "id": "picea-pungens",
       "name": "Colorado blue spruce",
       "latin": "Picea pungens",
       "kind": "evergreen",
@@ -386,7 +386,7 @@
       "caution": {}
     },
     {
-      "id": "plant-25",
+      "id": "agave-americana",
       "name": "Agave",
       "latin": "Agave americana",
       "kind": "evergreen",
@@ -402,7 +402,7 @@
       "caution": {}
     },
     {
-      "id": "plant-26",
+      "id": "yucca-filamentosa",
       "name": "Yucca",
       "latin": "Yucca filamentosa",
       "kind": "evergreen",
@@ -418,7 +418,7 @@
       "caution": {}
     },
     {
-      "id": "plant-27",
+      "id": "rosmarinus-officinalis",
       "name": "Rosemary",
       "latin": "Rosmarinus officinalis",
       "kind": "evergreen",
@@ -434,7 +434,7 @@
       "caution": {}
     },
     {
-      "id": "plant-28",
+      "id": "lavandula-angustifolia",
       "name": "Lavender",
       "latin": "Lavandula angustifolia",
       "kind": "evergreen",
@@ -450,7 +450,7 @@
       "caution": {}
     },
     {
-      "id": "plant-29",
+      "id": "echinacea-purpurea",
       "name": "Coneflower",
       "latin": "Echinacea purpurea",
       "kind": "perennial",
@@ -466,7 +466,7 @@
       "caution": {}
     },
     {
-      "id": "plant-30",
+      "id": "rudbeckia-hirta",
       "name": "Black-eyed susan",
       "latin": "Rudbeckia hirta",
       "kind": "perennial",
@@ -482,7 +482,7 @@
       "caution": {}
     },
     {
-      "id": "plant-31",
+      "id": "paeonia-lactiflora",
       "name": "Peony",
       "latin": "Paeonia lactiflora",
       "kind": "perennial",
@@ -498,7 +498,7 @@
       "caution": {}
     },
     {
-      "id": "plant-32",
+      "id": "hemerocallis",
       "name": "Daylily",
       "latin": "Hemerocallis",
       "kind": "perennial",
@@ -514,7 +514,7 @@
       "caution": {}
     },
     {
-      "id": "plant-33",
+      "id": "sedum-spectabile",
       "name": "Sedum",
       "latin": "Sedum spectabile",
       "kind": "perennial",
@@ -530,7 +530,7 @@
       "caution": {}
     },
     {
-      "id": "plant-34",
+      "id": "salvia-nemorosa",
       "name": "Salvia",
       "latin": "Salvia nemorosa",
       "kind": "perennial",
@@ -546,7 +546,7 @@
       "caution": {}
     },
     {
-      "id": "plant-35",
+      "id": "coreopsis-verticillata",
       "name": "Coreopsis",
       "latin": "Coreopsis verticillata",
       "kind": "perennial",
@@ -562,7 +562,7 @@
       "caution": {}
     },
     {
-      "id": "plant-36",
+      "id": "hosta-sieboldiana",
       "name": "Hosta",
       "latin": "Hosta sieboldiana",
       "kind": "perennial",
@@ -578,7 +578,7 @@
       "caution": {}
     },
     {
-      "id": "plant-37",
+      "id": "astilbe-arendsii",
       "name": "Astilbe",
       "latin": "Astilbe arendsii",
       "kind": "perennial",
@@ -594,7 +594,7 @@
       "caution": {}
     },
     {
-      "id": "plant-38",
+      "id": "dicentra-spectabilis",
       "name": "Bleeding heart",
       "latin": "Dicentra spectabilis",
       "kind": "perennial",
@@ -610,7 +610,7 @@
       "caution": {}
     },
     {
-      "id": "plant-39",
+      "id": "pachysandra-terminalis",
       "name": "Pachysandra",
       "latin": "Pachysandra terminalis",
       "kind": "ground",
@@ -626,7 +626,7 @@
       "caution": {}
     },
     {
-      "id": "plant-40",
+      "id": "vinca-minor",
       "name": "Vinca minor",
       "latin": "Vinca minor",
       "kind": "ground",
@@ -642,7 +642,7 @@
       "caution": {}
     },
     {
-      "id": "plant-41",
+      "id": "ajuga-reptans",
       "name": "Ajuga",
       "latin": "Ajuga reptans",
       "kind": "ground",
@@ -658,7 +658,7 @@
       "caution": {}
     },
     {
-      "id": "plant-42",
+      "id": "thymus-serpyllum",
       "name": "Creeping thyme",
       "latin": "Thymus serpyllum",
       "kind": "ground",
@@ -674,7 +674,7 @@
       "caution": {}
     },
     {
-      "id": "plant-43",
+      "id": "sedum-acre",
       "name": "Sedum",
       "latin": "Sedum acre",
       "kind": "ground",
@@ -690,7 +690,7 @@
       "caution": {}
     },
     {
-      "id": "plant-44",
+      "id": "ophiopogon-japonicus",
       "name": "Mondo grass",
       "latin": "Ophiopogon japonicus",
       "kind": "ground",
@@ -706,7 +706,7 @@
       "caution": {}
     },
     {
-      "id": "plant-45",
+      "id": "festuca-glauca",
       "name": "Blue fescue",
       "latin": "Festuca glauca",
       "kind": "grass",
@@ -722,7 +722,7 @@
       "caution": {}
     },
     {
-      "id": "plant-46",
+      "id": "panicum-virgatum",
       "name": "Switchgrass",
       "latin": "Panicum virgatum",
       "kind": "grass",
@@ -738,7 +738,7 @@
       "caution": {}
     },
     {
-      "id": "plant-47",
+      "id": "pennisetum-alopecuroides",
       "name": "Fountain grass",
       "latin": "Pennisetum alopecuroides",
       "kind": "grass",
@@ -754,7 +754,7 @@
       "caution": {}
     },
     {
-      "id": "plant-48",
+      "id": "schizachyrium-scoparium",
       "name": "Little bluestem",
       "latin": "Schizachyrium scoparium",
       "kind": "grass",
@@ -770,7 +770,7 @@
       "caution": {}
     },
     {
-      "id": "plant-49",
+      "id": "malus-domestica",
       "name": "Apple",
       "latin": "Malus domestica",
       "kind": "edible",
@@ -786,7 +786,7 @@
       "caution": {}
     },
     {
-      "id": "plant-50",
+      "id": "pyrus-communis",
       "name": "Pear",
       "latin": "Pyrus communis",
       "kind": "edible",
@@ -802,7 +802,7 @@
       "caution": {}
     },
     {
-      "id": "plant-51",
+      "id": "ficus-carica",
       "name": "Fig",
       "latin": "Ficus carica",
       "kind": "edible",
@@ -818,7 +818,7 @@
       "caution": {}
     },
     {
-      "id": "plant-52",
+      "id": "vaccinium-corymbosum",
       "name": "Blueberry",
       "latin": "Vaccinium corymbosum",
       "kind": "edible",
@@ -834,7 +834,7 @@
       "caution": {}
     },
     {
-      "id": "plant-53",
+      "id": "rosmarinus-officinalis-2",
       "name": "Rosemary",
       "latin": "Rosmarinus officinalis",
       "kind": "edible",
@@ -850,7 +850,7 @@
       "caution": {}
     },
     {
-      "id": "plant-54",
+      "id": "thymus-vulgaris",
       "name": "Thyme",
       "latin": "Thymus vulgaris",
       "kind": "edible",
@@ -866,7 +866,7 @@
       "caution": {}
     },
     {
-      "id": "plant-55",
+      "id": "mentha-spicata",
       "name": "Mint",
       "latin": "Mentha spicata",
       "kind": "edible",
@@ -882,7 +882,7 @@
       "caution": {}
     },
     {
-      "id": "plant-56",
+      "id": "citrus-limon",
       "name": "Citrus lemon",
       "latin": "Citrus limon",
       "kind": "evergreen",
@@ -903,7 +903,7 @@
       }
     },
     {
-      "id": "plant-57",
+      "id": "citrus-aurantifolia",
       "name": "Lime",
       "latin": "Citrus aurantifolia",
       "kind": "evergreen",
@@ -924,7 +924,7 @@
       }
     },
     {
-      "id": "plant-58",
+      "id": "citrus-sinensis",
       "name": "Orange",
       "latin": "Citrus sinensis",
       "kind": "evergreen",
@@ -944,7 +944,7 @@
       }
     },
     {
-      "id": "plant-59",
+      "id": "agave-azul",
       "name": "Agave blue",
       "latin": "Agave azul",
       "kind": "evergreen",
@@ -960,7 +960,7 @@
       "caution": {}
     },
     {
-      "id": "plant-60",
+      "id": "salvia-officinalis",
       "name": "Sage",
       "latin": "Salvia officinalis",
       "kind": "edible",

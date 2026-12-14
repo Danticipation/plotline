@@ -23,6 +23,7 @@ import { SetupScreen } from "@/components/setup-screen";
 import {
   Car,
   Droplets,
+  Grip,
   Flower2,
   Grid3x3,
   Home,
@@ -40,6 +41,7 @@ const TOOLS: { id: Tool; label: string; icon: typeof MousePointer2 }[] = [
   { id: "patio", label: "Patio", icon: Square },
   { id: "path", label: "Path", icon: Minus },
   { id: "driveway", label: "Driveway", icon: Car },
+  { id: "gravel", label: "Gravel", icon: Grip },
   { id: "water", label: "Water", icon: Droplets },
   { id: "house", label: "House", icon: Home },
   { id: "shop", label: "Shop", icon: Warehouse },
@@ -236,7 +238,15 @@ function Planner() {
           </div>
         </div>
       )}
-      {ask && <AskPanel onClose={() => setAsk(false)} />}
+      {ask && (
+        <AskPanel
+          onClose={() => setAsk(false)}
+          onDesign={() => {
+            setAsk(false);
+            setBudgetAsk(true);
+          }}
+        />
+      )}
       {budgetAsk && <BudgetAskPanel onClose={() => setBudgetAsk(false)} />}
       {lens && <LensView onClose={() => setLens(false)} />}
       {lotOpen && <LotDialog onClose={() => setLotOpen(false)} lotSync={lotSync} />}

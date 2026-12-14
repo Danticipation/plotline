@@ -1,9 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
 import { consumeAskQuota, releaseAskQuota } from "@/lib/ask-quota.functions";
+import { getAssistantConfig } from "@/lib/assistant-key.server";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { adviseAt, effectiveZone, plantsForPrompt } from "@/lib/advice";
 import { climateLabel, getPlace } from "@/lib/climate";
-import { getPlant } from "@/lib/plants";
+import { PLANTS, getPlant, type Plant } from "@/lib/plants";
+
+const plantsByName = new Map(PLANTS.map((plant) => [plant.name.toLowerCase(), plant]));
+
+function resolveMovePlant(row: Record<string, unknown>): Plant | null {
+  if (typeof row.plantid === "string") {
+    const byId = getPlant(row.plantid);
+    if (byId) return byId;
+  }
+  const name = typeof row.name === "string" ? row.name : typeof row.plant === "string" ? row.plant : null;
+  if (name) return plantsByName.get(name.trim().toLowerCase()) ?? null;
+  return null;
+}
+
+function lowerKeys(row: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(row)) out[key.toLowerCase()] = value;
+  return out;
+}
 import {
   isKnownSpotKind,
   normalizeSpotKind,
@@ -133,24 +152,52 @@ function textOf(content: unknown) {
     .join("");
 }
 
+function salvageMovesJson(body: string): { summary?: unknown; moves?: unknown } {
+  const summaryMatch = body.match(/"summary"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  const moves: Array<Record<string, unknown>> = [];
+  const keyRe = /"(plantId|name|plant)"\s*:\s*"([^"]+)"/gi;
+  for (const match of body.matchAll(keyRe)) {
+    const window = body.slice(match.index, match.index + 300);
+    const xMatch = window.match(/"(?:xFt|xft|x)"\s*:\s*(-?\d+(?:\.\d+)?)/i);
+    const yMatch = window.match(/"(?:yFt|yft|y)"\s*:\s*(-?\d+(?:\.\d+)?)/i);
+    if (!xMatch || !yMatch) continue;
+    const noteMatch = window.match(/"note"\s*:\s*"((?:[^"\\]|\\.)*)"/i);
+    const key = match[1].toLowerCase() === "plantid" ? "plantId" : match[1].toLowerCase();
+    moves.push({
+      [key]: match[2],
+      xFt: Number(xMatch[1]),
+      yFt: Number(yMatch[1]),
+      note: noteMatch ? noteMatch[1] : "",
+    });
+  }
+  return { summary: summaryMatch ? summaryMatch[1] : undefined, moves };
+}
+
 function parseMoves(raw: string, lot: Lot): { summary: string; moves: AskMove[] } {
   const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
   const body = fenced ? fenced[1] : raw;
   const start = body.indexOf("{");
   const end = body.lastIndexOf("}");
   if (start < 0 || end < start) throw new Error("unreadable");
-  const parsed = JSON.parse(body.slice(start, end + 1)) as { summary?: unknown; moves?: unknown };
+  let parsed: { summary?: unknown; moves?: unknown };
+  try {
+    parsed = JSON.parse(body.slice(start, end + 1)) as { summary?: unknown; moves?: unknown };
+  } catch {
+    parsed = salvageMovesJson(body);
+  }
   const summary = typeof parsed.summary === "string" ? parsed.summary.slice(0, 900) : "";
   const moves: AskMove[] = [];
   if (Array.isArray(parsed.moves)) {
     for (const move of parsed.moves.slice(0, 4)) {
       if (!move || typeof move !== "object") continue;
-      const row = move as Record<string, unknown>;
-      const plant = typeof row.plantId === "string" ? getPlant(row.plantId) : null;
-      if (!plant || typeof row.xFt !== "number" || typeof row.yFt !== "number") continue;
+      const row = lowerKeys(move as Record<string, unknown>);
+      const plant = resolveMovePlant(row);
+      const xFt = typeof row.xft === "number" ? row.xft : typeof row.x === "number" ? row.x : NaN;
+      const yFt = typeof row.yft === "number" ? row.yft : typeof row.y === "number" ? row.y : NaN;
+      if (!plant || !Number.isFinite(xFt) || !Number.isFinite(yFt)) continue;
       const margin = Math.min(plant.spreadFt / 4, 4);
-      const x = Math.min(lot.widthFt - 1, Math.max(1, row.xFt));
-      const y = Math.min(lot.depthFt - 1, Math.max(1, row.yFt));
+      const x = Math.min(lot.widthFt - 1, Math.max(1, xFt));
+      const y = Math.min(lot.depthFt - 1, Math.max(1, yFt));
       moves.push({
         plantId: plant.id,
         name: plant.name,
@@ -163,10 +210,74 @@ function parseMoves(raw: string, lot: Lot): { summary: string; moves: AskMove[] 
   return { summary, moves };
 }
 
+function validatedMoves(moves: AskMove[], lot: Lot): AskMove[] {
+  const kept = lot.placed.filter((placed) => {
+    const advice = adviseAt(placed.plantId, placed.x, placed.y, lot, placed.id);
+    return advice?.verdict !== "no";
+  });
+  const accepted: AskMove[] = [];
+  const working: Lot = { ...lot, placed: [...kept] };
+  for (const move of moves) {
+    let placedMove: AskMove | null = null;
+    for (let radius = 0; radius <= 12 && !placedMove; radius += radius === 0 ? 2 : 2) {
+      const offsets =
+        radius === 0
+          ? [[0, 0]]
+          : [
+              [radius, 0],
+              [-radius, 0],
+              [0, radius],
+              [0, -radius],
+              [radius, radius],
+              [radius, -radius],
+              [-radius, radius],
+              [-radius, -radius],
+            ];
+      for (const [dx, dy] of offsets) {
+        const x = Math.round(Math.min(lot.widthFt - 1, Math.max(1, move.xFt + dx)) * 2) / 2;
+        const y = Math.round(Math.min(lot.depthFt - 1, Math.max(1, move.yFt + dy)) * 2) / 2;
+        const advice = adviseAt(move.plantId, x, y, working);
+        if (!advice || advice.verdict === "no") continue;
+        placedMove = { ...move, xFt: x, yFt: y, note: advice.headline.slice(0, 180) };
+        break;
+      }
+    }
+    if (!placedMove) continue;
+    accepted.push(placedMove);
+    working.placed = [
+      ...working.placed,
+      { id: `ask-${accepted.length}`, plantId: placedMove.plantId, x: placedMove.xFt, y: placedMove.yFt },
+    ];
+  }
+  return accepted;
+}
+
+function looksLikeTemplateEcho(summary: string): boolean {
+  const text = summary.trim();
+  return (
+    /^\d+\s*to\s*\d+\s+sentences\.?$/i.test(text) ||
+    /^one sentence\.?$/i.test(text) ||
+    (/json only|no markdown/i.test(text) && text.length < 60)
+  );
+}
+
+function fallbackSummary(moves: AskMove[]): string {
+  const names = [...new Set(moves.map((move) => move.name))];
+  return `A layout that fits this lot: ${names.join(", ")}.`;
+}
+
 export const askPlotline = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(validate)
   .handler(async ({ data, context }): Promise<AskResult> => {
+    const assistant = getAssistantConfig();
+    if (assistant.provider === "xai" && !assistant.apiKey) {
+      return {
+        ok: false,
+        error: "The written layout needs the assistant, and it is not available right now.",
+      };
+    }
+
     const quota = await consumeAskQuota(context.userId);
     if (!quota.ok) return { ok: false, error: quota.error };
     const usageDate = quota.usageDate;
@@ -176,16 +287,12 @@ export const askPlotline = createServerFn({ method: "POST" })
       return { ok: false, error };
     }
 
-    const apiKey = process.env.XAI_API_KEY;
-    if (!apiKey) {
-      return failAfterConsume(
-        "The written layout needs the assistant, and it is not available right now.",
-      );
-    }
-
+    let prompt: string;
+    let lot: Lot;
+    try {
     const place = getPlace(data.placeId);
     if (!place) return failAfterConsume("Unknown place");
-    const lot = asLot(data);
+    lot = asLot(data);
     const zone = effectiveZone(lot);
     const catalog = plantsForPrompt(lot)
       .map(
@@ -208,7 +315,7 @@ export const askPlotline = createServerFn({ method: "POST" })
       })
       .join("\n");
 
-    const prompt = `You are Plotline. Say no when a plant does not belong. North is up. South of a building is sunny.
+    prompt = `You are Plotline. Say no when a plant does not belong. North points ${["up", "right", "down", "left"][(lot.northDeg ?? 0) / 90]} on the plan. The side of a building facing away from north is sunny; the north side is shade.
 JSON only, no markdown:
 {"summary":"2 to 4 sentences","moves":[{"plantId":"id","xFt":0,"yFt":0,"note":"one sentence"}]}
 At most 4 moves. plantId must be copied from the catalog. Keep trunks inside the lot and off houses, patios, paths, and water. Shade plants go in shade beds. If a planted line is NO, say to pull it out and do not repeat it.
@@ -221,20 +328,26 @@ Planted:
 ${placed || "(none)"}
 Catalog:
 ${catalog}`;
+    } catch (error) {
+      console.error("plotline ask failed", error);
+      return failAfterConsume(
+        "The assistant did not answer. The yes or no on each plant still stands.",
+      );
+    }
 
     try {
-      const response = await fetch("https://api.x.ai/v1/chat/completions", {
+      const response = await fetch(`${assistant.baseUrl}/chat/completions`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
+          ...(assistant.apiKey ? { Authorization: `Bearer ${assistant.apiKey}` } : {}),
         },
-        signal: AbortSignal.timeout(40000),
+        signal: AbortSignal.timeout(assistant.provider === "ollama" ? 120000 : 40000),
         body: JSON.stringify({
-          model: "grok-4.5",
+          model: assistant.model,
           temperature: 0.2,
           max_tokens: 900,
-          reasoning_effort: "low",
+          ...(assistant.provider === "xai" ? { reasoning_effort: "low" } : {}),
           messages: [{ role: "user", content: prompt }],
         }),
       });
@@ -246,8 +359,20 @@ ${catalog}`;
       const body = (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
       const text = textOf(body.choices?.[0]?.message?.content);
       const parsed = parseMoves(text, lot);
-      if (!parsed.summary) return failAfterConsume("The layout came back empty. Try once more.");
-      return { ok: true, summary: parsed.summary, moves: parsed.moves };
+      const moves = validatedMoves(parsed.moves, lot);
+      if (!moves.length) {
+        console.error("plotline ask: no valid moves", {
+          summaryLength: parsed.summary.trim().length,
+          rawMoves: parsed.moves.length,
+          raw: text.slice(0, 300),
+        });
+        return failAfterConsume("The layout came back with no plants that fit this lot. Try once more.");
+      }
+      const summary =
+        parsed.summary.trim().length < 20 || looksLikeTemplateEcho(parsed.summary)
+          ? fallbackSummary(moves)
+          : parsed.summary;
+      return { ok: true, summary, moves };
     } catch (error) {
       console.error("plotline ask failed", error);
       if (error instanceof Error && error.name === "TimeoutError") {

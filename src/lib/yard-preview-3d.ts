@@ -4,7 +4,6 @@ import {
   BoxGeometry,
   Color,
   ConeGeometry,
-  CylinderGeometry,
   DirectionalLight,
   Fog,
   Group,
@@ -24,6 +23,7 @@ import {
   type PerspectiveCamera,
   type WebGLRenderer,
 } from "@/lib/three";
+import { eastVector, northVector } from "@/lib/orientation";
 import { getPlant } from "@/lib/plants";
 import { isBuildingKind, isNoPlantSpotKind, type Lot, Spot, SpotKind } from "@/lib/types";
 import { updateBillboardMeshes } from "@/lib/yard-preview-billboards";
@@ -31,19 +31,31 @@ import { buildPlantMesh, disposePlantMapCache } from "@/lib/yard-preview-plants"
 import { isSharedPreviewTexture } from "@/lib/yard-preview-texture-singleton";
 import {
   hexToColor,
-  makeClapboardBumpTexture,
-  makeClapboardTexture,
   makeConcreteBumpTexture,
   makeConcreteTexture,
+  makeGravelBumpTexture,
+  makeGravelTexture,
   makeGrassAlbedoTexture,
   makeGrassBumpTexture,
   makePaverBumpTexture,
   makePaverTexture,
-  makeRoofShingleTexture,
   makeSkyGradientTexture,
   makeSoilTexture,
   tileTexture,
 } from "@/lib/yard-preview-textures";
+import {
+  createHouseStructure,
+  createShopStructure,
+  createShedStructure,
+  createStructureMaterials,
+  houseRoofRiseFt,
+  houseWallHeightFt,
+  shedWallHeightFt,
+  SHED_ROOF_RISE_FT,
+  shopWallHeightFt,
+  SHOP_ROOF_RISE_FT,
+  type StructureMaterials,
+} from "@/lib/yard-preview-structures";
 
 const FT = 1;
 
@@ -218,6 +230,24 @@ function spotMaterial(
         depthWrite: !overlay,
       });
     }
+    case "gravel": {
+      const map = makeGravelTexture();
+      const bump = makeGravelBumpTexture();
+      tileTexture(map, 6, 6);
+      tileTexture(bump, 6, 6);
+      return new MeshStandardMaterial({
+        map,
+        bumpMap: bump,
+        bumpScale: 0.09,
+        color: new Color(0xcfc2ab),
+        roughness: 0.96,
+        metalness: 0,
+        envMapIntensity: 0.22,
+        transparent: overlay,
+        opacity: overlay ? 0.55 : 1,
+        depthWrite: !overlay,
+      });
+    }
     case "house":
     case "shop":
     case "shed":
@@ -227,280 +257,6 @@ function spotMaterial(
       return base(palette.paperDeep, 0.9, 0);
     }
   }
-}
-
-/** Visible wall height (ft) — plan footprint only; main house reads tallest on the lot. */
-function houseWallHeightFt(spot: Spot): number {
-  const span = Math.sqrt(spot.w * spot.h);
-  return Math.min(16, Math.max(13, span * 0.28));
-}
-
-function shopWallHeightFt(): number {
-  return 9.5;
-}
-
-function shedWallHeightFt(): number {
-  return 6.5;
-}
-
-function houseRoofRiseFt(spot: Spot, wallH: number): number {
-  const foot = Math.max(spot.w, spot.h);
-  return Math.min(7, Math.max(4.5, foot * 0.14 + wallH * 0.12));
-}
-
-function addHouseMesh(
-  parent: Object3D,
-  spot: Spot,
-  palette: YardPreviewPalette,
-  overlay: boolean,
-  pos: Vector3,
-) {
-  const wallH = houseWallHeightFt(spot);
-  const roofRise = houseRoofRiseFt(spot, wallH);
-  const g = new Group();
-  g.position.copy(pos);
-  g.position.y = GROUND_THICKNESS_FT;
-  g.userData.spotKind = spot.kind;
-  g.userData.spotId = spot.id;
-  const w = spot.w * FT;
-  const d = spot.h * FT;
-  const overlayOp = overlay ? 0.55 : 1;
-  const sidingMap = makeClapboardTexture("#f3eee4", "#d4cbb8");
-  const sidingBump = makeClapboardBumpTexture();
-  const siding = new MeshStandardMaterial({
-    map: sidingMap,
-    bumpMap: sidingBump,
-    bumpScale: 0.04,
-    color: new Color(0xf4efe6),
-    roughness: 0.78,
-    metalness: 0.02,
-    envMapIntensity: 0.42,
-    transparent: overlay,
-    opacity: overlayOp,
-    depthWrite: !overlay,
-  });
-  const roofMap = makeRoofShingleTexture();
-  const roofMat = new MeshStandardMaterial({
-    map: roofMap,
-    color: new Color(0x5a5e66),
-    roughness: 0.86,
-    metalness: 0.06,
-    envMapIntensity: 0.35,
-    transparent: overlay,
-    opacity: overlayOp,
-    depthWrite: !overlay,
-  });
-  const trimMat = new MeshStandardMaterial({
-    color: new Color(0xf7f4ee),
-    roughness: 0.55,
-    metalness: 0.03,
-    envMapIntensity: 0.4,
-    transparent: overlay,
-    opacity: overlayOp,
-    depthWrite: !overlay,
-  });
-  const foundMat = new MeshStandardMaterial({
-    map: makeConcreteTexture(),
-    color: new Color(0xc8cac8),
-    roughness: 0.92,
-    metalness: 0.03,
-    transparent: overlay,
-    opacity: overlay ? 0.5 : 1,
-    depthWrite: !overlay,
-  });
-
-  const foundation = new Mesh(new BoxGeometry(w + 0.28, 0.5, d + 0.28), foundMat);
-  foundation.position.y = 0.25;
-  foundation.receiveShadow = true;
-  g.add(foundation);
-
-  const wall = new Mesh(new BoxGeometry(w, wallH, d), siding);
-  wall.position.y = wallH / 2 + 0.5;
-  wall.castShadow = true;
-  wall.receiveShadow = true;
-  g.add(wall);
-
-  const boardW = 0.22;
-  for (const [x, z] of [
-    [-w / 2, -d / 2],
-    [w / 2, -d / 2],
-    [-w / 2, d / 2],
-    [w / 2, d / 2],
-  ] as const) {
-    const board = new Mesh(new BoxGeometry(boardW, wallH + 0.08, boardW), trimMat);
-    board.position.set(x, wallH / 2 + 0.5, z);
-    board.castShadow = true;
-    g.add(board);
-  }
-
-  const fascia = new Mesh(new BoxGeometry(w + 0.35, 0.22, d + 0.35), trimMat);
-  fascia.position.y = wallH + 0.58;
-  g.add(fascia);
-
-  const hipSpan = Math.max(w, d) * 0.56;
-  const hipRoof = new Mesh(new CylinderGeometry(0, hipSpan, roofRise, 4, 1), roofMat);
-  hipRoof.rotation.y = Math.PI / 4;
-  hipRoof.position.set(0, wallH + roofRise / 2 + 0.7, 0);
-  hipRoof.castShadow = true;
-  g.add(hipRoof);
-
-  const winMat = new MeshStandardMaterial({
-    color: new Color(0xa8cce0),
-    roughness: 0.12,
-    metalness: 0.18,
-    envMapIntensity: 0.9,
-    transparent: overlay,
-    opacity: overlay ? 0.45 : 0.88,
-    depthWrite: !overlay,
-  });
-  const winW = w * 0.15;
-  const winH = wallH * 0.24;
-  for (const [xOff, yOff] of [
-    [-w * 0.24, 0],
-    [w * 0.24, 0],
-  ] as const) {
-    const frame = new Mesh(new BoxGeometry(winW + 0.2, winH + 0.2, 0.1), trimMat);
-    frame.position.set(xOff, wallH * 0.58 + yOff + 0.5, d / 2 + 0.05);
-    g.add(frame);
-    const win = new Mesh(new BoxGeometry(winW, winH, 0.08), winMat);
-    win.position.set(xOff, wallH * 0.58 + yOff + 0.5, d / 2 + 0.1);
-    g.add(win);
-  }
-
-  const doorMat = new MeshStandardMaterial({
-    color: new Color(0x6a4a38),
-    roughness: 0.62,
-    metalness: 0.04,
-    envMapIntensity: 0.3,
-    transparent: overlay,
-    opacity: overlayOp,
-    depthWrite: !overlay,
-  });
-  const door = new Mesh(new BoxGeometry(w * 0.12, wallH * 0.42, 0.12), doorMat);
-  door.position.set(0, wallH * 0.28 + 0.5, d / 2 + 0.07);
-  g.add(door);
-  const doorTrim = new Mesh(new BoxGeometry(w * 0.14, wallH * 0.45, 0.06), trimMat);
-  doorTrim.position.set(0, wallH * 0.28 + 0.5, d / 2 + 0.04);
-  g.add(doorTrim);
-
-  parent.add(g);
-}
-
-function addShopMesh(
-  parent: Object3D,
-  spot: Spot,
-  palette: YardPreviewPalette,
-  overlay: boolean,
-  pos: Vector3,
-) {
-  const wallH = shopWallHeightFt();
-  const roofH = 2.2;
-  const g = new Group();
-  g.position.copy(pos);
-  g.position.y = GROUND_THICKNESS_FT;
-  g.userData.spotKind = spot.kind;
-  g.userData.spotId = spot.id;
-  const w = spot.w * FT;
-  const d = spot.h * FT;
-  const wallMat = new MeshStandardMaterial({
-    color: new Color(0xb8b6b0),
-    roughness: 0.72,
-    metalness: 0.08,
-    envMapIntensity: 0.4,
-    transparent: overlay,
-    opacity: overlay ? 0.55 : 1,
-    depthWrite: !overlay,
-  });
-  const roofMat = new MeshStandardMaterial({
-    map: makeRoofShingleTexture(),
-    color: new Color(0x5c6068),
-    roughness: 0.84,
-    metalness: 0.06,
-    transparent: overlay,
-    opacity: overlay ? 0.55 : 1,
-    depthWrite: !overlay,
-  });
-
-  const foundation = new Mesh(
-    new BoxGeometry(w + 0.35, 0.5, d + 0.35),
-    new MeshStandardMaterial({
-      map: makeConcreteTexture(),
-      color: new Color(0xc8cac8),
-      roughness: 0.92,
-      transparent: overlay,
-      opacity: overlay ? 0.5 : 1,
-      depthWrite: !overlay,
-    }),
-  );
-  foundation.position.y = 0.25;
-  foundation.receiveShadow = true;
-  g.add(foundation);
-
-  const wall = new Mesh(new BoxGeometry(w, wallH, d), wallMat);
-  wall.name = "shop-wall";
-  wall.position.y = wallH / 2 + 0.5;
-  wall.castShadow = true;
-  wall.receiveShadow = true;
-  g.add(wall);
-
-  const roof = new Mesh(new BoxGeometry(w * 1.02, roofH, d * 1.04), roofMat);
-  roof.name = "shop-roof";
-  roof.position.y = wallH + roofH / 2 + 0.5;
-  roof.castShadow = true;
-  g.add(roof);
-
-  parent.add(g);
-}
-
-function addShedMesh(
-  parent: Object3D,
-  spot: Spot,
-  palette: YardPreviewPalette,
-  overlay: boolean,
-  pos: Vector3,
-) {
-  const wallH = shedWallHeightFt();
-  const g = new Group();
-  g.position.copy(pos);
-  g.position.y = GROUND_THICKNESS_FT;
-  g.userData.spotKind = spot.kind;
-  g.userData.spotId = spot.id;
-  const w = spot.w * FT;
-  const d = spot.h * FT;
-  const wallMat = new MeshStandardMaterial({
-    map: makeClapboardTexture("#ebe4d4", "#cfc6b4"),
-    bumpMap: makeClapboardBumpTexture(),
-    bumpScale: 0.03,
-    color: new Color(0xe8e0d0),
-    roughness: 0.8,
-    metalness: 0.02,
-    envMapIntensity: 0.35,
-    transparent: overlay,
-    opacity: overlay ? 0.55 : 1,
-    depthWrite: !overlay,
-  });
-  const roofMat = new MeshStandardMaterial({
-    map: makeRoofShingleTexture(),
-    color: new Color(0x6a6e74),
-    roughness: 0.86,
-    metalness: 0.05,
-    transparent: overlay,
-    opacity: overlay ? 0.55 : 1,
-    depthWrite: !overlay,
-  });
-
-  const wall = new Mesh(new BoxGeometry(w, wallH, d), wallMat);
-  wall.position.y = wallH / 2 + 0.15;
-  wall.castShadow = true;
-  wall.receiveShadow = true;
-  g.add(wall);
-
-  const roof = new Mesh(new BoxGeometry(w * 1.05, 0.35, d * 1.08), roofMat);
-  roof.position.y = wallH + 0.32;
-  roof.castShadow = true;
-  g.add(roof);
-
-  parent.add(g);
 }
 
 /** Extra height above the yard ground top so slabs never share a face with the lawn. */
@@ -514,6 +270,7 @@ function slabLiftAboveGround(kind: SpotKind): number {
       return 0.034;
     case "driveway":
     case "path":
+    case "gravel":
     case "patio":
       return 0.048;
     case "house":
@@ -528,7 +285,7 @@ function slabLiftAboveGround(kind: SpotKind): number {
 }
 
 function hardscapeSlabThickness(kind: SpotKind): number {
-  if (kind === "driveway" || kind === "path" || kind === "patio") return 0.09;
+  if (kind === "driveway" || kind === "path" || kind === "patio" || kind === "gravel") return 0.09;
   return SLAB_THICKNESS_FT;
 }
 
@@ -550,19 +307,19 @@ function addFlatSpotMesh(
   mesh.position.set(pos.x, GROUND_THICKNESS_FT + lift + thickness / 2, pos.z);
   mesh.receiveShadow = true;
   mesh.castShadow = false;
-  mesh.renderOrder = spot.kind === "driveway" || spot.kind === "path" ? 3 : 2;
+  mesh.renderOrder = spot.kind === "driveway" || spot.kind === "path" || spot.kind === "gravel" ? 3 : 2;
   mesh.name = `slab-${spot.id}`;
   mesh.userData.spotKind = spot.kind;
   mesh.userData.spotId = spot.id;
   parent.add(mesh);
 
-  if (spot.kind === "driveway" || spot.kind === "path" || spot.kind === "patio") {
+  if (spot.kind === "driveway" || spot.kind === "path" || spot.kind === "patio" || spot.kind === "gravel") {
     const edgeH = thickness * 0.42;
     const slabBottom = GROUND_THICKNESS_FT + lift;
     const edge = new Mesh(
       new BoxGeometry(w + 0.3, edgeH, d + 0.3),
       new MeshStandardMaterial({
-        color: new Color(spot.kind === "patio" ? 0xb8aea0 : 0xb0b2b4),
+        color: new Color(spot.kind === "patio" || spot.kind === "gravel" ? 0xb8aea0 : 0xb0b2b4),
         roughness: 0.88,
         metalness: 0.03,
         envMapIntensity: 0.25,
@@ -579,21 +336,27 @@ function addFlatSpotMesh(
   }
 }
 
-function addSpotMesh(parent: Object3D, spot: Spot, palette: YardPreviewPalette, overlay: boolean) {
+function addSpotMesh(
+  parent: Object3D,
+  spot: Spot,
+  palette: YardPreviewPalette,
+  overlay: boolean,
+  materials: StructureMaterials,
+) {
   const cx = spot.x + spot.w / 2;
   const cz = spot.y + spot.h / 2;
   const pos = lotToWorld(cx, cz);
 
-  if (spot.kind === "house") {
-    addHouseMesh(parent, spot, palette, overlay, pos);
-    return;
-  }
-  if (spot.kind === "shop") {
-    addShopMesh(parent, spot, palette, overlay, pos);
-    return;
-  }
-  if (spot.kind === "shed") {
-    addShedMesh(parent, spot, palette, overlay, pos);
+  if (spot.kind === "house" || spot.kind === "shop" || spot.kind === "shed") {
+    const structure =
+      spot.kind === "house"
+        ? createHouseStructure(spot, materials)
+        : spot.kind === "shop"
+          ? createShopStructure(spot, materials)
+          : createShedStructure(spot, materials);
+    structure.position.copy(pos);
+    structure.position.y = GROUND_THICKNESS_FT;
+    parent.add(structure);
     return;
   }
 
@@ -773,15 +536,15 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
   scene.add(sun.target);
 
   function clearGroup(group: Group) {
+    const disposedMats = new Set<Material>();
     while (group.children.length) {
       const child = group.children[0];
       group.remove(child);
-      disposeObject(child);
+      disposeObject(child, disposedMats);
     }
   }
 
-  function disposeObject(obj: Object3D) {
-    const disposedMats = new Set<Material>();
+  function disposeObject(obj: Object3D, disposedMats: Set<Material> = new Set<Material>()) {
     obj.traverse((node: Object3D) => {
       if (node instanceof InstancedMesh) {
         node.geometry?.dispose();
@@ -803,8 +566,16 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     const lotW = lot.widthFt * FT;
     const lotD = lot.depthFt * FT;
     const span = Math.max(lotW, lotD);
-    sun.position.set(lotW * 0.22, Math.max(28, span * 0.95), lotD + Math.max(18, lotD * 0.28));
     sun.target.position.set(lotW / 2, 0, lotD * 0.42);
+    const east = eastVector(lot);
+    const north = northVector(lot);
+    const eastOff = lotW * 0.22 - lotW / 2;
+    const southOff = lotD + Math.max(18, lotD * 0.28) - lotD * 0.42;
+    sun.position.set(
+      sun.target.position.x + east.x * eastOff - north.x * southOff,
+      Math.max(28, span * 0.95),
+      sun.target.position.z + east.y * eastOff - north.y * southOff,
+    );
     sun.target.updateMatrixWorld();
     const cam = sun.shadow.camera;
     const range = span * 0.72 + 14;
@@ -878,8 +649,9 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     scene.fog = overlay ? null : new Fog(YARD_PREVIEW_SKY, clip.fogNear, clip.fogFar);
 
     const spots = [...lot.spots].sort((a, b) => a.y + a.h / 2 - (b.y + b.h / 2));
+    const structureMaterials = createStructureMaterials(overlay, palette);
     for (const spot of spots) {
-      addSpotMesh(hardscape, spot, palette, overlay);
+      addSpotMesh(hardscape, spot, palette, overlay, structureMaterials);
     }
     addInstancedLawnGrass(hardscape, lot, palette, overlay);
   }
@@ -1078,11 +850,10 @@ type StructureFootprint = {
 
 function buildingWallHeightFt(kind: Spot["kind"], spot: Spot): number {
   if (kind === "shop") {
-    const wallH = shopWallHeightFt();
-    return wallH + 2.2 + 0.75;
+    return shopWallHeightFt(spot) + SHOP_ROOF_RISE_FT + 0.75;
   }
   if (kind === "shed") {
-    return shedWallHeightFt() + 0.5;
+    return shedWallHeightFt(spot) + SHED_ROOF_RISE_FT + 0.5;
   }
   const wallH = houseWallHeightFt(spot);
   const roofRise = houseRoofRiseFt(spot, wallH);
@@ -1118,6 +889,7 @@ function southernmostExtentFt(
     if (
       spot.kind === "path" ||
       spot.kind === "driveway" ||
+      spot.kind === "gravel" ||
       spot.kind === "bed" ||
       spot.kind === "patio" ||
       spot.kind === "lawn"
@@ -1190,6 +962,7 @@ function minSouthClearanceFt(lot: Lot): number {
         min = Math.max(min, 10 + spot.w * 0.08);
         break;
       case "driveway":
+      case "gravel":
       case "patio":
       case "path":
         min = Math.max(min, 8 + span * 0.12);
