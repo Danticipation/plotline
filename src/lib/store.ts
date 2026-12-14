@@ -38,7 +38,17 @@ type PlotState = {
     patch: Partial<
       Pick<
         Lot,
-        "name" | "widthFt" | "depthFt" | "soil" | "placeId" | "zoneOverride" | "budgetTotalUsd" | "budgetIncludesInstall"
+        | "name"
+        | "widthFt"
+        | "depthFt"
+        | "northDeg"
+        | "soil"
+        | "placeId"
+        | "zoneOverride"
+        | "budgetTotalUsd"
+        | "budgetPlantsUsd"
+        | "budgetHardscapeUsd"
+        | "budgetIncludesInstall"
       >
     >,
   ) => void;
@@ -55,6 +65,7 @@ const emptyLot = (): Lot => ({
   name: "Back lot",
   widthFt: 60,
   depthFt: 80,
+  northDeg: 0,
   soil: "loam",
   placeId: "corvallis",
   zoneOverride: null,

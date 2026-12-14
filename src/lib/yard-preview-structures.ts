@@ -62,16 +62,17 @@ function overlayMaterial(params: MaterialParams, overlay: boolean, overlayOpacit
 }
 
 export function houseWallHeightFt(spot: Spot): number {
+  if (spot.heightFt) return spot.heightFt;
   const span = Math.sqrt(spot.w * spot.h);
   return Math.min(16, Math.max(13, span * 0.28));
 }
 
-export function shopWallHeightFt(): number {
-  return 9.5;
+export function shopWallHeightFt(spot?: Spot): number {
+  return spot?.heightFt ?? 9.5;
 }
 
-export function shedWallHeightFt(): number {
-  return 6.5;
+export function shedWallHeightFt(spot?: Spot): number {
+  return spot?.heightFt ?? 6.5;
 }
 
 export function houseRoofRiseFt(spot: Spot, wallH: number): number {
@@ -423,7 +424,7 @@ export function createShopStructure(spot: Spot, materials: StructureMaterials): 
   group.userData.spotId = spot.id;
   const w = spot.w * FT;
   const d = spot.h * FT;
-  const wallH = shopWallHeightFt();
+  const wallH = shopWallHeightFt(spot);
   const wallTop = FOUNDATION_H_FT + wallH;
   const eaveY = wallTop + 0.12;
 
@@ -465,7 +466,7 @@ export function createShedStructure(spot: Spot, materials: StructureMaterials): 
   group.userData.spotId = spot.id;
   const w = spot.w * FT;
   const d = spot.h * FT;
-  const wallH = shedWallHeightFt();
+  const wallH = shedWallHeightFt(spot);
   const wallTop = SHED_FOUNDATION_H_FT + wallH;
   const eaveY = wallTop + 0.1;
 

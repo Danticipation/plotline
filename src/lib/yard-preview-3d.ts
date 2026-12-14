@@ -23,6 +23,7 @@ import {
   type PerspectiveCamera,
   type WebGLRenderer,
 } from "@/lib/three";
+import { eastVector, northVector } from "@/lib/orientation";
 import { getPlant } from "@/lib/plants";
 import { isBuildingKind, isNoPlantSpotKind, type Lot, Spot, SpotKind } from "@/lib/types";
 import { updateBillboardMeshes } from "@/lib/yard-preview-billboards";
@@ -32,6 +33,8 @@ import {
   hexToColor,
   makeConcreteBumpTexture,
   makeConcreteTexture,
+  makeGravelBumpTexture,
+  makeGravelTexture,
   makeGrassAlbedoTexture,
   makeGrassBumpTexture,
   makePaverBumpTexture,
@@ -227,6 +230,24 @@ function spotMaterial(
         depthWrite: !overlay,
       });
     }
+    case "gravel": {
+      const map = makeGravelTexture();
+      const bump = makeGravelBumpTexture();
+      tileTexture(map, 6, 6);
+      tileTexture(bump, 6, 6);
+      return new MeshStandardMaterial({
+        map,
+        bumpMap: bump,
+        bumpScale: 0.09,
+        color: new Color(0xcfc2ab),
+        roughness: 0.96,
+        metalness: 0,
+        envMapIntensity: 0.22,
+        transparent: overlay,
+        opacity: overlay ? 0.55 : 1,
+        depthWrite: !overlay,
+      });
+    }
     case "house":
     case "shop":
     case "shed":
@@ -249,6 +270,7 @@ function slabLiftAboveGround(kind: SpotKind): number {
       return 0.034;
     case "driveway":
     case "path":
+    case "gravel":
     case "patio":
       return 0.048;
     case "house":
@@ -263,7 +285,7 @@ function slabLiftAboveGround(kind: SpotKind): number {
 }
 
 function hardscapeSlabThickness(kind: SpotKind): number {
-  if (kind === "driveway" || kind === "path" || kind === "patio") return 0.09;
+  if (kind === "driveway" || kind === "path" || kind === "patio" || kind === "gravel") return 0.09;
   return SLAB_THICKNESS_FT;
 }
 
@@ -285,19 +307,19 @@ function addFlatSpotMesh(
   mesh.position.set(pos.x, GROUND_THICKNESS_FT + lift + thickness / 2, pos.z);
   mesh.receiveShadow = true;
   mesh.castShadow = false;
-  mesh.renderOrder = spot.kind === "driveway" || spot.kind === "path" ? 3 : 2;
+  mesh.renderOrder = spot.kind === "driveway" || spot.kind === "path" || spot.kind === "gravel" ? 3 : 2;
   mesh.name = `slab-${spot.id}`;
   mesh.userData.spotKind = spot.kind;
   mesh.userData.spotId = spot.id;
   parent.add(mesh);
 
-  if (spot.kind === "driveway" || spot.kind === "path" || spot.kind === "patio") {
+  if (spot.kind === "driveway" || spot.kind === "path" || spot.kind === "patio" || spot.kind === "gravel") {
     const edgeH = thickness * 0.42;
     const slabBottom = GROUND_THICKNESS_FT + lift;
     const edge = new Mesh(
       new BoxGeometry(w + 0.3, edgeH, d + 0.3),
       new MeshStandardMaterial({
-        color: new Color(spot.kind === "patio" ? 0xb8aea0 : 0xb0b2b4),
+        color: new Color(spot.kind === "patio" || spot.kind === "gravel" ? 0xb8aea0 : 0xb0b2b4),
         roughness: 0.88,
         metalness: 0.03,
         envMapIntensity: 0.25,
@@ -544,8 +566,16 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     const lotW = lot.widthFt * FT;
     const lotD = lot.depthFt * FT;
     const span = Math.max(lotW, lotD);
-    sun.position.set(lotW * 0.22, Math.max(28, span * 0.95), lotD + Math.max(18, lotD * 0.28));
     sun.target.position.set(lotW / 2, 0, lotD * 0.42);
+    const east = eastVector(lot);
+    const north = northVector(lot);
+    const eastOff = lotW * 0.22 - lotW / 2;
+    const southOff = lotD + Math.max(18, lotD * 0.28) - lotD * 0.42;
+    sun.position.set(
+      sun.target.position.x + east.x * eastOff - north.x * southOff,
+      Math.max(28, span * 0.95),
+      sun.target.position.z + east.y * eastOff - north.y * southOff,
+    );
     sun.target.updateMatrixWorld();
     const cam = sun.shadow.camera;
     const range = span * 0.72 + 14;
@@ -820,10 +850,10 @@ type StructureFootprint = {
 
 function buildingWallHeightFt(kind: Spot["kind"], spot: Spot): number {
   if (kind === "shop") {
-    return shopWallHeightFt() + SHOP_ROOF_RISE_FT + 0.75;
+    return shopWallHeightFt(spot) + SHOP_ROOF_RISE_FT + 0.75;
   }
   if (kind === "shed") {
-    return shedWallHeightFt() + SHED_ROOF_RISE_FT + 0.5;
+    return shedWallHeightFt(spot) + SHED_ROOF_RISE_FT + 0.5;
   }
   const wallH = houseWallHeightFt(spot);
   const roofRise = houseRoofRiseFt(spot, wallH);
@@ -859,6 +889,7 @@ function southernmostExtentFt(
     if (
       spot.kind === "path" ||
       spot.kind === "driveway" ||
+      spot.kind === "gravel" ||
       spot.kind === "bed" ||
       spot.kind === "patio" ||
       spot.kind === "lawn"
@@ -931,6 +962,7 @@ function minSouthClearanceFt(lot: Lot): number {
         min = Math.max(min, 10 + spot.w * 0.08);
         break;
       case "driveway":
+      case "gravel":
       case "patio":
       case "path":
         min = Math.max(min, 8 + span * 0.12);

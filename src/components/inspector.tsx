@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { advisePlaced, lotReview } from "@/lib/advice";
 import { getPlace } from "@/lib/climate";
 import { cn } from "@/lib/cn";
-import { formatFt } from "@/lib/format";
+import { formatFt, fromDisplay, snapHalf, toDisplay } from "@/lib/format";
 import { KIND_LABEL, getPlant } from "@/lib/plants";
 import { usePlot } from "@/lib/store";
-import type { Sun, Verdict } from "@/lib/types";
+import { isBuildingKind, type Spot, type Sun, type Unit, type Verdict } from "@/lib/types";
 import { BudgetBar } from "@/components/budget-bar";
 import { Button } from "@/components/ui/button";
 
@@ -118,7 +119,8 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
       spot.kind === "patio" ||
       spot.kind === "path" ||
       spot.kind === "water" ||
-      spot.kind === "driveway";
+      spot.kind === "driveway" ||
+      spot.kind === "gravel";
     return (
       <div className="flex flex-col gap-4 p-4">
         <div>
@@ -133,6 +135,7 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
           <p className="pt-2 text-sm text-muted tabular-nums">
             {formatFt(spot.w, unit)} wide · {formatFt(spot.h, unit)} deep
           </p>
+          <SpotSizeFields key={spot.id} spot={spot} lotW={lot.widthFt} lotD={lot.depthFt} unit={unit} onApply={(patch) => updateSpot(spot.id, patch)} />
         </div>
         {!sunLocked && (
           <div>
@@ -211,9 +214,111 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
       </Button>
       {onBudgetAsk && (
         <Button variant="ghost" onClick={onBudgetAsk}>
-          Suggest within budget
+          Design my whole yard
         </Button>
       )}
+    </div>
+  );
+}
+
+function defaultWallHeightFt(spot: Spot): number {
+  if (spot.kind === "shop") return 9.5;
+  if (spot.kind === "shed") return 6.5;
+  return Math.min(16, Math.max(13, Math.sqrt(spot.w * spot.h) * 0.28));
+}
+
+function SpotSizeFields({
+  spot,
+  lotW,
+  lotD,
+  unit,
+  onApply,
+}: {
+  spot: Spot;
+  lotW: number;
+  lotD: number;
+  unit: Unit;
+  onApply: (patch: Partial<Spot>) => void;
+}) {
+  const building = isBuildingKind(spot.kind);
+  const fmt = (ft: number) => String(Math.round(toDisplay(ft, unit) * 10) / 10);
+  const [width, setWidth] = useState(fmt(spot.w));
+  const [depth, setDepth] = useState(fmt(spot.h));
+  const [height, setHeight] = useState(fmt(spot.heightFt ?? defaultWallHeightFt(spot)));
+  const areaFt2 = spot.w * spot.h;
+  const areaText = unit === "ft" ? `${Math.round(areaFt2)} sq ft` : `${Math.round(areaFt2 / 10.7639)} sq m`;
+
+  function commit() {
+    const minFt = building ? 4 : 1;
+    const wFt = fromDisplay(Number(width), unit);
+    const hFt = fromDisplay(Number(depth), unit);
+    const maxW = Math.max(minFt, lotW - spot.x);
+    const maxH = Math.max(minFt, lotD - spot.y);
+    const patch: Partial<Spot> = {};
+    if (Number.isFinite(wFt)) patch.w = snapHalf(Math.min(maxW, Math.max(minFt, wFt)));
+    if (Number.isFinite(hFt)) patch.h = snapHalf(Math.min(maxH, Math.max(minFt, hFt)));
+    if (building) {
+      const wallFt = fromDisplay(Number(height), unit);
+      if (Number.isFinite(wallFt)) patch.heightFt = snapHalf(Math.min(40, Math.max(6, wallFt)));
+    }
+    if (patch.w != null) setWidth(fmt(patch.w));
+    if (patch.h != null) setDepth(fmt(patch.h));
+    if (patch.heightFt != null) setHeight(fmt(patch.heightFt));
+    if (Object.keys(patch).length) onApply(patch);
+  }
+
+  const fieldClass = "mt-1 h-11 w-full rounded-md border border-line bg-paper px-3 tabular-nums outline-none focus:border-moss";
+  return (
+    <div className="pt-3">
+      <div className={building ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-2"}>
+        <label className="text-sm">
+          Width ({unit})
+          <input
+            inputMode="decimal"
+            aria-label="Width"
+            value={width}
+            onChange={(event) => setWidth(event.target.value)}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+            className={fieldClass}
+          />
+        </label>
+        <label className="text-sm">
+          Depth ({unit})
+          <input
+            inputMode="decimal"
+            aria-label="Depth"
+            value={depth}
+            onChange={(event) => setDepth(event.target.value)}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+            className={fieldClass}
+          />
+        </label>
+        {building && (
+          <label className="text-sm">
+            Wall height ({unit})
+            <input
+              inputMode="decimal"
+              aria-label="Wall height"
+              value={height}
+              onChange={(event) => setHeight(event.target.value)}
+              onBlur={commit}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
+              }}
+              className={fieldClass}
+            />
+          </label>
+        )}
+      </div>
+      <p className="pt-1 text-xs text-muted tabular-nums">
+        Area {areaText}. You can still drag to fine-tune.
+      </p>
     </div>
   );
 }

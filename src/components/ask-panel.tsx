@@ -10,9 +10,10 @@ import { usePlot } from "@/lib/store";
 import { Badge } from "@/components/inspector";
 import { Button } from "@/components/ui/button";
 
-export function AskPanel({ onClose }: { onClose: () => void }) {
+export function AskPanel({ onClose, onDesign }: { onClose: () => void; onDesign?: () => void }) {
   const lot = usePlot((state) => state.lot);
   const addPlacements = usePlot((state) => state.addPlacements);
+  const removePlant = usePlot((state) => state.removePlant);
   const place = getPlace(lot.placeId);
   const review = lotReview(lot);
   const [loading, setLoading] = useState(false);
@@ -64,6 +65,7 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
   }
 
   function dropAll() {
+    for (const row of review.nos) removePlant(row.placed.id);
     addPlacements(moves.map((move) => ({ plantId: move.plantId, x: move.xFt, y: move.yFt })));
     setPlaced(true);
   }
@@ -114,6 +116,17 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
           <Button variant="primary" className="mt-4" onClick={ask} disabled={loading || (quota != null && quota.remaining <= 0)}>
             {loading ? "Reading the lot…" : summary ? "Ask again" : "Ask for a layout"}
           </Button>
+          {onDesign && (
+            <div className="mt-3 border-t border-line pt-3">
+              <p className="text-sm text-muted">
+                Want the assistant to design the whole yard? Answer a short questionnaire about your style,
+                priorities, and budget.
+              </p>
+              <Button variant="ghost" className="mt-2 w-full" onClick={onDesign}>
+                Design my whole yard
+              </Button>
+            </div>
+          )}
         </SignedIn>
         {error && <p className="pt-3 text-sm text-clay">{error}</p>}
         {summary && (
@@ -131,7 +144,11 @@ export function AskPanel({ onClose }: { onClose: () => void }) {
             )}
             {moves.length > 0 && (
               <Button variant="ink" className="mt-2" onClick={dropAll} disabled={placed}>
-                {placed ? "Placed on the lot" : "Drop these on the lot"}
+                {placed
+                  ? "Placed on the lot"
+                  : review.nos.length
+                    ? `Remove ${review.nos.length} plant${review.nos.length === 1 ? "" : "s"} and drop these`
+                    : "Drop these on the lot"}
               </Button>
             )}
           </div>

@@ -1,4 +1,5 @@
 import { clamp, snapHalf, uid } from "@/lib/format";
+import { houseFrameEastOff, houseHalfEast, isNorthOfHouse, isSouthOfHouse } from "@/lib/orientation";
 import { isBuildingKind, type Lot, Spot, SpotKind, Sun } from "@/lib/types";
 
 const KIND_NAME: Record<SpotKind, string> = {
@@ -8,6 +9,7 @@ const KIND_NAME: Record<SpotKind, string> = {
   path: "Path",
   water: "Water",
   driveway: "Driveway",
+  gravel: "Gravel",
   house: "House",
   shop: "Shop",
   shed: "Shed",
@@ -24,17 +26,16 @@ export function nextSpotName(lot: Lot, kind: SpotKind) {
 }
 
 export function sunForNewSpot(lot: Lot, kind: SpotKind, x: number, y: number, w: number, h: number): Sun {
-  if (isBuildingKind(kind) || kind === "patio" || kind === "path" || kind === "water" || kind === "driveway") {
+  if (isBuildingKind(kind) || kind === "patio" || kind === "path" || kind === "water" || kind === "driveway" || kind === "gravel") {
     return "full";
   }
   const cx = x + w / 2;
   const cy = y + h / 2;
   const house = mainHouse(lot);
-  if (!house) return kind === "lawn" ? "full" : "full";
-  const overHouseX = cx >= house.x && cx <= house.x + house.w;
-  if (overHouseX && cy < house.y) return "shade";
-  if (overHouseX && cy > house.y + house.h) return "full";
-  if (house && Math.abs(cx - (house.x + house.w / 2)) > house.w / 2) return "part";
+  if (!house) return "full";
+  if (isNorthOfHouse(lot, house, cx, cy)) return "shade";
+  if (isSouthOfHouse(lot, house, cx, cy)) return "full";
+  if (houseFrameEastOff(lot, house, cx, cy) > houseHalfEast(lot, house)) return "part";
   return "full";
 }
 

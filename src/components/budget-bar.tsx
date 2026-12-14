@@ -32,8 +32,41 @@ export function BudgetBar({ compact = false }: { compact?: boolean }) {
   const hasBudget = lot.budgetTotalUsd != null && lot.budgetTotalUsd > 0;
   const spentMid = (estimate.totalLow + estimate.totalHigh) / 2;
 
+  const plantsMid = (estimate.plantsLow + estimate.plantsHigh) / 2;
+  const hardscapeMid = (estimate.hardscapeLow + estimate.hardscapeHigh) / 2;
+  const splitMeters = (estimate.plantsCap != null || estimate.hardscapeCap != null) && (
+    <div className="mt-2 space-y-1.5">
+      {estimate.plantsCap != null && (
+        <div>
+          <p className="text-xs tabular-nums text-muted">
+            Landscape {formatUsdBand(estimate.plantsLow, estimate.plantsHigh)} / {formatUsdBand(estimate.plantsCap, estimate.plantsCap)}
+            {estimate.plantsRemainingLow != null && estimate.plantsRemainingHigh != null
+              ? estimate.overPlantsBudget
+                ? " — over"
+                : ` — ${formatUsdBand(Math.max(0, estimate.plantsRemainingLow), Math.max(0, estimate.plantsRemainingHigh))} left`
+              : ""}
+          </p>
+          <SpendMeter hasBudget overBudget={estimate.overPlantsBudget} spentMid={plantsMid} cap={estimate.plantsCap} />
+        </div>
+      )}
+      {estimate.hardscapeCap != null && (
+        <div>
+          <p className="text-xs tabular-nums text-muted">
+            Hardscape {formatUsdBand(estimate.hardscapeLow, estimate.hardscapeHigh)} / {formatUsdBand(estimate.hardscapeCap, estimate.hardscapeCap)}
+            {estimate.hardscapeRemainingLow != null && estimate.hardscapeRemainingHigh != null
+              ? estimate.overHardscapeBudget
+                ? " — over"
+                : ` — ${formatUsdBand(Math.max(0, estimate.hardscapeRemainingLow), Math.max(0, estimate.hardscapeRemainingHigh))} left`
+              : ""}
+          </p>
+          <SpendMeter hasBudget overBudget={estimate.overHardscapeBudget} spentMid={hardscapeMid} cap={estimate.hardscapeCap} />
+        </div>
+      )}
+    </div>
+  );
+
   const status =
-    !hasBudget
+    !hasBudget && estimate.plantsCap == null && estimate.hardscapeCap == null
       ? "Set a budget in Lot settings to see what is left."
       : estimate.overBudget
         ? `About ${formatUsdBand(estimate.totalLow, estimate.totalHigh)} — over your ${formatUsdBand(lot.budgetTotalUsd!, lot.budgetTotalUsd!)} cap.`
@@ -56,6 +89,7 @@ export function BudgetBar({ compact = false }: { compact?: boolean }) {
           {hasBudget && ` / ${formatUsdBand(lot.budgetTotalUsd!, lot.budgetTotalUsd!)}`}
         </p>
         <SpendMeter hasBudget={hasBudget} overBudget={estimate.overBudget} spentMid={spentMid} cap={lot.budgetTotalUsd ?? 0} />
+        {splitMeters}
         {status && <p className="pt-0.5 text-xs text-muted">{status}</p>}
       </div>
     );
@@ -88,6 +122,7 @@ export function BudgetBar({ compact = false }: { compact?: boolean }) {
         )}
       </dl>
       <SpendMeter hasBudget={hasBudget} overBudget={estimate.overBudget} spentMid={spentMid} cap={lot.budgetTotalUsd ?? 0} />
+      {splitMeters}
       {status && <p className={`pt-2 text-sm ${estimate.overBudget ? "text-clay" : "text-muted"}`}>{status}</p>}
     </section>
   );

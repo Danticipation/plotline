@@ -150,6 +150,33 @@ function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors:
       ctx.fillRect(a.sx + w * 0.38, a.sy + h * 0.52, w * 0.24, h * 0.32);
     }
     ctx.globalAlpha = 1;
+  } else if (spot.kind === "gravel") {
+    ctx.save();
+    roundRect(ctx, a.sx, a.sy, w, h, Math.min(3, radius * 0.6));
+    ctx.clip();
+    ctx.fillStyle = `${colors.paperDeep}dd`;
+    ctx.fillRect(a.sx, a.sy, w, h);
+    ctx.fillStyle = `${colors.ink}55`;
+    const step = 7;
+    let seed = Math.round(spot.x * 31 + spot.y * 57 + spot.w * 7 + spot.h * 13);
+    const rand = () => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    };
+    for (let gy = a.sy + step / 2; gy < a.sy + h; gy += step) {
+      for (let gx = a.sx + step / 2; gx < a.sx + w; gx += step) {
+        ctx.globalAlpha = 0.25 + rand() * 0.4;
+        ctx.beginPath();
+        ctx.arc(gx + (rand() - 0.5) * 3, gy + (rand() - 0.5) * 3, 0.8 + rand() * 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    ctx.strokeStyle = `${colors.ink}55`;
+    ctx.lineWidth = 0.9;
+    roundRect(ctx, a.sx + 0.5, a.sy + 0.5, w - 1, h - 1, Math.min(3, radius * 0.6));
+    ctx.stroke();
   } else if (spot.kind === "driveway") {
     ctx.fillStyle = `${colors.ink}cc`;
     roundRect(ctx, a.sx, a.sy, w, h, Math.min(3, radius * 0.6));
@@ -557,7 +584,7 @@ export function drawPlan(ctx: CanvasRenderingContext2D, model: DrawModel) {
     }
   }
 
-  drawNorth(ctx, origin.sx + 22, origin.sy + 22, colors.ink, colors.paper);
+  drawNorth(ctx, origin.sx + 22, origin.sy + 22, colors.ink, colors.paper, lot.northDeg ?? 0);
 
   const unitLabel = (ft: number) => {
     if (model.unit === "ft") return `${Math.round(ft)} ft`;
@@ -581,9 +608,10 @@ export function drawPlan(ctx: CanvasRenderingContext2D, model: DrawModel) {
   return view;
 }
 
-function drawNorth(ctx: CanvasRenderingContext2D, x: number, y: number, ink: string, paper: string) {
+function drawNorth(ctx: CanvasRenderingContext2D, x: number, y: number, ink: string, paper: string, northDeg = 0) {
   ctx.save();
   ctx.translate(x, y);
+  ctx.rotate((northDeg * Math.PI) / 180);
   ctx.fillStyle = paper;
   ctx.strokeStyle = ink;
   ctx.lineWidth = 1.25;

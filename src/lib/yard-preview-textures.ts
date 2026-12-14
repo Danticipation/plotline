@@ -168,6 +168,49 @@ export function makeConcreteBumpTexture(size = 256): CanvasTexture {
   return finishBump(canvas, 4);
 }
 
+export function makeGravelTexture(size = 192): CanvasTexture {
+  const pack = canvas2d(size);
+  if (!pack) return new CanvasTexture(document.createElement("canvas"));
+  const { canvas, ctx } = pack;
+  ctx.fillStyle = "#a99a83";
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 900; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = 1.5 + Math.random() * 3.5;
+    const shade = 120 + Math.floor(Math.random() * 90);
+    const warm = Math.floor(Math.random() * 24);
+    ctx.fillStyle = `rgb(${shade + warm},${shade + Math.floor(warm * 0.6)},${shade - Math.floor(warm * 0.5)})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, r, r * (0.6 + Math.random() * 0.5), Math.random() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.25, y - r * 0.3, r * 0.45, r * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return finishAlbedo(canvas, 5);
+}
+
+export function makeGravelBumpTexture(size = 192): CanvasTexture {
+  const pack = canvas2d(size);
+  if (!pack) return new CanvasTexture(document.createElement("canvas"));
+  const { canvas, ctx } = pack;
+  ctx.fillStyle = "#6f6f6f";
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 900; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = 1.5 + Math.random() * 3.5;
+    const g = 140 + Math.floor(Math.random() * 100);
+    ctx.fillStyle = `rgb(${g},${g},${g})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, r, r * (0.6 + Math.random() * 0.5), Math.random() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return finishBump(canvas, 5);
+}
+
 export function makePaverTexture(base: string, grout: string, size = 256): CanvasTexture {
   const pack = canvas2d(size);
   if (!pack) return new CanvasTexture(document.createElement("canvas"));

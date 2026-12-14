@@ -3,6 +3,7 @@ node_modules/
 .github_repo
 .env
 .env.*
+.pglite/
 
 # TanStack Router generated snapshots
 .tanstack/tmp/

@@ -25,6 +25,7 @@ export type SpotKind =
   | "path"
   | "water"
   | "driveway"
+  | "gravel"
   | BuildingSpotKind;
 
 export const BUILDING_SPOT_KINDS: readonly BuildingSpotKind[] = ["house", "shop", "shed"];
@@ -36,6 +37,7 @@ export const SPOT_KINDS: readonly SpotKind[] = [
   "path",
   "water",
   "driveway",
+  "gravel",
   "house",
   "shop",
   "shed",
@@ -61,7 +63,8 @@ export function isNoPlantSpotKind(kind: SpotKind): boolean {
     kind === "patio" ||
     kind === "path" ||
     kind === "water" ||
-    kind === "driveway"
+    kind === "driveway" ||
+    kind === "gravel"
   );
 }
 
@@ -77,6 +80,7 @@ export type Spot = {
   w: number;
   h: number;
   sun: Sun;
+  heightFt?: number;
 };
 
 export type Placed = {
@@ -86,10 +90,13 @@ export type Placed = {
   y: number;
 };
 
+export type NorthDeg = 0 | 90 | 180 | 270;
+
 export type Lot = {
   name: string;
   widthFt: number;
   depthFt: number;
+  northDeg?: NorthDeg;
   soil: Soil;
   placeId: string;
   zoneOverride: string | null;
@@ -97,6 +104,10 @@ export type Lot = {
   placed: Placed[];
   /** Total project budget in USD, or null if not set */
   budgetTotalUsd: number | null;
+  /** Optional separate cap for plants (landscape), in USD. */
+  budgetPlantsUsd?: number | null;
+  /** Optional separate cap for hardscape, in USD. */
+  budgetHardscapeUsd?: number | null;
   /** When true, deterministic + AI estimates include typical install labor */
   budgetIncludesInstall: boolean;
 };

@@ -27,9 +27,17 @@ export type BudgetEstimate = {
   remainingLow?: number;
   remainingHigh?: number;
   overBudget: boolean;
+  plantsCap?: number | null;
+  hardscapeCap?: number | null;
+  plantsRemainingLow?: number;
+  plantsRemainingHigh?: number;
+  hardscapeRemainingLow?: number;
+  hardscapeRemainingHigh?: number;
+  overPlantsBudget: boolean;
+  overHardscapeBudget: boolean;
 };
 
-const BUDGET_HARDSCAPE_KINDS: SpotKind[] = ["bed", "lawn", "patio", "path", "water", "driveway"];
+const BUDGET_HARDSCAPE_KINDS: SpotKind[] = ["bed", "lawn", "patio", "path", "water", "driveway", "gravel"];
 
 function plantUnitCost(econ: PlantEconomics, includeInstall: boolean): { low: number; high: number } {
   const low = econ.materialLow + (includeInstall ? (econ.installLow ?? 0) : 0);
@@ -108,6 +116,12 @@ export function estimateLotBudget(lot: Lot, flags: BudgetFlags): BudgetEstimate 
     remainingHigh = budget - totalLow;
     overBudget = totalLow > budget;
   }
+  const capOf = (value: number | null | undefined) =>
+    typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
+  const plantsCap = capOf(lot.budgetPlantsUsd);
+  const hardscapeCap = capOf(lot.budgetHardscapeUsd);
+  const overPlantsBudget = plantsCap != null && plants.low > plantsCap;
+  const overHardscapeBudget = hardscapeCap != null && hardscape.low > hardscapeCap;
   return {
     lines: [...plants.lines, ...hardscape.lines],
     plantsLow: plants.low,
@@ -118,7 +132,15 @@ export function estimateLotBudget(lot: Lot, flags: BudgetFlags): BudgetEstimate 
     totalHigh,
     remainingLow,
     remainingHigh,
-    overBudget,
+    overBudget: overBudget || overPlantsBudget || overHardscapeBudget,
+    plantsCap,
+    hardscapeCap,
+    plantsRemainingLow: plantsCap != null ? plantsCap - plants.high : undefined,
+    plantsRemainingHigh: plantsCap != null ? plantsCap - plants.low : undefined,
+    hardscapeRemainingLow: hardscapeCap != null ? hardscapeCap - hardscape.high : undefined,
+    hardscapeRemainingHigh: hardscapeCap != null ? hardscapeCap - hardscape.low : undefined,
+    overPlantsBudget,
+    overHardscapeBudget,
   };
 }
 

@@ -1,4 +1,5 @@
 import { climateLabel, getPlace, zoneRank } from "@/lib/climate";
+import { isNorthOfHouse } from "@/lib/orientation";
 import { PLANTS, getPlant, type Plant } from "@/lib/plants";
 import {
   isBuildingKind,
@@ -43,13 +44,7 @@ function sunHere(lot: Lot, x: number, y: number): { sun: Sun; spot: Spot | null 
   if (spot) return { sun: spot.sun, spot };
   for (const structure of lot.spots) {
     if (structure.kind !== "house") continue;
-    const northBand =
-      x >= structure.x &&
-      x <= structure.x + structure.w &&
-      y < structure.y &&
-      structure.y - y <= 10 &&
-      y >= 0;
-    if (northBand) return { sun: "shade", spot: null };
+    if (isNorthOfHouse(lot, structure, x, y, 10)) return { sun: "shade", spot: null };
   }
   return { sun: "full", spot: null };
 }
