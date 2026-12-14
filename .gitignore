@@ -11,7 +11,6 @@ node_modules/
 Modelfile
 data/Modelfile
 
-# Archetype billboard PNGs (not committed until billboard spec supports archetype routing)
-public/textures/trees/*/billboard.png
-!public/textures/trees/japanese-maple/billboard.png
+# Billboard PNGs -- only committed art; generated sprites stay local unless added explicitly
+# (run node scripts/generate-tree-billboards.mjs to regenerate)
 
