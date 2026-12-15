@@ -41,3 +41,39 @@ fetched pages performed (same limitation as pilot).
   seasonalMaintenance 0, regional 22.
 - Completeness and confidence stay separate: populated counts above;
   verified counts are per-plant in `sources[].facts` (Batch 1: 209).
+
+## Batch 2 (20 plants, catalog order)
+
+Plants: red-yucca, hosta, russian-sage, daylily, agave, feather-reed,
+deer-grass, forest-grass, sword-fern, creeping-thyme, liriope, blueberry,
+apple, fig, meyer-lemon, rosemary, ponderosa-pine, shore-pine,
+western-white-pine, red-maple.
+
+Source: NC State Extension Plant Toolbox, accessed 2026-12-14, `verified`
+(per-plant URLs in `sources[]`).
+
+- Facts populated (Batch 2): 182 across 18 plants; verified 182.
+- Empty (no NC State page found): deer-grass, meyer-lemon — left unknown.
+- Conflicts recorded, not guessed:
+  - blueberry growthRate: structured field "Medium" vs description
+    "slow-growing" → field omitted.
+  - feather-reed bloomSeason: structured field lists all four seasons →
+    omitted; flower note kept.
+  - sword-fern leafHabit: structured "Broadleaf Evergreen" vs description
+    "evergreen or semi-evergreen" → stored evergreen per structured field.
+  - river-birch (Batch 1 fix): unsupported `pollinatorValue` removed;
+    its source page lists no pollinators under Attracts.
+- Spacing semantics: see `PLOTLINE_PLANT_DATA.md` (planting-space diameter
+  classes stored as upper-bound size hints, not center-to-center spacing).
+
+## Cumulative after Batch 2
+
+- Plants with sources: 41 of 136 (4 pilot + 19 Batch 1 + 18 Batch 2).
+- growthRate 37, growthCharacteristics 1, soilPreferences 35,
+  soilDrainage 41, droughtTolerance 25, leafHabit 37, bloomSeason 35,
+  flowerCharacteristics 33, foliageCharacteristics 4,
+  fruitCharacteristics 11, pollinatorValue 26, wildlifeValue 30,
+  toxicity 11, spacingFt 26, pruning 9, maintenance 39,
+  seasonalMaintenance 0, regional 40.
+- Review: no second agent available; field-by-field self-check against
+  fetched pages performed.

@@ -49,6 +49,13 @@ A source counts only when it names the plant (common or botanical name) and stat
 - Always store a `note` with severity and scope (for example "low-severity poison per NC Extension").
 - Missing toxicity data stays absent and displays as unknown, never as safe.
 
+## Spacing semantics
+
+- NC Extension "Planting Space Diameter" is a mature-size space class (diameter of ground the plant may occupy), not a recommended center-to-center spacing.
+- `spacingFt` stores the upper bound of the stated diameter class as a size hint. It is not a converted center-to-center recommendation.
+- When a source lists multiple classes or "more than N", `spacingFt` stays absent rather than guessing.
+- Never derive plant spacing from mature spread; the two are different measurements.
+
 ## Missing information
 
 - Leave the field absent. Do not fill with a guess or a relative's value.
