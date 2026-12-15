@@ -19,6 +19,8 @@ export function PlantRail({
   const [filter, setFilter] = useState<"all" | PlantKind>("all");
   const [query, setQuery] = useState("");
   const [fitsOnly, setFitsOnly] = useState(true);
+  const [droughtOnly, setDroughtOnly] = useState(false);
+  const [nativeOnly, setNativeOnly] = useState(false);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -26,8 +28,10 @@ export function PlantRail({
       .filter((row) => (filter === "all" ? true : row.plant.kind === filter))
       .filter((row) => (q ? `${row.plant.name} ${row.plant.latin}`.toLowerCase().includes(q) : true))
       .filter((row) => (fitsOnly ? row.verdict !== "no" : true))
+      .filter((row) => (droughtOnly ? row.plant.droughtTolerance === "high" : true))
+      .filter((row) => (nativeOnly ? (row.plant.regional ?? []).some((item) => item.nativeStatus === "native") : true))
       .sort((a, b) => verdictRank(a.verdict) - verdictRank(b.verdict) || a.plant.name.localeCompare(b.plant.name));
-  }, [filter, query, fitsOnly, lot]);
+  }, [filter, query, fitsOnly, droughtOnly, nativeOnly, lot]);
 
   return (
     <aside
@@ -78,6 +82,28 @@ export function PlantRail({
             {item.label}
           </button>
         ))}
+        <button
+          type="button"
+          aria-pressed={droughtOnly}
+          onClick={() => setDroughtOnly((value) => !value)}
+          className={cn(
+            "h-10 shrink-0 rounded-md border px-3 text-sm transition-[background-color,color] duration-150 ease-out",
+            droughtOnly ? "border-moss bg-moss text-paper" : "border-line text-muted hover:text-ink",
+          )}
+        >
+          Drought ok
+        </button>
+        <button
+          type="button"
+          aria-pressed={nativeOnly}
+          onClick={() => setNativeOnly((value) => !value)}
+          className={cn(
+            "h-10 shrink-0 rounded-md border px-3 text-sm transition-[background-color,color] duration-150 ease-out",
+            nativeOnly ? "border-moss bg-moss text-paper" : "border-line text-muted hover:text-ink",
+          )}
+        >
+          Native
+        </button>
       </div>
       <div className="flex min-h-0 gap-2 overflow-auto px-3 pb-3 max-md:h-32 md:flex-1 md:flex-col">
         {rows.length === 0 && (
