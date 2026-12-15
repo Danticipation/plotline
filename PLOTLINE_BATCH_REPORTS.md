@@ -77,3 +77,19 @@ Source: NC State Extension Plant Toolbox, accessed 2026-12-14, `verified`
   seasonalMaintenance 0, regional 40.
 - Review: no second agent available; field-by-field self-check against
   fetched pages performed.
+
+## Spacing review (Batch 2 corrections)
+
+Cursor Bugbot flagged `spacingFt: 60` on vine-maple, arborvitae, apple.
+Each cited NC State page was reopened and checked:
+
+- vine-maple (acer-circinatum): "Planting Space Diameter: 24-60 feet"
+- arborvitae (thuja-occidentalis): "Planting Space Diameter: 24-60 feet"
+- apple (malus-domestica): "Planting Space Diameter: 24-60 feet"
+
+All three directly state the 24-60 ft class, so the stored upper bound
+(60) is supported under the `PLOTLINE_PLANT_DATA.md` spacing rule.
+Values retained unchanged; verified-fact counts unchanged. The class is
+NC Extension's coarse size bucket, independent of recorded mature spread
+(vine-maple width 15-20 ft, arborvitae 10-15 ft, apple to 30 ft), and is
+stored as a diameter-class hint, never as center-to-center spacing.
