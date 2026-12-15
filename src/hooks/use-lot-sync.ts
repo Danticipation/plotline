@@ -11,7 +11,7 @@ import { usePlot } from "@/lib/store";
 const DEBOUNCE_MS = 1500;
 export const ACTIVE_LOT_KEY = "plotline.activeLotId";
 
-export type SaveStatus = "idle" | "saving" | "saved";
+export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 function resolveUpsertLotId(state: ReturnType<typeof usePlot.getState>): string | undefined {
   if (state.activeLotId) return state.activeLotId;
@@ -123,7 +123,7 @@ export function useLotSync() {
       setSaveStatus("saved");
     } catch (error) {
       console.error("lot sync failed", error);
-      setSaveStatus("idle");
+      setSaveStatus("error");
     }
   }, [user]);
 
@@ -203,6 +203,7 @@ export function useLotSync() {
           return;
         }
         usePlot.getState().applyServerLot(record.id, record.payload);
+        setSaveStatus("saved");
         localStorage.setItem(ACTIVE_LOT_KEY, record.id);
       }
       syncReady.current = true;
@@ -367,6 +368,7 @@ export function useLotSync() {
       const record = await getLot({ data: { id: offer.id } });
       if (!record) return;
       usePlot.getState().applyServerLot(record.id, record.payload);
+      setSaveStatus("saved");
       localStorage.setItem(ACTIVE_LOT_KEY, record.id);
       syncReady.current = true;
       setReplaceOffer(null);
@@ -384,6 +386,7 @@ export function useLotSync() {
   }, [pauseCloudWrites]);
 
   const switchLot = useCallback(async (id: string) => {
+    if (id === usePlot.getState().activeLotId) return;
     if (saveTimer.current) {
       clearTimeout(saveTimer.current);
       saveTimer.current = null;
@@ -456,6 +459,7 @@ export function useLotSync() {
     const catalog = await listLots();
     usePlot.getState().setLotSummaries(catalog);
     usePlot.getState().applyServerLot(copy.id, copy.payload);
+    setSaveStatus("saved");
     localStorage.setItem(ACTIVE_LOT_KEY, copy.id);
   }, []);
 
