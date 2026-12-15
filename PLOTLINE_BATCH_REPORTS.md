@@ -78,6 +78,38 @@ Source: NC State Extension Plant Toolbox, accessed 2026-12-14, `verified`
 - Review: no second agent available; field-by-field self-check against
   fetched pages performed.
 
+## Batch 3 (16 plants)
+
+Plants: sugar-maple, tulip-poplar, sweetgum, thornless-honeylocust,
+lacebark-elm, chinese-pistache, flowering-dogwood, kousa-dogwood,
+prairifire-crabapple, saucer-magnolia, honey-mesquite, chaste-tree,
+douglas-fir, leyland-cypress, spartan-juniper, pfitzer-juniper.
+
+Source: NC State Extension Plant Toolbox, accessed 2026-12-14, `verified`
+(per-plant URLs in `sources[]`).
+
+- Facts populated (Batch 3): 110 across 11 plants; verified 110.
+- Empty (no NC State page): prairifire-crabapple (cultivar),
+  honey-mesquite, leyland-cypress, spartan-juniper, pfitzer-juniper
+  (cultivars; species page not substituted for cultivar facts).
+- Conflicts/gaps recorded, not guessed:
+  - lacebark-elm bloomSeason field lists Fall/Spring/Summer → omitted.
+  - feather-reed (Batch 2) similar all-season listing omitted in Batch 2.
+  - thornless-honeylocust sourced from species page; catalog plant is the
+    thornless variety — noted here, no variety-level facts claimed.
+  - saucer-magnolia regional entry carries hybrid-parentage warning only.
+- Review: no second agent available; field-by-field self-check performed.
+
+## Cumulative after Batch 3
+
+- Plants with sources: 52 of 136.
+- growthRate 48, growthCharacteristics 1, soilPreferences 45,
+  soilDrainage 52, droughtTolerance 30, leafHabit 48, bloomSeason 45,
+  flowerCharacteristics 42, foliageCharacteristics 4,
+  fruitCharacteristics 12, pollinatorValue 33, wildlifeValue 40,
+  toxicity 11, spacingFt 29, pruning 10, maintenance 49,
+  seasonalMaintenance 0, regional 51.
+
 ## Spacing review (Batch 2 corrections)
 
 Cursor Bugbot flagged `spacingFt: 60` on vine-maple, arborvitae, apple.
