@@ -102,7 +102,7 @@ describe("yard-preview billboard spec", () => {
       ["creeping-thyme", "groundcover-mound"],
       ["grape", "vine"],
       ["agave", "desert-succulent"],
-      ["golden-barrel", "cactus"],
+      ["golden-barrel", "golden-barrel-cactus"],
       ["saguaro", "cactus"],
     ];
     for (const [id, expected] of cases) {
