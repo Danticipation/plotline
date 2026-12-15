@@ -46,7 +46,7 @@ Implemented (verified by code and passing tests):
 - Ask (Ollama/xAI) with daily limits; "Design my whole yard" gated behind budget flag.
 - Sign-in (Better Auth providers + email/password when enabled) and one cloud lot autosave; guest mode uses `plotline.v1` localStorage.
 - PNG export, JSON backup/import, share link.
-- Undo/redo for design operations (add/move/remove plant, add/update/move/remove spot, setLotMeta, addPlacements, clearPlants) via store history stacks (`past`/`future` in `src/lib/store.ts`); history is excluded from persistence via `partialize`.
+- Undo/redo for design operations (add/move/remove plant, add/update/move/remove spot, setLotMeta, addPlacements, clearPlants) via store history stacks (`past`/`future` in `src/lib/store.ts`); history is excluded from persistence via `partialize`; `activeLotId` and `cloudSync` are kept, and lot switches (`applyServerLot`, `reset`) clear history; `configure` does not record history.
 
 Partially present / config-dependent:
 - Auth: code and migrations exist; runtime enablement depends on auth env/config (`authEnabled`).

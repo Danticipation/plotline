@@ -99,30 +99,23 @@ export const usePlot = create<PlotState>()(
       past: [],
       future: [],
       configure: (input) =>
-        set((state) => {
-          const past = [
-            ...state.past,
-            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
-          ];
-          return {
-            past,
-            future: [],
-            configured: true,
-            unit: input.unit,
-            selected: null,
-            lot: {
-              name: input.name.trim() || "Back lot",
-              widthFt: input.widthFt,
-              depthFt: input.depthFt,
-              soil: input.soil,
-              placeId: input.placeId,
-              zoneOverride: null,
-              spots: input.typical ? typicalSpots(input.widthFt, input.depthFt) : [],
-              placed: [],
-              budgetTotalUsd: null,
-              budgetIncludesInstall: false,
-            },
-          };
+        set({
+          configured: true,
+          unit: input.unit,
+          selected: null,
+          future: [],
+          lot: {
+            name: input.name.trim() || "Back lot",
+            widthFt: input.widthFt,
+            depthFt: input.depthFt,
+            soil: input.soil,
+            placeId: input.placeId,
+            zoneOverride: null,
+            spots: input.typical ? typicalSpots(input.widthFt, input.depthFt) : [],
+            placed: [],
+            budgetTotalUsd: null,
+            budgetIncludesInstall: false,
+          },
         }),
       setUnit: (unit) => set({ unit }),
       select: (selected) => set({ selected }),
@@ -321,6 +314,8 @@ export const usePlot = create<PlotState>()(
             lot: emptyLot(),
             activeLotId: keepBoundId ? state.activeLotId : null,
             cloudSync: state.cloudSync,
+            past: [],
+            future: [],
           };
         }),
       applyServerLot: (id, payload) =>
@@ -331,6 +326,8 @@ export const usePlot = create<PlotState>()(
           unit: payload.unit,
           lot: payload.lot,
           selected: null,
+          past: [],
+          future: [],
         }),
       setLotSummaries: (items) => set({ lotSummaries: items }),
       setActiveLotId: (id) => set({ activeLotId: id }),
@@ -380,6 +377,8 @@ export const usePlot = create<PlotState>()(
         unit: state.unit,
         lot: state.lot,
         selected: state.selected,
+        activeLotId: state.activeLotId,
+        cloudSync: state.cloudSync,
       }),
       migrate: (persisted, fromVersion) => {
         const state = persisted as { lot?: Lot };
