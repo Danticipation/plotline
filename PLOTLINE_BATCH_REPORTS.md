@@ -207,3 +207,37 @@ University Landscape Plants (ocotillo), accessed 2026-12-14, `verified`.
   fruitCharacteristics 15, pollinatorValue 57, wildlifeValue 64,
   toxicity 18, spacingFt 50, pruning 10, maintenance 80,
   seasonalMaintenance 0, regional 84.
+
+## Batch 6 (18 plants)
+
+Plants: moonbeam-coreopsis, astilbe, garden-phlox, golden-barrel, saguaro,
+fountain-grass, maiden-grass, pink-muhly, blue-oat-grass, switchgrass,
+mondo-grass, pachysandra, ajuga, angelina-sedum, raspberry, grape,
+muscadine, pomegranate.
+
+Sources: NC State Extension Plant Toolbox (14 pages), Oregon State
+University Landscape Plants (saguaro), accessed 2026-12-14, `verified`.
+
+- Facts populated (Batch 6): 144 across 15 plants; verified 144.
+- Empty: moonbeam-coreopsis, angelina-sedum, grape (no NC State or OSU
+  page found for the species/cultivar slugs tried).
+- Documented source-level limitations:
+  - golden-barrel: Echinocactus genus page; cultivar-level traits unknown.
+- Regional/status notes recorded, not guessed:
+  - maiden-grass: NC Extension calls it invasive in North Carolina; a
+    North Carolina regional entry records that with a warning.
+  - red-flowering-currant (follow-up): North Carolina regional warning
+    added; Ribes are prohibited in NC as white pine blister rust hosts.
+- Ambiguous facts left absent: ajuga and raspberry leaf habit, raspberry
+  spacing (two classes), switchgrass drainage mapped to `any` (all
+  drainage states listed).
+
+## Cumulative after Batch 6
+
+- Plants with sources: 104 of 136.
+- growthRate 92, growthCharacteristics 1, soilPreferences 85,
+  soilDrainage 102, droughtTolerance 60, leafHabit 85, bloomSeason 87,
+  flowerCharacteristics 87, foliageCharacteristics 9,
+  fruitCharacteristics 16, pollinatorValue 65, wildlifeValue 72,
+  toxicity 18, spacingFt 62, pruning 10, maintenance 92,
+  seasonalMaintenance 0, regional 99.
