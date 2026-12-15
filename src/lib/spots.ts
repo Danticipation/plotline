@@ -1,6 +1,6 @@
 import { clamp, snapHalf, uid } from "@/lib/format";
 import { houseFrameEastOff, houseHalfEast, isNorthOfHouse, isSouthOfHouse } from "@/lib/orientation";
-import { isBuildingKind, type Lot, Spot, SpotKind, Sun } from "@/lib/types";
+import { isBuildingKind, type Lot, type Spot, type SpotKind, type Sun } from "@/lib/types";
 
 const KIND_NAME: Record<SpotKind, string> = {
   bed: "Bed",

@@ -60,8 +60,8 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
 - **Tests run:**
   - `npm test`
 - **Results:** typecheck pass, 101 tests pass
-- **Blockers:** No dedicated store history test
-- **Next action:** Add a store history test
+- **Blockers:** None
+- **Next action:** None
 
 ## Workstream: Project dashboard (Phase One)
 

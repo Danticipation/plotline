@@ -4,7 +4,7 @@ import { snapHalf, uid } from "@/lib/format";
 import { nextSpotName, sunForNewSpot, typicalSpots } from "@/lib/spots";
 import type { LotPayload } from "@/lib/lot-schema";
 import type { LotSummary } from "@/lib/lots.functions";
-import { normalizeSpotKind, type Lot, Selection, Soil, SpotKind, Unit } from "@/lib/types";
+import { normalizeSpotKind, type Lot, type Selection, type Soil, type SpotKind, type Unit } from "@/lib/types";
 
 export type ConfigureInput = {
   name: string;
