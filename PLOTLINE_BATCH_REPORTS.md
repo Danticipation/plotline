@@ -94,6 +94,11 @@ Source: NC State Extension Plant Toolbox, accessed 2026-12-14, `verified`
   (cultivars; species page not substituted for cultivar facts).
 - Conflicts/gaps recorded, not guessed:
   - lacebark-elm bloomSeason field lists Fall/Spring/Summer → omitted.
+  - lacebark-elm leafHabit correction (review): the page's structured field lists
+    "Deciduous Semi-evergreen" while its description says "woody, deciduous".
+    The earlier "semi-evergreen" value was removed (and from source facts);
+    field left absent as unknown rather than picking one. Common name
+    "Evergreen Elm" was not used as evidence.
   - feather-reed (Batch 2) similar all-season listing omitted in Batch 2.
   - thornless-honeylocust sourced from species page; catalog plant is the
     thornless variety — noted here, no variety-level facts claimed.
@@ -104,7 +109,7 @@ Source: NC State Extension Plant Toolbox, accessed 2026-12-14, `verified`
 
 - Plants with sources: 52 of 136.
 - growthRate 48, growthCharacteristics 1, soilPreferences 45,
-  soilDrainage 52, droughtTolerance 30, leafHabit 48, bloomSeason 45,
+  soilDrainage 52, droughtTolerance 30, leafHabit 47, bloomSeason 45,
   flowerCharacteristics 42, foliageCharacteristics 4,
   fruitCharacteristics 12, pollinatorValue 33, wildlifeValue 40,
   toxicity 11, spacingFt 29, pruning 10, maintenance 49,
