@@ -4,12 +4,14 @@ import { defaultSerovalPlugins } from "@tanstack/router-core/ssr/client";
 import { toJSON } from "seroval";
 import { authEnabled, getBearerToken } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { deleteLot, getLot, listLots, upsertLot } from "@/lib/lots.functions";
+import { deleteLot, duplicateLot as duplicateLotServer, getLot, listLots, upsertLot } from "@/lib/lots.functions";
 import { currentLotPayload } from "@/lib/lot-payload";
 import { usePlot } from "@/lib/store";
 
 const DEBOUNCE_MS = 1500;
 export const ACTIVE_LOT_KEY = "plotline.activeLotId";
+
+export type SaveStatus = "idle" | "saving" | "saved";
 
 function resolveUpsertLotId(state: ReturnType<typeof usePlot.getState>): string | undefined {
   if (state.activeLotId) return state.activeLotId;
@@ -81,6 +83,7 @@ export function useLotSync() {
   const { user, isPending } = useCurrentUserState();
   const [importOffer, setImportOffer] = useState(false);
   const [replaceOffer, setReplaceOffer] = useState<SavedLotOffer | null>(null);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const replaceOfferRef = useRef(replaceOffer);
   const syncReady = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -101,6 +104,7 @@ export function useLotSync() {
     if (!authEnabled || !user) return;
     const state = usePlot.getState();
     if (!state.cloudSync || !state.configured) return;
+    setSaveStatus("saving");
     const payload = currentLotPayload();
     const lotId = resolveUpsertLotId(state);
     try {
@@ -116,8 +120,10 @@ export function useLotSync() {
       }
       const catalog = await listLots();
       usePlot.getState().setLotSummaries(catalog);
+      setSaveStatus("saved");
     } catch (error) {
       console.error("lot sync failed", error);
+      setSaveStatus("idle");
     }
   }, [user]);
 
@@ -318,6 +324,7 @@ export function useLotSync() {
       localStorage.setItem(ACTIVE_LOT_KEY, record.id);
       const catalog = await listLots();
       usePlot.getState().setLotSummaries(catalog);
+      setSaveStatus("saved");
       syncReady.current = true;
       setImportOffer(false);
     } catch (error) {
@@ -342,6 +349,7 @@ export function useLotSync() {
       localStorage.setItem(ACTIVE_LOT_KEY, record.id);
       const catalog = await listLots();
       usePlot.getState().setLotSummaries(catalog);
+      setSaveStatus("saved");
       syncReady.current = true;
       setReplaceOffer(null);
     } catch (error) {
@@ -415,6 +423,7 @@ export function useLotSync() {
       localStorage.setItem(ACTIVE_LOT_KEY, record.id);
       const catalog = await listLots();
       usePlot.getState().setLotSummaries(catalog);
+      setSaveStatus("saved");
     } catch (error) {
       console.error("create lot failed", error);
       throw error;
@@ -442,6 +451,14 @@ export function useLotSync() {
     [switchLot],
   );
 
+  const duplicateLot = useCallback(async (id: string) => {
+    const copy = await duplicateLotServer({ data: { id } });
+    const catalog = await listLots();
+    usePlot.getState().setLotSummaries(catalog);
+    usePlot.getState().applyServerLot(copy.id, copy.payload);
+    localStorage.setItem(ACTIVE_LOT_KEY, copy.id);
+  }, []);
+
   return {
     importOffer,
     importLocalLot,
@@ -453,5 +470,7 @@ export function useLotSync() {
     switchLot,
     createLot,
     removeLot,
+    duplicateLot,
+    saveStatus,
   };
 }
