@@ -64,6 +64,54 @@ export const plantImportRowSchema = z
     note: z.string().min(1).max(400),
     avoid: climateNoteMapSchema,
     caution: climateNoteMapSchema,
+    growthRate: z.enum(["slow", "moderate", "fast"]).optional(),
+    growthCharacteristics: z.string().min(1).max(400).optional(),
+    soilPreferences: z.array(z.enum(["clay", "loam", "sand", "rocky"])).max(4).optional(),
+    soilDrainage: z.enum(["well-drained", "moderate", "poor", "any"]).optional(),
+    droughtTolerance: z.enum(["low", "moderate", "high"]).optional(),
+    leafHabit: z.enum(["evergreen", "deciduous", "semi-evergreen"]).optional(),
+    bloomSeason: z.array(z.enum(["spring", "summer", "fall", "winter"])).max(4).optional(),
+    flowerCharacteristics: z.string().min(1).max(400).optional(),
+    foliageCharacteristics: z.string().min(1).max(400).optional(),
+    fruitCharacteristics: z.string().min(1).max(400).optional(),
+    pollinatorValue: z.enum(["low", "moderate", "high"]).optional(),
+    wildlifeValue: z.enum(["low", "moderate", "high"]).optional(),
+    toxicity: z
+      .strictObject({
+        humans: z.enum(["toxic", "non-toxic"]).optional(),
+        dogs: z.enum(["toxic", "non-toxic"]).optional(),
+        cats: z.enum(["toxic", "non-toxic"]).optional(),
+        note: z.string().min(1).max(400).optional(),
+      })
+      .optional(),
+    spacingFt: z.number().positive().finite().max(200).optional(),
+    pruning: z.string().min(1).max(400).optional(),
+    maintenance: z.string().min(1).max(400).optional(),
+    seasonalMaintenance: z.string().min(1).max(800).optional(),
+    regional: z
+      .array(
+        z.strictObject({
+          region: z.string().min(1).max(80),
+          nativeStatus: z.enum(["native", "non-native"]).optional(),
+          invasiveStatus: z.enum(["invasive", "not-invasive"]).optional(),
+          warning: z.string().min(1).max(400).optional(),
+        }),
+      )
+      .max(20)
+      .optional(),
+    sources: z
+      .array(
+        z.strictObject({
+          org: z.string().min(1).max(120),
+          url: z.string().max(300).optional(),
+          accessed: z.iso.date().optional(),
+          facts: z.array(z.string().min(1).max(60)).max(40),
+          geography: z.string().min(1).max(120).optional(),
+          status: z.enum(["verified", "unverified", "conflicting"]),
+        }),
+      )
+      .max(20)
+      .optional(),
     tags: z
       .array(z.enum(CLIMATE_TAG_IDS))
       .max(CLIMATE_TAG_IDS.length)
@@ -131,6 +179,25 @@ export type CatalogPlant = {
   note: string;
   avoid: ClimateNoteMap;
   caution: ClimateNoteMap;
+  growthRate?: PlantImportRow["growthRate"];
+  growthCharacteristics?: PlantImportRow["growthCharacteristics"];
+  soilPreferences?: PlantImportRow["soilPreferences"];
+  soilDrainage?: PlantImportRow["soilDrainage"];
+  droughtTolerance?: PlantImportRow["droughtTolerance"];
+  leafHabit?: PlantImportRow["leafHabit"];
+  bloomSeason?: PlantImportRow["bloomSeason"];
+  flowerCharacteristics?: PlantImportRow["flowerCharacteristics"];
+  foliageCharacteristics?: PlantImportRow["foliageCharacteristics"];
+  fruitCharacteristics?: PlantImportRow["fruitCharacteristics"];
+  pollinatorValue?: PlantImportRow["pollinatorValue"];
+  wildlifeValue?: PlantImportRow["wildlifeValue"];
+  toxicity?: PlantImportRow["toxicity"];
+  spacingFt?: PlantImportRow["spacingFt"];
+  pruning?: PlantImportRow["pruning"];
+  maintenance?: PlantImportRow["maintenance"];
+  seasonalMaintenance?: PlantImportRow["seasonalMaintenance"];
+  regional?: PlantImportRow["regional"];
+  sources?: PlantImportRow["sources"];
 };
 
 /** Drop tags and merge climate-tag copy. Explicit avoid/caution wins. */
@@ -150,5 +217,24 @@ export function toCatalogPlant(row: PlantImportRow): CatalogPlant {
     note: row.note,
     avoid: notes.avoid,
     caution: notes.caution,
+    growthRate: row.growthRate,
+    growthCharacteristics: row.growthCharacteristics,
+    soilPreferences: row.soilPreferences,
+    soilDrainage: row.soilDrainage,
+    droughtTolerance: row.droughtTolerance,
+    leafHabit: row.leafHabit,
+    bloomSeason: row.bloomSeason,
+    flowerCharacteristics: row.flowerCharacteristics,
+    foliageCharacteristics: row.foliageCharacteristics,
+    fruitCharacteristics: row.fruitCharacteristics,
+    pollinatorValue: row.pollinatorValue,
+    wildlifeValue: row.wildlifeValue,
+    toxicity: row.toxicity,
+    spacingFt: row.spacingFt,
+    pruning: row.pruning,
+    maintenance: row.maintenance,
+    seasonalMaintenance: row.seasonalMaintenance,
+    regional: row.regional,
+    sources: row.sources,
   };
 }

@@ -76,6 +76,28 @@ function emitMap(map) {
   return `{\n${lines.join("\n")}\n    }`;
 }
 
+const OPTIONAL_FIELDS = [
+  "growthRate",
+  "growthCharacteristics",
+  "soilPreferences",
+  "soilDrainage",
+  "droughtTolerance",
+  "leafHabit",
+  "bloomSeason",
+  "flowerCharacteristics",
+  "foliageCharacteristics",
+  "fruitCharacteristics",
+  "pollinatorValue",
+  "wildlifeValue",
+  "toxicity",
+  "spacingFt",
+  "pruning",
+  "maintenance",
+  "seasonalMaintenance",
+  "regional",
+  "sources",
+];
+
 function emitPlant(plant) {
   const lines = [
     `    id: ${JSON.stringify(plant.id)},`,
@@ -92,6 +114,9 @@ function emitPlant(plant) {
     `    avoid: ${emitMap(plant.avoid)},`,
     `    caution: ${emitMap(plant.caution)},`,
   ];
+  for (const field of OPTIONAL_FIELDS) {
+    if (plant[field] !== undefined) lines.push(`    ${field}: ${JSON.stringify(plant[field])},`);
+  }
   return `  {\n${lines.join("\n")}\n  }`;
 }
 

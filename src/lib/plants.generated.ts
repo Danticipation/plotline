@@ -233,6 +233,14 @@ export const PLANTS: Plant[] = [
     caution: {
       continental: "Cold is fine. Dry wind is not.",
     },
+    leafHabit: "evergreen",
+    sources: [
+      {
+        org: "Plotline catalog kind field (existing data)",
+        facts: ["leafHabit"],
+        status: "unverified",
+      },
+    ],
   },
   {
     id: "arborvitae",
@@ -252,6 +260,14 @@ export const PLANTS: Plant[] = [
     caution: {
       marine: "Wet winters and dry Augusts both scorch the inner foliage.",
     },
+    leafHabit: "evergreen",
+    sources: [
+      {
+        org: "Plotline catalog kind field (existing data)",
+        facts: ["leafHabit"],
+        status: "unverified",
+      },
+    ],
   },
   {
     id: "italian-cypress",
@@ -271,6 +287,14 @@ export const PLANTS: Plant[] = [
     caution: {
       marine: "It stands in a mild marine climate if the soil drains.",
     },
+    leafHabit: "evergreen",
+    sources: [
+      {
+        org: "Plotline catalog kind field (existing data)",
+        facts: ["leafHabit"],
+        status: "unverified",
+      },
+    ],
   },
   {
     id: "blue-spruce",
