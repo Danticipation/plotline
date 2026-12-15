@@ -76,3 +76,20 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
 - **Results:** typecheck pass, 101 tests pass
 - **Blockers:** None
 - **Next action:** None (rename via lot dialog after row click)
+
+## Workstream: Plant catalog schema audit (Phase Two)
+
+- **Owner:** Core App Agent
+- **Status:** Audited
+- **Branch:** `phase-one-undo-redo`
+- **Scope:** Existing plant schema vs Phase Two §5.1 desired fields; catalog counts vs docs
+- **Findings:**
+  - `data/plants.v1.json`: 136 records; fields `id,name,latin,kind,zoneMin,zoneMax,sun,water,heightFt,spreadFt,note,avoid,caution,tags`. All fields except `tags` are populated on all 136 records; `tags` present on 46.
+  - Kind counts match the plan table exactly: tree 27, evergreen 22, shrub 27, perennial 23, grass 10, ground 9, edible 18.
+  - README claim of 136 plants is correct; no reconciliation needed.
+  - Already present vs §5.1: common name, botanical name, category, USDA zones, mature height/spread, sun, water.
+  - Missing vs §5.1: growth rate, soil preferences, soil drainage, drought tolerance, evergreen/deciduous flag, bloom season, flower/foliage/fruit traits, native status, invasive status, wildlife/pollinator value, toxicity warnings, pruning/maintenance, spacing, climate notes, data source/verification status.
+- **Tests run:** `npm test`
+- **Results:** 104 tests pass; schema audit read-only, no code changes
+- **Blockers:** None
+- **Next action:** Task 4 — populate remaining plants in batches of 15-20 from named sources (Task 3 pilot approved; schema + standards + pilot in PR #34)

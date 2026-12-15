@@ -19,7 +19,53 @@
       },
       "caution": {
         "humid": "It can live in humidity, but it is at its best in the marine West."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Small greenish-white spring flower clusters; inconspicuous.",
+      "foliageCharacteristics": "Lobed leaves with yellow-orange-red fall color.",
+      "fruitCharacteristics": "Red two-winged samaras in fall.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 60,
+      "pruning": "Heavy pruning not recommended; form is lost (NC Extension).",
+      "regional": [
+        {
+          "region": "western-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/acer-circinatum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "foliageCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "pruning",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "japanese-maple",
@@ -37,7 +83,40 @@
         "arid": "Low-desert sun and dry air fry the foliage, even in shade.",
         "tropical": "It wants winter chill."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Small red to purple spring flowers; inconspicuous at distance.",
+      "wildlifeValue": "moderate",
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/acer-palmatum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "serviceberry",
@@ -56,7 +135,54 @@
       },
       "caution": {
         "arid": "It will live with irrigation, but reflected heat is rough on it."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Clusters of white star-shaped spring flowers.",
+      "fruitCharacteristics": "Blue-purple edible berries.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "western-central-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/amelanchier-alnifolia/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "redbud",
@@ -75,7 +201,50 @@
       },
       "caution": {
         "arid": "Heat is fine if the roots stay cool. Desert reflected heat is not."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "low",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Bright red-pink flowers in early spring (around April), before leaves.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-central-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/cercis-canadensis/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "red-oak",
@@ -93,7 +262,56 @@
         "arid": "It wants summer rain or deep irrigation, not bare desert heat.",
         "tropical": "No winter, no oak of this kind."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Inconspicuous spring catkins; male flowers drooping yellowish-green.",
+      "fruitCharacteristics": "Large rounded acorns in fall.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension (raw acorns/leaves; gallotannins). Source-specific."
+      },
+      "regional": [
+        {
+          "region": "eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/quercus-rubra/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "river-birch",
@@ -112,7 +330,50 @@
       },
       "caution": {
         "mediterranean": "It will want a hose all summer."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Slim cylindrical catkins in spring.",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "central-eastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/betula-nigra/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "crape-myrtle",
@@ -131,7 +392,53 @@
       },
       "caution": {
         "arid": "It blooms in the desert if it gets water while young."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Numerous showy summer flowers in large clusters.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 24,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/lagerstroemia-indica/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "desert-willow",
@@ -150,7 +457,54 @@
       },
       "caution": {
         "humid": "Humidity invites mildew. It is happier west of the plains."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Large trumpet-shaped pink to lavender flowers.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "pruning": "Routine early pruning encourages branching; winter cutback by one-third encourages branching (NC Extension).",
+      "regional": [
+        {
+          "region": "desert-southwest-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/chilopsis-linearis/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "pruning",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "palo-verde",
@@ -170,7 +524,36 @@
         "continental": "Hard freezes split the trunk.",
         "tropical": "It still wants a dry season."
       },
-      "caution": {}
+      "caution": {},
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "flowerCharacteristics": "Bright yellow flowers, about 12 mm wide, in rounded clusters; upper petal spotted red.",
+      "foliageCharacteristics": "Pinnately compound leaves, usually 2 leaflets, appear only after summer rains.",
+      "fruitCharacteristics": "Straw-colored flat pods, 4-10 cm long, 1-8 seeds each.",
+      "regional": [
+        {
+          "region": "southwestern-us-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "Oregon State University Landscape Plants",
+          "url": "https://landscapeplants.oregonstate.edu/plants/cercidium-floridum",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "flowerCharacteristics",
+            "foliageCharacteristics",
+            "fruitCharacteristics",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "olive",
@@ -189,7 +572,52 @@
         "humid": "Humidity brings peacock spot and poor fruit.",
         "continental": "A hard freeze kills the top."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Small fragrant white summer flowers in panicles.",
+      "fruitCharacteristics": "Olives ripen black, green, or purple.",
+      "wildlifeValue": "moderate",
+      "spacingFt": 60,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "mediterranean",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/olea-europaea/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "live-oak",
@@ -209,7 +637,53 @@
       },
       "caution": {
         "arid": "It can be kept alive on a hose. It will never look like Savannah."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Drooping spring catkins (April).",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Medium maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension (young leaves/raw acorns; gallotannins). Problem for horses listed. Source-specific."
+      },
+      "regional": [
+        {
+          "region": "southeastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/quercus-virginiana/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "western-red-cedar",
@@ -228,7 +702,36 @@
       },
       "caution": {
         "continental": "Cold is fine. Dry wind is not."
-      }
+      },
+      "leafHabit": "evergreen",
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/thuja-plicata/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "leafHabit",
+            "foliageCharacteristics",
+            "soilDrainage",
+            "droughtTolerance",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ],
+      "foliageCharacteristics": "Scale-like shiny dark green leaves in flat sprays.",
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "low",
+      "wildlifeValue": "moderate",
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "pacific-northwest",
+          "nativeStatus": "native"
+        }
+      ]
     },
     {
       "id": "arborvitae",
@@ -247,7 +750,43 @@
       },
       "caution": {
         "marine": "Wet winters and dry Augusts both scorch the inner foliage."
-      }
+      },
+      "growthRate": "slow",
+      "soilPreferences": [
+        "clay",
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "low",
+      "leafHabit": "evergreen",
+      "wildlifeValue": "moderate",
+      "spacingFt": 60,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/thuja-occidentalis/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "italian-cypress",
@@ -266,7 +805,43 @@
       },
       "caution": {
         "marine": "It stands in a mild marine climate if the soil drains."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "evergreen",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "pruning": "Do not prune, to maintain columnar habit (NC Extension).",
+      "regional": [
+        {
+          "region": "east-mediterranean",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/cupressus-sempervirens/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "spacingFt",
+            "maintenance",
+            "pruning",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "blue-spruce",
@@ -286,7 +861,41 @@
         "humid": "Humidity and spruce do not share a climate.",
         "tropical": "No."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilPreferences": [
+        "clay",
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "evergreen",
+      "spacingFt": 24,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "rocky-mountains-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/picea-pungens/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "southern-magnolia",
@@ -306,7 +915,48 @@
       },
       "caution": {
         "marine": "Cool summers mean fewer flowers, and the tree sulks."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Large fragrant creamy-white flowers (8-12 in) in spring-summer.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "High to medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "southeastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/magnolia-grandiflora/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "oregon-grape",
@@ -325,7 +975,51 @@
       },
       "caution": {
         "arid": "It tolerates dry shade. Full desert sun is too much."
-      }
+      },
+      "growthRate": "slow",
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Bright yellow spring flowers, mildly fragrant.",
+      "fruitCharacteristics": "Blue-black berries; source lists edible fruit value.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension (berberine). Same page lists edible fruit; ingestion caution stands. Source-specific."
+      },
+      "regional": [
+        {
+          "region": "western-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/berberis-aquifolium/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "rhododendron",
@@ -343,7 +1037,45 @@
         "arid": "Alkaline desert soil and sun will kill it.",
         "mediterranean": "Dry summers and sweet soil are the wrong bed."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Bell or funnel-shaped spring blooms (azalea vs rhododendron forms).",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Medium maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension genus page (grayanotoxin). Genus-level; species vary."
+      },
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/rhododendron/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "toxicity"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "texas-sage",
@@ -362,7 +1094,56 @@
         "humid": "Humidity and heavy soil take it out.",
         "tropical": "It wants a dry season and a cool night."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Small pink-lavender flowers in summer-fall flushes after rain.",
+      "foliageCharacteristics": "Silvery hairy leaves.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension); minimal once established.",
+      "pruning": "Can be pruned to shape; flowers bloom on new wood (NC Extension).",
+      "regional": [
+        {
+          "region": "southwest-texas-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/leucophyllum-frutescens/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "foliageCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "pruning",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "hydrangea",
@@ -381,7 +1162,58 @@
       },
       "caution": {
         "mediterranean": "It needs water all summer or it collapses."
-      }
+      },
+      "growthRate": "fast",
+      "leafHabit": "deciduous",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Round mop-head or lacecap clusters; color shifts with soil pH (blue in acid, pink in alkaline).",
+      "pollinatorValue": "moderate",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension. Source-specific; not a blanket safety claim either way."
+      },
+      "spacingFt": 6,
+      "pruning": "Prune before August 1; blooms on previous year growth (old wood).",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hydrangea-macrophylla/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "leafHabit",
+            "soilPreferences",
+            "soilDrainage",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "toxicity",
+            "spacingFt",
+            "pruning",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "lilac",
@@ -401,7 +1233,49 @@
       },
       "caution": {
         "humid": "Powdery mildew is the tax. Flowers still come if winters are cold."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Panicles of fragrant spring flowers in many colors.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "balkan-peninsula",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/syringa-vulgaris/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "boxwood",
@@ -418,7 +1292,56 @@
       "avoid": {},
       "caution": {
         "arid": "Sun and alkaline water burn the south face."
-      }
+      },
+      "growthRate": "slow",
+      "soilPreferences": [
+        "clay",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Non-showy spring flowers; fragrant, attract bees.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension (skin irritation; ingestion symptoms listed). Source-specific."
+      },
+      "regional": [
+        {
+          "region": "japan",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/buxus-microphylla/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "red-yucca",
@@ -435,7 +1358,49 @@
       "avoid": {},
       "caution": {
         "marine": "It handles cold better than wet. Drainage decides it."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Red-pink tubular flowers on tall stalks, spring-summer.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "texas-mexico-desert",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hesperaloe-parviflora/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "lavender",
@@ -454,7 +1419,65 @@
       },
       "caution": {
         "marine": "Wet winters rot it unless the bed is raised and gritty."
-      }
+      },
+      "growthRate": "moderate",
+      "growthCharacteristics": "Broadly mounded dwarf shrub.",
+      "soilPreferences": [
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Terminal spikes of lavender-purple flowers in summer; aromatic.",
+      "foliageCharacteristics": "Narrow aromatic blue-green leaves.",
+      "fruitCharacteristics": "Small non-ornamental capsule (nutlets).",
+      "pollinatorValue": "moderate",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension (linalool/linalyl acetate). Source-specific; not a blanket safety claim either way."
+      },
+      "spacingFt": 3,
+      "pruning": "Cut back yearly; remove spent flower spikes after bloom.",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "mediterranean",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/lavandula-angustifolia/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "growthCharacteristics",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "foliageCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "toxicity",
+            "spacingFt",
+            "pruning",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "coneflower",
@@ -473,7 +1496,57 @@
       },
       "caution": {
         "arid": "It needs some summer water. It is not a cactus."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Daisy-like heads with drooping lavender rays around a dark cone; June to August.",
+      "fruitCharacteristics": "Dark achenes in the central cone; birds eat the seed.",
+      "pollinatorValue": "high",
+      "wildlifeValue": "high",
+      "spacingFt": 3,
+      "pruning": "Cut dead stems to 12 to 24 inches; leave for stem-nesting bees.",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-central-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/echinacea-purpurea/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "pruning",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "hosta",
@@ -491,7 +1564,48 @@
         "arid": "Dry heat and sun are a bad death for hosta.",
         "mediterranean": "Dry summers and bright courtyards cook the leaves."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Trumpet or bell-shaped summer flowers, white to lavender-purple.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "NC Extension lists hosta as a problem for cats, dogs, and horses; no severity detail retrieved. Source-specific."
+      },
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hosta/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "russian-sage",
@@ -511,7 +1625,52 @@
       },
       "caution": {
         "marine": "It lives if the soil drains. In clay it dies by March."
-      }
+      },
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Small purple-blue summer-fall flowers on airy panicles.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Low maintenance (NC Extension).",
+      "pruning": "Cut back stems to several inches above ground in early spring (NC Extension).",
+      "regional": [
+        {
+          "region": "southwest-central-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/salvia-yangii/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "pruning",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "daylily",
@@ -528,7 +1687,50 @@
       "avoid": {},
       "caution": {
         "arid": "It wants irrigation. It is not desert-tough."
-      }
+      },
+      "growthRate": "moderate",
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Large trumpet flowers in many colors; each bloom lasts a day.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "cats": "toxic",
+        "note": "NC Extension: toxic to cats (vomiting, kidney-failure signs). Source-specific."
+      },
+      "regional": [
+        {
+          "region": "asia",
+          "warning": "Hybrid origin per NC Extension."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hemerocallis/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "agave",
@@ -547,7 +1749,47 @@
         "humid": "Humidity and agave do not share a bed.",
         "tropical": "Too wet."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilPreferences": [
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "After 8-15 years, a tall stalk with red buds opening bright yellow.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "us-mexico-deserts",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/agave-parryi/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "feather-reed",
@@ -564,7 +1806,40 @@
       "avoid": {},
       "caution": {
         "arid": "It wants a drink in summer or it stalls."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "flowerCharacteristics": "Feathered purplish plumes from early summer, turning buff by late summer.",
+      "maintenance": "Low maintenance (NC Extension).",
+      "spacingFt": 3,
+      "regional": [
+        {
+          "region": "europe-to-russian-far-east",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/calamagrostis-x-acutiflora/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "flowerCharacteristics",
+            "maintenance",
+            "spacingFt",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "deer-grass",
@@ -583,7 +1858,38 @@
       },
       "caution": {
         "marine": "It tolerates a marine climate if the soil is not soggy."
-      }
+      },
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "fall"
+      ],
+      "flowerCharacteristics": "Narrow purple to yellow flower spikes rise above the clump, September to October.",
+      "foliageCharacteristics": "Slender gray-green leaves in a dense clump, 2 to 4 feet; turns straw in fall.",
+      "maintenance": "Low maintenance (Missouri Botanical Garden).",
+      "regional": [
+        {
+          "region": "southwestern-us-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "Missouri Botanical Garden Plant Finder",
+          "url": "http://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=285283",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilDrainage",
+            "droughtTolerance",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "foliageCharacteristics",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "forest-grass",
@@ -600,7 +1906,45 @@
       "avoid": {
         "arid": "Dry sun ends it."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Greenish-yellow wispy panicles in mid-late summer, often hidden by foliage.",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "japan",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hakonechloa-macra/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "sword-fern",
@@ -619,7 +1963,40 @@
         "mediterranean": "Dry summers are too long for it.",
         "continental": "Hard cold and dry wind are outside its range."
       },
-      "caution": {}
+      "caution": {},
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "western-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/polystichum-munitum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "creeping-thyme",
@@ -636,7 +2013,52 @@
       "avoid": {},
       "caution": {
         "marine": "It rots in winter if water sits on the crown."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "semi-evergreen",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Tiny tubular two-lipped summer flowers.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "northern-europe-western-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/thymus-serpyllum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "liriope",
@@ -653,7 +2075,54 @@
       "avoid": {},
       "caution": {
         "arid": "It wants summer water. It is not a desert groundcover."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Small purple spike-like flowers in late summer-early fall.",
+      "fruitCharacteristics": "Round shiny black berries persisting through winter.",
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity caution per NC Extension (no known cases; caution due to relation to known toxic plants). Source-specific."
+      },
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/liriope-muscari/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "blueberry",
@@ -672,7 +2141,50 @@
       },
       "caution": {
         "mediterranean": "It can work in a raised, acid bed with summer water."
-      }
+      },
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Small pink or white bell-shaped spring flower clusters.",
+      "fruitCharacteristics": "Edible blue berries, June to mid-September by cultivar.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/vaccinium-corymbosum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "apple",
@@ -691,7 +2203,50 @@
       },
       "caution": {
         "humid": "Scab and fire blight are the work. Still a fair tree if you spray or pick resistant kinds."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "White spring flowers with pink tinge.",
+      "fruitCharacteristics": "Edible apples, raw or cooked.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 60,
+      "maintenance": "High maintenance (NC Extension); regular spray program needed.",
+      "regional": [
+        {
+          "region": "central-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/malus-domestica/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "fig",
@@ -708,7 +2263,49 @@
       "avoid": {},
       "caution": {
         "marine": "Cool summers often never ripen the crop."
-      }
+      },
+      "growthRate": "fast",
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Flowers hidden inside hollow receptacles (figs) in leaf axils.",
+      "fruitCharacteristics": "Edible figs, fresh, cooked, preserved, or dried.",
+      "wildlifeValue": "moderate",
+      "maintenance": "Medium maintenance (NC Extension).",
+      "pruning": "Light winter pruning to maintain shape (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity per NC Extension: phytophotodermatitis from milky sap (furanocoumarins); ripe fruit edible. Source-specific."
+      },
+      "regional": [
+        {
+          "region": "mediterranean-central-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/ficus-carica/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "wildlifeValue",
+            "maintenance",
+            "pruning",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "meyer-lemon",
@@ -726,7 +2323,38 @@
         "marine": "Zone and frost say no outdoors year-round.",
         "continental": "One hard freeze ends it."
       },
-      "caution": {}
+      "caution": {},
+      "soilPreferences": [
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "flowerCharacteristics": "Waxy, fragrant white flowers, seasonal.",
+      "fruitCharacteristics": "Large rounded yellow fruit, thin-skinned, sweeter than lemon.",
+      "maintenance": "Medium maintenance (Missouri Botanical Garden).",
+      "regional": [
+        {
+          "region": "china",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "Missouri Botanical Garden Plant Finder",
+          "url": "http://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=269587",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "rosemary",
@@ -745,7 +2373,52 @@
       },
       "caution": {
         "marine": "Wet winters kill it unless the soil drains in a day."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Tiny pale blue to white flower clusters.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "mediterranean",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/salvia-rosmarinus/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "ponderosa-pine",
@@ -770,6 +2443,45 @@
         "interior-west",
         "large-tree",
         "drought-tolerant-mature"
+      ],
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "western-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/pinus-ponderosa/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -790,6 +2502,44 @@
       "caution": {},
       "tags": [
         "coastal"
+      ],
+      "growthRate": "fast",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "wildlifeValue": "moderate",
+      "spacingFt": 60,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/pinus-contorta/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -813,6 +2563,43 @@
       "tags": [
         "cascade",
         "large-tree"
+      ],
+      "growthRate": "fast",
+      "soilPreferences": [
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "summer"
+      ],
+      "wildlifeValue": "moderate",
+      "spacingFt": 60,
+      "regional": [
+        {
+          "region": "western-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/pinus-monticola/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "wildlifeValue",
+            "spacingFt",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -832,6 +2619,50 @@
       "tags": [
         "summer-rain",
         "large-tree"
+      ],
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "winter"
+      ],
+      "flowerCharacteristics": "Small red spring flower clusters before leaves.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/acer-rubrum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -851,6 +2682,48 @@
       "tags": [
         "summer-rain",
         "large-tree"
+      ],
+      "growthRate": "slow",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Greenish-yellow drooping spring flower clusters; inconspicuous.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-central-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/acer-saccharum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -870,6 +2743,46 @@
       "tags": [
         "summer-rain",
         "large-tree"
+      ],
+      "growthRate": "fast",
+      "soilPreferences": [
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Cup-shaped upright fragrant yellow-green spring flowers.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/liriodendron-tulipifera/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -889,6 +2802,50 @@
       "tags": [
         "summer-rain",
         "large-tree"
+      ],
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Non-showy yellow-green spring flower clusters.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low to medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-us-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/liquidambar-styraciflua/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -904,7 +2861,49 @@
       "spreadFt": 35,
       "note": "Filtered shade and tiny leaves, and the nursery form does not carry the wild tree's thorns.",
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Small greenish-yellow hanging spring flower clusters.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "central-eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/gleditsia-triacanthos/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "lacebark-elm",
@@ -919,7 +2918,42 @@
       "spreadFt": 35,
       "note": "The elm people plant now, with mottled bark and none of the old Dutch elm story.",
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 60,
+      "maintenance": "High to medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/ulmus-parvifolia/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "chinese-pistache",
@@ -936,7 +2970,48 @@
       "avoid": {},
       "caution": {
         "marine": "Cool summers keep it green and slow. The fall color needs heat."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Small inconspicuous greenish spring flowers (separate male/female trees).",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/pistacia-chinensis/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "flowering-dogwood",
@@ -956,6 +3031,47 @@
       },
       "tags": [
         "summer-rain"
+      ],
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Showy spring bracts around small true flowers, March-May.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/cornus-florida/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -974,6 +3090,43 @@
       "caution": {},
       "tags": [
         "summer-rain"
+      ],
+      "growthRate": "slow",
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Showy white to yellowish-white spring bracts.",
+      "fruitCharacteristics": "Fruits attractive to songbirds (NC Extension).",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/cornus-kousa/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -992,7 +3145,41 @@
       "caution": {
         "arid": "Reflected heat sunburns the fruit. It wants a cold winter more than a desert.",
         "humid": "Even a resistant crab still meets fire blight in a warm, wet spring."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Clusters of 5-petaled pink, white or red flowers in spring.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "High to medium maintenance (NC Extension).",
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/malus/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "saucer-magnolia",
@@ -1009,7 +3196,42 @@
       "avoid": {},
       "caution": {
         "arid": "Dry wind and alkaline water scorch the blooms and the new leaves."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Large cup-shaped spring flowers, slightly fragrant.",
+      "spacingFt": 24,
+      "regional": [
+        {
+          "region": "east-asia",
+          "warning": "Hybrid of Magnolia denudata and M. liliiflora per NC Extension."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/magnolia-x-soulangeana/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "spacingFt",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "honey-mesquite",
@@ -1046,7 +3268,55 @@
       "avoid": {},
       "caution": {
         "marine": "It lives in a cool summer and blooms late, if it blooms much at all."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Fragrant pink-purple summer flower clusters.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "pruning": "Prune in early spring; flowers on new wood (NC Extension).",
+      "regional": [
+        {
+          "region": "mediterranean-west-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/vitex-agnus-castus/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "pruning",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "douglas-fir",
@@ -1067,6 +3337,41 @@
       "tags": [
         "pnw-native",
         "large-tree"
+      ],
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "wildlifeValue": "moderate",
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "western-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/pseudotsuga-menziesii/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1085,7 +3390,30 @@
       "caution": {
         "arid": "Desert heat opens brown holes. Water it while it is young, then give it air.",
         "humid": "Bagworms and canker are the humid-summer tax on a crowded hedge."
-      }
+      },
+      "growthRate": "fast",
+      "leafHabit": "evergreen",
+      "foliageCharacteristics": "Scale-like opposite leaves in 4 rows, green to bluish-green, in flat sprays.",
+      "regional": [
+        {
+          "region": "garden-hybrid",
+          "warning": "Intergeneric hybrid (Cupressus macrocarpa x Chamaecyparis nootkatensis); no native range."
+        }
+      ],
+      "sources": [
+        {
+          "org": "Oregon State University Landscape Plants",
+          "url": "https://landscapeplants.oregonstate.edu/plants/cupressocyparis-leylandii",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "leafHabit",
+            "foliageCharacteristics",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "spartan-juniper",
@@ -1102,7 +3430,36 @@
       "avoid": {},
       "caution": {
         "humid": "Tip blight shows up when hot air stands still against the foliage."
-      }
+      },
+      "growthRate": "moderate",
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "droughtTolerance": "high",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/juniperus-chinensis/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "leafHabit",
+            "droughtTolerance",
+            "maintenance",
+            "spacingFt",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "pfitzer-juniper",
@@ -1119,7 +3476,36 @@
       "avoid": {},
       "caution": {
         "humid": "Humid summers open dead patches in the inner wood that never fill back in."
-      }
+      },
+      "growthRate": "moderate",
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "droughtTolerance": "high",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/juniperus-chinensis/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "leafHabit",
+            "droughtTolerance",
+            "maintenance",
+            "spacingFt",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "hicks-yew",
@@ -1136,7 +3522,48 @@
       "avoid": {
         "arid": "Dry heat and alkaline soil brown a yew from the inside."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "wildlifeValue": "moderate",
+      "spacingFt": 24,
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "High-severity poison per NC Extension; yew foliage and seeds are toxic."
+      },
+      "regional": [
+        {
+          "region": "garden-hybrid",
+          "warning": "Artificial hybrid (Taxus baccata x T. cuspidata); no native range."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/taxus-x-media/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "rocky-mountain-juniper",
@@ -1154,6 +3581,50 @@
       "caution": {},
       "tags": [
         "interior-west"
+      ],
+      "growthRate": "slow",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "spring"
+      ],
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 24,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "western-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/juniperus-scopulorum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "droughtTolerance",
+            "bloomSeason",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1171,7 +3642,23 @@
       "avoid": {},
       "caution": {
         "arid": "Winter sun and dry wind scorch the tight foliage even when the cold is right."
-      }
+      },
+      "growthRate": "slow",
+      "leafHabit": "evergreen",
+      "foliageCharacteristics": "Light green needles 6-12 mm, densely set, radiating around the stem.",
+      "sources": [
+        {
+          "org": "Oregon State University Landscape Plants",
+          "url": "https://landscapeplants.oregonstate.edu/plants/picea-glauca-conica",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "leafHabit",
+            "foliageCharacteristics"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "mugo-pine",
@@ -1188,7 +3675,40 @@
       "avoid": {},
       "caution": {
         "arid": "High-desert winter sun burns the needles on the south side of the mound."
-      }
+      },
+      "growthRate": "slow",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "central-southern-europe",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/pinus-mugo/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "azalea",
@@ -1206,6 +3726,44 @@
       "caution": {},
       "tags": [
         "needs-acid"
+      ],
+      "growthRate": "slow",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Tubular or funnel-shaped spring blooms.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Medium maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension genus page (grayanotoxin). Genus-level; species vary."
+      },
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/rhododendron/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "toxicity"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1223,7 +3781,50 @@
       "avoid": {
         "arid": "Alkaline desert soil and dry wind brown a holly that wants summer rain."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Small greenish-white inconspicuous spring flowers.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "garden-hybrid",
+          "warning": "Hybrid cultivar of Ilex aquifolium and I. cornuta."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/ilex-x-nellie-r-stevens/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "spirea",
@@ -1240,7 +3841,55 @@
       "avoid": {},
       "caution": {
         "arid": "It will live on a hose. Reflected desert heat is a harder ask."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Flat-topped clusters of small flowers, June-July, mild fragrance.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "japan-china",
+          "nativeStatus": "native"
+        },
+        {
+          "region": "eastern-united-states",
+          "warning": "Escapes cultivation and naturalizes; weedy (NC Extension)."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/spiraea-japonica/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "knockout-rose",
@@ -1258,7 +3907,36 @@
       "caution": {
         "arid": "It blooms in the desert only if the roots stay watered through the heat.",
         "humid": "Black spot still visits in still, humid air. Leave room between plants."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Cup-shaped summer flowers; petal counts vary by cultivar.",
+      "maintenance": "High maintenance (NC Extension).",
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/rosa/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "maintenance"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "arrowwood-viburnum",
@@ -1276,6 +3954,52 @@
       "caution": {},
       "tags": [
         "summer-rain"
+      ],
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Creamy-white flat-topped clusters, March-April.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/viburnum-dentatum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1293,7 +4017,58 @@
       "avoid": {
         "arid": "Dry heat wilts it. Extra sun is fine. A missed watering is not."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Pyramidal panicles of creamy white flowers.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Listed as poisonous and a problem for cats, dogs and horses (NC Extension); no severity detail retrieved."
+      },
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hydrangea-paniculata/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "forsythia",
@@ -1310,7 +4085,46 @@
       "avoid": {},
       "caution": {
         "arid": "It wants a cold winter to bloom and summer water the desert does not give."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Pale to deep yellow early-spring flowers on old wood.",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "warning": "Artificial hybrid (Forsythia suspensa x F. viridissima); no native range."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/forsythia-x-intermedia/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "weigela",
@@ -1327,7 +4141,51 @@
       "avoid": {},
       "caution": {
         "arid": "Heat is fine with water. Bare desert sun on the leaves is not."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "White, pink and red trumpet flowers; main bloom mid-late spring with sparse repeat.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 24,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/weigela-florida/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "loropetalum",
@@ -1344,7 +4202,46 @@
       "avoid": {},
       "caution": {
         "arid": "Alkaline water yellows it. It is built for humidity, not a gravel yard."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Lightly fragrant white flowers in spring.",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/loropetalum-chinense/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "indian-hawthorn",
@@ -1362,7 +4259,52 @@
       "caution": {
         "arid": "It takes drought once established. Low-desert bake and caliche are a different site.",
         "marine": "Cool, wet springs spot the leaves. A warm wall helps. A soggy lawn does not."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "White flowers tinted pink toward the center, spring.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/rhaphiolepis-indica/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "gardenia",
@@ -1382,6 +4324,59 @@
       },
       "tags": [
         "needs-acid"
+      ],
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "2-3 inch waxy white flowers, very fragrant.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "High maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension (mild vomiting, diarrhea, hives)."
+      },
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/gardenia-jasminoides/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1400,6 +4395,44 @@
       "caution": {},
       "tags": [
         "needs-acid"
+      ],
+      "growthRate": "slow",
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring",
+        "winter"
+      ],
+      "flowerCharacteristics": "3-5 inch semi-double to double flowers, late winter to spring.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/camellia-japonica/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1417,7 +4450,45 @@
       "avoid": {},
       "caution": {
         "marine": "Cool summers push the flowers into fall, and some years they barely start."
-      }
+      },
+      "growthRate": "fast",
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "2-4 inch five-petaled flowers, many colors, single or double.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hibiscus-syriacus/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "abelia",
@@ -1434,7 +4505,52 @@
       "avoid": {},
       "caution": {
         "arid": "Reflected heat scorches the new growth. Ordinary dry summers it can handle."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Half-inch bell-shaped flowers over a long season.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "garden-hybrid",
+          "warning": "Hybrid of Abelia chinensis and A. uniflora; originated in Italy."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/abelia-x-grandiflora/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "smoke-bush",
@@ -1451,7 +4567,50 @@
       "avoid": {},
       "caution": {
         "humid": "Warm humidity mildews the leaves. The shrub still lives. It looks tired by August."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Cloudy wispy pink summer flowers.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "regional": [
+        {
+          "region": "south-central-europe-to-china",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/cotinus-coggygria/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "ocotillo",
@@ -1471,6 +4630,37 @@
       },
       "tags": [
         "desert-native"
+      ],
+      "leafHabit": "deciduous",
+      "droughtTolerance": "high",
+      "soilDrainage": "well-drained",
+      "flowerCharacteristics": "Red tubular flowers in long terminal clusters; attract hummingbirds.",
+      "foliageCharacteristics": "Simple elliptic leaves; shed under water stress, refoliate after rain.",
+      "fruitCharacteristics": "Three-parted capsule with many winged seeds.",
+      "pollinatorValue": "moderate",
+      "regional": [
+        {
+          "region": "southwestern-us-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "Oregon State University Landscape Plants",
+          "url": "https://landscapeplants.oregonstate.edu/plants/fouquieria-splendens",
+          "accessed": "2026-12-14",
+          "facts": [
+            "leafHabit",
+            "droughtTolerance",
+            "soilDrainage",
+            "flowerCharacteristics",
+            "foliageCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1489,6 +4679,55 @@
       "caution": {},
       "tags": [
         "pnw-native"
+      ],
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Pendulous racemes of white, pink or red flowers before foliage, early spring.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "western-north-america",
+          "nativeStatus": "native"
+        },
+        {
+          "region": "north-carolina",
+          "warning": "Ribes species are prohibited in North Carolina; they host white pine blister rust (NC Extension)."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/ribes-sanguineum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1507,6 +4746,48 @@
       "caution": {},
       "tags": [
         "interior-west"
+      ],
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "White saucer-shaped flowers with yellow centers, spring through fall.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "regional": [
+        {
+          "region": "southwestern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/fallugia-paradoxa/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1524,7 +4805,52 @@
       "avoid": {},
       "caution": {
         "arid": "It needs some summer water. A parking-lot berm in the desert is too much."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Brilliant yellow-orange ray florets around a dark cone.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/rudbeckia-fulgida/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "autumn-joy-sedum",
@@ -1541,7 +4867,57 @@
       "avoid": {},
       "caution": {
         "marine": "Wet winters split the crown in clay. A raised, gritty bed is the trick."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Flat-topped cymes of small star flowers.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension (possible gastrointestinal upset)."
+      },
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hylotelephium-spectabile/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "catmint",
@@ -1559,7 +4935,51 @@
       "caution": {
         "humid": "Humidity flops the stems and can rot the crown by late summer.",
         "marine": "It lives if the soil drains. In wet clay it is gone by March."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Half-inch two-lipped violet-blue flowers.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "europe",
+          "warning": "Sterile hybrid (Nepeta racemosa x N. nepetella)."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/nepeta-x-faassenii/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "peony",
@@ -1593,7 +5013,45 @@
       "avoid": {},
       "caution": {
         "marine": "Winter wet rots the rhizome if it sits flat on clay."
-      }
+      },
+      "maintenance": "Medium maintenance (NC Extension)",
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Six-parted flowers with three falls and three standards.",
+      "spacingFt": 3,
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension; skin irritation possible."
+      },
+      "regional": [
+        {
+          "region": "balkans",
+          "warning": "Ancient natural hybrid (Iris pallida x I. variegata)."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/iris-x-germanica/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "maintenance",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "spacingFt",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "meadow-sage",
@@ -1610,7 +5068,48 @@
       "avoid": {},
       "caution": {
         "humid": "Humidity flops the spikes. Give it air and do not mulch the crown."
-      }
+      },
+      "soilPreferences": [
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Lavender to violet-blue flowers densely packed on spikes.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "europe-west-central-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/salvia-nemorosa/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "autumn-sage",
@@ -1627,7 +5126,52 @@
       "avoid": {},
       "caution": {
         "marine": "It lives in a cool summer and flowers harder where the afternoons actually warm up."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "semi-evergreen",
+      "bloomSeason": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Tube-shaped flowers, spring through fall.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "texas-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/salvia-greggii/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "coral-bells",
@@ -1644,7 +5188,45 @@
       "avoid": {},
       "caution": {
         "arid": "Dry sun crisps the mound. Dappled shade and a drink keep the color."
-      }
+      },
+      "soilPreferences": [
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Small greenish-purple flowers on tall leafless stalks.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-central-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/heuchera-americana/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "shasta-daisy",
@@ -1661,7 +5243,56 @@
       "avoid": {},
       "caution": {
         "arid": "It wants summer water. It is a border plant, not a gravel-garden one."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "White ray petals around a yellow center, 2-3 inches wide.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension (mouth irritation, vomiting, skin irritation)."
+      },
+      "regional": [
+        {
+          "region": "garden-hybrid",
+          "warning": "Non-native hybrid developed in California in the 1890s."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/leucanthemum-x-superbum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "moonbeam-coreopsis",
@@ -1695,7 +5326,44 @@
       "avoid": {
         "arid": "Dry air and missed water collapse the plumes. This is a damp-shade plant."
       },
-      "caution": {}
+      "caution": {},
+      "soilPreferences": [
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "bloomSeason": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Terminal erect to arching pyramidal plumes; lateral branches densely flowered.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Low to medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "asia",
+          "warning": "Hybrid origin (Astilbe x arendsii)."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/astilbe-x-arendsii/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilPreferences",
+            "soilDrainage",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "garden-phlox",
@@ -1712,7 +5380,47 @@
       "avoid": {},
       "caution": {
         "humid": "Mildew is the tax. A resistant cultivar and some breeze are the whole trick."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Fragrant tubular pink flowers, mid-summer to mid-fall.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/phlox-paniculata/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "golden-barrel",
@@ -1730,6 +5438,41 @@
       "caution": {},
       "tags": [
         "low-desert"
+      ],
+      "growthRate": "slow",
+      "soilPreferences": [
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Funnel-shaped flowers emerge from the top of the plant.",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "southwestern-us-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/echinocactus/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1748,6 +5491,33 @@
       "caution": {},
       "tags": [
         "low-desert"
+      ],
+      "growthRate": "slow",
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "flowerCharacteristics": "White flowers 9-13 cm long at branch ends, opening at night.",
+      "fruitCharacteristics": "Oblong red scaly fruit with edible pulp.",
+      "regional": [
+        {
+          "region": "southwestern-us-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "Oregon State University Landscape Plants",
+          "url": "https://landscapeplants.oregonstate.edu/plants/carnegiea-gigantea",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "droughtTolerance",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1765,7 +5535,45 @@
       "avoid": {},
       "caution": {
         "arid": "It wants a summer drink. It is not a desert bunchgrass."
-      }
+      },
+      "growthRate": "moderate",
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Bottlebrush-like foxtail inflorescence; yellow-green spikelets.",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia-australia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/cenchrus-alopecuroides/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "maiden-grass",
@@ -1780,7 +5588,56 @@
       "spreadFt": 3,
       "note": "A striped clump from the nursery shelf, and a poor choice beside wild land because seedlings still show up in the humid East.",
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Terminal panicles of spikelets atop central stalks.",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        },
+        {
+          "region": "north-carolina",
+          "warning": "NC Extension lists Miscanthus sinensis as invasive in North Carolina and highly flammable; invasive status of the Morning Light cultivar is unverified."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/miscanthus-sinensis/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "pink-muhly",
@@ -1797,7 +5654,53 @@
       "avoid": {},
       "caution": {
         "arid": "It wants a little summer water and sharp drainage, not a bare gravel bake."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "fall"
+      ],
+      "flowerCharacteristics": "Airy pink to purplish inflorescence, up to 12 inches.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "central-eastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/muhlenbergia-capillaris/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "blue-oat-grass",
@@ -1815,6 +5718,47 @@
       "caution": {},
       "tags": [
         "interior-west"
+      ],
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "semi-evergreen",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "One-sided drooping clusters of bluish-brown flowers.",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "southern-europe",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/helictotrichon-sempervirens/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
       ]
     },
     {
@@ -1830,7 +5774,51 @@
       "spreadFt": 2,
       "note": "A native prairie grass that stays a clump, with red fall color and no running habit.",
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "sand"
+      ],
+      "soilDrainage": "any",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "flowerCharacteristics": "Feathery panicles with dark red anthers to purple, June to October.",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/panicum-virgatum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "mondo-grass",
@@ -1847,7 +5835,46 @@
       "avoid": {},
       "caution": {
         "arid": "It wants summer water and shade. Desert sun desiccates the blades."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Few nodding pale lilac to white flowers, low in the foliage.",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/ophiopogon-japonicus/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "pachysandra",
@@ -1864,7 +5891,49 @@
       "avoid": {
         "arid": "Dry sun ends it. This is a woodland carpet, not a desert groundcover."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilPreferences": [
+        "clay",
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "moderate",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Small inconspicuous apetalous flowers.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/pachysandra-terminalis/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "ajuga",
@@ -1881,7 +5950,49 @@
       "avoid": {
         "arid": "Dry heat fries the mat. It wants moisture and a break from afternoon sun."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Showy blue-violet flowers, early spring through summer.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 12,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "europe-north-africa-southwest-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/ajuga-reptans/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "angelina-sedum",
@@ -1915,7 +6026,51 @@
       "avoid": {
         "arid": "Alkaline desert soil and dry heat are the wrong bed for a raspberry."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Clusters of star-shaped flowers, spring through summer.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eurasia",
+          "nativeStatus": "native"
+        },
+        {
+          "region": "north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/rubus-idaeus/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "grape",
@@ -1951,7 +6106,49 @@
       },
       "caution": {
         "marine": "Cool summers rarely ripen the crop, even when the vine lives."
-      }
+      },
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Small greenish-white flowers in axillary panicles in summer.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "regional": [
+        {
+          "region": "southeastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/vitis-rotundifolia/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "pomegranate",
@@ -1968,7 +6165,50 @@
       "avoid": {},
       "caution": {
         "marine": "Cool summers often color the fruit and never sweeten it."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "1 inch orange, red, pink, yellow, or white funnel flowers.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 12,
+      "regional": [
+        {
+          "region": "ne-turkey-to-afghanistan",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/punica-granatum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "strawberry",

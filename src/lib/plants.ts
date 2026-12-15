@@ -15,6 +15,42 @@ export type Plant = {
   note: string;
   avoid: Partial<Record<Climate, string>>;
   caution: Partial<Record<Climate, string>>;
+  growthRate?: "slow" | "moderate" | "fast";
+  growthCharacteristics?: string;
+  soilPreferences?: ("clay" | "loam" | "sand" | "rocky")[];
+  soilDrainage?: "well-drained" | "moderate" | "poor" | "any";
+  droughtTolerance?: "low" | "moderate" | "high";
+  leafHabit?: "evergreen" | "deciduous" | "semi-evergreen";
+  bloomSeason?: ("spring" | "summer" | "fall" | "winter")[];
+  flowerCharacteristics?: string;
+  foliageCharacteristics?: string;
+  fruitCharacteristics?: string;
+  pollinatorValue?: "low" | "moderate" | "high";
+  wildlifeValue?: "low" | "moderate" | "high";
+  toxicity?: {
+    humans?: "toxic" | "non-toxic";
+    dogs?: "toxic" | "non-toxic";
+    cats?: "toxic" | "non-toxic";
+    note?: string;
+  };
+  spacingFt?: number;
+  pruning?: string;
+  maintenance?: string;
+  seasonalMaintenance?: string;
+  regional?: {
+    region: string;
+    nativeStatus?: "native" | "non-native";
+    invasiveStatus?: "invasive" | "not-invasive";
+    warning?: string;
+  }[];
+  sources?: {
+    org: string;
+    url?: string;
+    accessed?: string;
+    facts: string[];
+    geography?: string;
+    status: "verified" | "unverified" | "conflicting";
+  }[];
 };
 
 export { PLANTS };
