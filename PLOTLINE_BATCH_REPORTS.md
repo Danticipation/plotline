@@ -177,3 +177,33 @@ for malus, rosa, rhododendron), Missouri Botanical Garden Plant Finder
   fruitCharacteristics 14, pollinatorValue 41, wildlifeValue 50,
   toxicity 14, spacingFt 37, pruning 10, maintenance 65,
   seasonalMaintenance 0, regional 66.
+
+## Batch 5 (20 plants)
+
+Plants: honey-mesquite, loropetalum, indian-hawthorn, gardenia, camellia,
+rose-of-sharon, abelia, smoke-bush, ocotillo, red-flowering-currant,
+apache-plume, black-eyed-susan, autumn-joy-sedum, catmint, peony,
+bearded-iris, meadow-sage, autumn-sage, coral-bells, shasta-daisy.
+
+Sources: NC State Extension Plant Toolbox (17 pages), Oregon State
+University Landscape Plants (ocotillo), accessed 2026-12-14, `verified`.
+
+- Facts populated (Batch 5): 189 across 18 plants; verified 189.
+- Empty: honey-mesquite (no usable source; see Batch 4 note), peony
+  (no NC State page for Paeonia lactiflora).
+- Documented source-level limitations:
+  - autumn-joy-sedum: Hylotelephium spectabile species page; 'Autumn Joy'
+    is a cultivar/hybrid, so cultivar traits are unknown.
+- Ambiguous facts left absent: loropetalum, abelia (leaf habit lists
+  several states), apache-plume, shasta-daisy (deciduous vs
+  semi-evergreen), smoke-bush maintenance ("Low Medium").
+
+## Cumulative after Batch 5
+
+- Plants with sources: 89 of 136.
+- growthRate 78, growthCharacteristics 1, soilPreferences 72,
+  soilDrainage 87, droughtTolerance 52, leafHabit 76, bloomSeason 73,
+  flowerCharacteristics 72, foliageCharacteristics 9,
+  fruitCharacteristics 15, pollinatorValue 57, wildlifeValue 64,
+  toxicity 18, spacingFt 50, pruning 10, maintenance 80,
+  seasonalMaintenance 0, regional 84.
