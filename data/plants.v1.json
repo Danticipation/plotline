@@ -7249,7 +7249,52 @@
       "note": "Native prairie grass.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Purple-bronze racemes above the foliage, August; blooms June-October.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/schizachyrium-scoparium/",
+          "accessed": "2026-12-15",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-50",
@@ -7265,7 +7310,48 @@
       "note": "Pear fruit tree.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "White five-parted flowers in clusters in spring.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 24,
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "europe-western-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/pyrus-communis/",
+          "accessed": "2026-12-15",
+          "facts": [
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-54",
@@ -7281,7 +7367,51 @@
       "note": "Culinary herb; dry sun.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Spikes of small whorled white or pink tubular flowers.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "southwestern-europe",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/thymus-vulgaris/",
+          "accessed": "2026-12-15",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-55",
@@ -7297,7 +7427,55 @@
       "note": "Culinary herb; likes moisture.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Dense spikes of whorled tubular flowers.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension; listed as a problem for cats, dogs and horses."
+      },
+      "regional": [
+        {
+          "region": "europe-to-china",
+          "nativeStatus": "native",
+          "warning": "Spreads aggressively (NC Extension)."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/mentha-spicata/",
+          "accessed": "2026-12-15",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-56",
@@ -7318,7 +7496,50 @@
       "caution": {
         "marine": "Cool foggy summers slow growth and fruit ripening.",
         "tropical": "Plant high with sharp drainage in wet tropics."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "flowerCharacteristics": "Mildly fragrant flowers, may be solitary or in clusters.",
+      "fruitCharacteristics": "Bright yellow fruit with tart, acidic taste.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 60,
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension; fruit edible, skins can cause problems."
+      },
+      "regional": [
+        {
+          "region": "garden-hybrid",
+          "warning": "Hybrid citrus; possibly originated in northern India."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/citrus-x-limon/",
+          "accessed": "2026-12-15",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-57",
@@ -7358,7 +7579,53 @@
       },
       "caution": {
         "marine": "Cool summers reduce sugar in fruit."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring",
+        "winter"
+      ],
+      "flowerCharacteristics": "Clusters of up to six fragrant creamy-white flowers.",
+      "pollinatorValue": "moderate",
+      "spacingFt": 24,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension; fruit edible, skins can cause problems."
+      },
+      "regional": [
+        {
+          "region": "garden-hybrid",
+          "warning": "Hybrid (mandarin orange x pomelo); name refers to China."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/citrus-x-sinensis/",
+          "accessed": "2026-12-15",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-59",
@@ -7390,7 +7657,48 @@
       "note": "Culinary herb; dry sunny sites.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Delicate lipped tubular flowers.",
+      "pollinatorValue": "moderate",
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "mediterranean",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/salvia-officinalis/",
+          "accessed": "2026-12-15",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     }
   ]
 }
