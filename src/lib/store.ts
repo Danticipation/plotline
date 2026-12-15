@@ -16,6 +16,13 @@ export type ConfigureInput = {
   typical: boolean;
 };
 
+type HistoryEntry = {
+  configured: boolean;
+  unit: Unit;
+  lot: Lot;
+  selected: Selection;
+};
+
 type PlotState = {
   configured: boolean;
   unit: Unit;
@@ -24,6 +31,8 @@ type PlotState = {
   activeLotId: string | null;
   cloudSync: boolean;
   lotSummaries: LotSummary[];
+  past: HistoryEntry[];
+  future: HistoryEntry[];
   configure: (input: ConfigureInput) => void;
   setUnit: (unit: Unit) => void;
   select: (selected: Selection) => void;
@@ -59,6 +68,8 @@ type PlotState = {
   setLotSummaries: (items: LotSummary[]) => void;
   setActiveLotId: (id: string | null) => void;
   setCloudSync: (enabled: boolean) => void;
+  undo: () => void;
+  redo: () => void;
 };
 
 const emptyLot = (): Lot => ({
@@ -85,11 +96,14 @@ export const usePlot = create<PlotState>()(
       activeLotId: null,
       cloudSync: false,
       lotSummaries: [],
+      past: [],
+      future: [],
       configure: (input) =>
         set({
           configured: true,
           unit: input.unit,
           selected: null,
+          future: [],
           lot: {
             name: input.name.trim() || "Back lot",
             widthFt: input.widthFt,
@@ -107,32 +121,60 @@ export const usePlot = create<PlotState>()(
       select: (selected) => set({ selected }),
       addPlant: (plantId, x, y) => {
         const id = uid();
-        set((state) => ({
-          lot: {
-            ...state.lot,
-            placed: [...state.lot.placed, { id, plantId, x: snapHalf(x), y: snapHalf(y) }],
-          },
-          selected: { kind: "plant", id },
-        }));
+        set((state) => {
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          return {
+            past,
+            future: [],
+            lot: {
+              ...state.lot,
+              placed: [...state.lot.placed, { id, plantId, x: snapHalf(x), y: snapHalf(y) }],
+            },
+            selected: { kind: "plant", id },
+          };
+        });
         return id;
       },
       movePlant: (id, x, y) =>
-        set((state) => ({
-          lot: {
-            ...state.lot,
-            placed: state.lot.placed.map((plant) =>
-              plant.id === id ? { ...plant, x: snapHalf(x), y: snapHalf(y) } : plant,
-            ),
-          },
-        })),
+        set((state) => {
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          return {
+            past,
+            future: [],
+            lot: {
+              ...state.lot,
+              placed: state.lot.placed.map((plant) =>
+                plant.id === id ? { ...plant, x: snapHalf(x), y: snapHalf(y) } : plant,
+              ),
+            },
+          };
+        }),
       removePlant: (id) =>
-        set((state) => ({
-          lot: { ...state.lot, placed: state.lot.placed.filter((plant) => plant.id !== id) },
-          selected: state.selected?.id === id ? null : state.selected,
-        })),
+        set((state) => {
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          return {
+            past,
+            future: [],
+            lot: { ...state.lot, placed: state.lot.placed.filter((plant) => plant.id !== id) },
+            selected: state.selected?.id === id ? null : state.selected,
+          };
+        }),
       addSpot: (input) => {
         const id = uid();
         set((state) => {
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
           const x = snapHalf(input.x);
           const y = snapHalf(input.y);
           const w = snapHalf(input.w);
@@ -148,35 +190,65 @@ export const usePlot = create<PlotState>()(
             sun: sunForNewSpot(state.lot, input.kind, x, y, w, h),
           };
           return {
+            past,
+            future: [],
             lot: { ...state.lot, spots: [...state.lot.spots, spot] },
-            selected: { kind: "spot" as const, id },
+            selected: { kind: "spot", id },
           };
         });
         return id;
       },
       updateSpot: (id, patch) =>
-        set((state) => ({
-          lot: {
-            ...state.lot,
-            spots: state.lot.spots.map((spot) => (spot.id === id ? { ...spot, ...patch } : spot)),
-          },
-        })),
+        set((state) => {
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          return {
+            past,
+            future: [],
+            lot: {
+              ...state.lot,
+              spots: state.lot.spots.map((spot) => (spot.id === id ? { ...spot, ...patch } : spot)),
+            },
+          };
+        }),
       moveSpot: (id, x, y) =>
-        set((state) => ({
-          lot: {
-            ...state.lot,
-            spots: state.lot.spots.map((spot) =>
-              spot.id === id ? { ...spot, x: snapHalf(x), y: snapHalf(y) } : spot,
-            ),
-          },
-        })),
+        set((state) => {
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          return {
+            past,
+            future: [],
+            lot: {
+              ...state.lot,
+              spots: state.lot.spots.map((spot) =>
+                spot.id === id ? { ...spot, x: snapHalf(x), y: snapHalf(y) } : spot,
+              ),
+            },
+          };
+        }),
       removeSpot: (id) =>
-        set((state) => ({
-          lot: { ...state.lot, spots: state.lot.spots.filter((spot) => spot.id !== id) },
-          selected: state.selected?.id === id ? null : state.selected,
-        })),
+        set((state) => {
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          return {
+            past,
+            future: [],
+            lot: { ...state.lot, spots: state.lot.spots.filter((spot) => spot.id !== id) },
+            selected: state.selected?.id === id ? null : state.selected,
+          };
+        }),
       setLotMeta: (patch) =>
         set((state) => {
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
           const lot = { ...state.lot, ...patch };
           if (patch.widthFt != null || patch.depthFt != null) {
             lot.placed = state.lot.placed.filter(
@@ -190,28 +262,49 @@ export const usePlot = create<PlotState>()(
             state.selected &&
             ((state.selected.kind === "plant" && !lot.placed.some((plant) => plant.id === state.selected?.id)) ||
               (state.selected.kind === "spot" && !lot.spots.some((spot) => spot.id === state.selected?.id)));
-          return { lot, selected: selectedGone ? null : state.selected };
+          return {
+            past,
+            future: [],
+            lot,
+            selected: selectedGone ? null : state.selected,
+          };
         }),
       addPlacements: (items) =>
-        set((state) => ({
-          lot: {
-            ...state.lot,
-            placed: [
-              ...state.lot.placed,
-              ...items.map((item) => ({
-                id: uid(),
-                plantId: item.plantId,
-                x: snapHalf(item.x),
-                y: snapHalf(item.y),
-              })),
-            ],
-          },
-        })),
+        set((state) => {
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          return {
+            past,
+            future: [],
+            lot: {
+              ...state.lot,
+              placed: [
+                ...state.lot.placed,
+                ...items.map((item) => ({
+                  id: uid(),
+                  plantId: item.plantId,
+                  x: snapHalf(item.x),
+                  y: snapHalf(item.y),
+                })),
+              ],
+            },
+          };
+        }),
       clearPlants: () =>
-        set((state) => ({
-          lot: { ...state.lot, placed: [] },
-          selected: state.selected?.kind === "plant" ? null : state.selected,
-        })),
+        set((state) => {
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          return {
+            past,
+            future: [],
+            lot: { ...state.lot, placed: [] },
+            selected: state.selected?.kind === "plant" ? null : state.selected,
+          };
+        }),
       reset: () =>
         set((state) => {
           const keepBoundId = state.cloudSync && state.activeLotId != null;
@@ -221,6 +314,8 @@ export const usePlot = create<PlotState>()(
             lot: emptyLot(),
             activeLotId: keepBoundId ? state.activeLotId : null,
             cloudSync: state.cloudSync,
+            past: [],
+            future: [],
           };
         }),
       applyServerLot: (id, payload) =>
@@ -231,6 +326,8 @@ export const usePlot = create<PlotState>()(
           unit: payload.unit,
           lot: payload.lot,
           selected: null,
+          past: [],
+          future: [],
         }),
       setLotSummaries: (items) => set({ lotSummaries: items }),
       setActiveLotId: (id) => set({ activeLotId: id }),
@@ -238,11 +335,51 @@ export const usePlot = create<PlotState>()(
         if (!api.persist.hasHydrated()) return;
         set({ cloudSync: enabled });
       },
+      undo: () => {
+        const s = api.getState();
+        const prev = s.past[s.past.length - 1];
+        if (!prev) return;
+        api.setState({
+          future: [
+            ...s.future,
+            { configured: s.configured, unit: s.unit, lot: s.lot, selected: s.selected },
+          ],
+          past: s.past.slice(0, -1),
+          configured: prev.configured,
+          unit: prev.unit,
+          lot: prev.lot,
+          selected: prev.selected,
+        });
+      },
+      redo: () => {
+        const s = api.getState();
+        const next = s.future[s.future.length - 1];
+        if (!next) return;
+        api.setState({
+          past: [
+            ...s.past,
+            { configured: s.configured, unit: s.unit, lot: s.lot, selected: s.selected },
+          ],
+          future: s.future.slice(0, -1),
+          configured: next.configured,
+          unit: next.unit,
+          lot: next.lot,
+          selected: next.selected,
+        });
+      },
     }),
     {
       name: "plotline.v1",
       version: 2,
       skipHydration: true,
+      partialize: (state) => ({
+        configured: state.configured,
+        unit: state.unit,
+        lot: state.lot,
+        selected: state.selected,
+        activeLotId: state.activeLotId,
+        cloudSync: state.cloudSync,
+      }),
       migrate: (persisted, fromVersion) => {
         const state = persisted as { lot?: Lot };
         if (fromVersion < 2 && state.lot?.spots) {
