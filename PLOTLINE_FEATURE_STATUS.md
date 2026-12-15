@@ -92,4 +92,4 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
 - **Tests run:** `npm test`
 - **Results:** 104 tests pass; schema audit read-only, no code changes
 - **Blockers:** None
-- **Next action:** Add the missing fields to the import schema and catalog types, leaving unknown values empty (no invented data)
+- **Next action:** Task 4 — populate remaining plants in batches of 15-20 from named sources (Task 3 pilot approved; schema + standards + pilot in PR #34)

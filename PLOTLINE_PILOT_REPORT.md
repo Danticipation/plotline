@@ -37,6 +37,12 @@ wildlifeValue high, spacingFt 3, pruning, maintenance, regional
 eastern-central-us/native.
 Unresolved: toxicity — source page fetched had no poison section in the
 retrieved text, so toxicity stays absent (unknown), never "non-toxic".
+Bloom discrepancy (per review): the page's overview says flowers mature
+"early summer through mid-fall", its detailed flower description says
+"June to August", and its structured Flower Bloom Time field says
+"Summer". `bloomSeason: ["summer"]` follows the structured field; the
+conflicting overview wording is recorded here, not discarded.
+`growthRate: fast` stands: the structured field explicitly lists "Rapid".
 Completeness: 13/15. Confidence: 13/13 populated verified; 2 unknown.
 
 ### western-redcedar (Thuja plicata)
