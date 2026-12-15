@@ -130,3 +130,41 @@ Values retained unchanged; verified-fact counts unchanged. The class is
 NC Extension's coarse size bucket, independent of recorded mature spread
 (vine-maple width 15-20 ft, arborvitae 10-15 ft, apple to 30 ft), and is
 stored as a diameter-class hint, never as center-to-center spacing.
+
+## Batch 4 (20 plants)
+
+Plants: palo-verde, deer-grass, meyer-lemon, prairifire-crabapple,
+honey-mesquite, leyland-cypress, spartan-juniper, pfitzer-juniper,
+hicks-yew, rocky-mountain-juniper, dwarf-alberta-spruce, mugo-pine,
+azalea, nellie-stevens-holly, spirea, knockout-rose, arrowwood-viburnum,
+panicle-hydrangea, forsythia, weigela.
+
+Sources: NC State Extension Plant Toolbox (plant pages plus genus pages
+for malus, rosa, rhododendron), Missouri Botanical Garden Plant Finder
+(deer-grass, meyer-lemon), accessed 2026-12-14, all `verified`.
+
+- Facts populated (Batch 4): 135 across 15 plants; verified 135.
+- Empty, no suitable source found: palo-verde, honey-mesquite,
+  leyland-cypress (no NC State or MBG page located), dwarf-alberta-spruce
+  and nellie-stevens-holly (no NC State page; not searched elsewhere).
+- Documented source-level limitations (not silent substitution):
+  - prairifire-crabapple: Malus genus page only; cultivar traits unknown.
+  - knockout-rose: Rosa genus page only; cultivar traits unknown.
+  - azalea: Rhododendron genus page; page covers azaleas and rhododendrons.
+  - spartan-juniper, pfitzer-juniper: Juniperus chinensis species page.
+  - hicks-yew: Taxus x media hybrid page; 'Hicksii' is a cultivar of it.
+- Ambiguous facts left absent: meyer-lemon bloomSeason (source says
+  "seasonal bloomer"), mugo-pine spacingFt (two classes listed), azalea
+  leafHabit (genus lists both evergreen and deciduous).
+- Spirea: page calls it weedy/naturalizing; regional note recorded,
+  invasiveStatus left unknown.
+
+## Cumulative after Batch 4
+
+- Plants with sources: 67 of 136.
+- growthRate 61, growthCharacteristics 1, soilPreferences 57,
+  soilDrainage 67, droughtTolerance 36, leafHabit 60, bloomSeason 55,
+  flowerCharacteristics 52, foliageCharacteristics 5,
+  fruitCharacteristics 13, pollinatorValue 40, wildlifeValue 49,
+  toxicity 14, spacingFt 37, pruning 10, maintenance 64,
+  seasonalMaintenance 0, regional 63.
