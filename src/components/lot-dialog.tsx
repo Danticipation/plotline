@@ -24,6 +24,13 @@ const SOILS: { id: Soil; label: string }[] = [
 
 const ZONES = Array.from({ length: 9 }, (_, index) => [`${index + 3}a`, `${index + 3}b`]).flat();
 
+function formatLotUpdatedAt(value: string) {
+  const normalized = value.replace(" ", "T").replace(/([+-]\d{2})$/, "Z");
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
 export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?: LotSyncApi | null }) {
   const lot = usePlot((state) => state.lot);
   const cloudSync = usePlot((state) => state.cloudSync);
@@ -121,11 +128,14 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
                 <ul className="max-h-32 space-y-1 overflow-y-auto">
                   {lotSummaries.map((item) => (
                     <li key={item.id} className="flex items-stretch gap-1">
-                      <span
-                        className={`min-w-0 flex-1 rounded-md px-3 py-2 text-sm ${item.id === activeLotId ? "bg-ink text-paper" : "border border-line"}`}
+                      <button
+                        type="button"
+                        onClick={() => { if (item.id !== activeLotId) void lotSync.switchLot(item.id).then(onClose); }}
+                        className={`min-w-0 flex-1 rounded-md px-3 py-2 text-left text-sm ${item.id === activeLotId ? "bg-ink text-paper" : "border border-line"}`}
                       >
-                        {item.name}
-                      </span>
+                        <span className="block">{item.name}</span>
+                        {item.updatedAt ? <span className={`block text-xs ${item.id === activeLotId ? "text-paper" : "text-muted"}`}>{formatLotUpdatedAt(item.updatedAt)}</span> : null}
+                      </button>
                       {confirmDeleteId === item.id ? (
                         <>
                           <button
@@ -173,7 +183,7 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
                     <li key={item.id} className="flex items-stretch gap-1">
                       <button
                         type="button"
-                        onClick={() => void lotSync.switchLot(item.id).then(onClose)}
+                        onClick={() => { if (item.id !== activeLotId) void lotSync.switchLot(item.id).then(onClose); }}
                         className={`min-w-0 flex-1 rounded-md px-3 py-2 text-left text-sm ${item.id === activeLotId ? "bg-ink text-paper" : "border border-line"}`}
                       >
                         {item.name}
@@ -232,6 +242,9 @@ export function LotDialog({ onClose, lotSync }: { onClose: () => void; lotSync?:
                 {lotError && <p className="text-sm text-clay">{lotError}</p>}
               </>
             )}
+            <p className="text-sm text-muted">
+              Autosave: {lotSync.saveStatus === "saving" ? "Saving…" : lotSync.saveStatus === "saved" ? "Saved" : lotSync.saveStatus === "error" ? "Failed" : "Not saving"}
+            </p>
           </div>
         )}
         <label className="mt-4 block text-sm">
