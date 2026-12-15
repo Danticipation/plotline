@@ -42,6 +42,13 @@ A source counts only when it names the plant (common or botanical name) and stat
 - Leave the field empty or keep both regional entries. Never average or guess.
 - Flag conflicts for human review in the pilot/full-catalog reports.
 
+## Toxicity wording
+
+- `non-toxic` means only: this named source lists no toxicity for that group.
+- It is never a blanket guarantee of safety for people or pets.
+- Always store a `note` with severity and scope (for example "low-severity poison per NC Extension").
+- Missing toxicity data stays absent and displays as unknown, never as safe.
+
 ## Missing information
 
 - Leave the field absent. Do not fill with a guess or a relative's value.
