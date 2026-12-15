@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { Camera, Ruler, Sparkles } from "lucide-react";
+import { Camera, Redo2, Ruler, Sparkles, Undo2 } from "lucide-react";
 import { LotSyncProvider, useLotSyncApi } from "@/hooks/lot-sync-context";
 import { SignedIn, SignedOut, UserButton } from "@/lib/auth/gates";
 import { effectiveZone } from "@/lib/advice";
@@ -83,6 +83,8 @@ function Studio() {
 function Planner() {
   const lotSync = useLotSyncApi();
   const lot = usePlot((state) => state.lot);
+  const canUndo = usePlot((state) => state.past.length > 0);
+  const canRedo = usePlot((state) => state.future.length > 0);
   const planRef = useRef<PlanHandle>(null);
   const [tool, setTool] = useState<Tool>("select");
   const [lifting, setLifting] = useState(false);
@@ -165,6 +167,14 @@ function Planner() {
         <button type="button" aria-label="Lot settings" onClick={() => setLotOpen(true)} className="inline-flex h-11 items-center gap-2 rounded-md border border-line px-3 text-sm transition-[border-color,transform] duration-150 ease-out hover:border-ink active:scale-[0.96]">
           <Ruler className="size-4" />
           <span className="hidden sm:inline">Lot</span>
+        </button>
+        <button type="button" aria-label="Undo" disabled={!canUndo} onClick={() => usePlot.getState().undo()} className="inline-flex h-11 items-center gap-2 rounded-md border border-line px-3 text-sm transition-[border-color,transform] duration-150 ease-out hover:border-ink active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40">
+          <Undo2 className="size-4" />
+          <span className="hidden sm:inline">Undo</span>
+        </button>
+        <button type="button" aria-label="Redo" disabled={!canRedo} onClick={() => usePlot.getState().redo()} className="inline-flex h-11 items-center gap-2 rounded-md border border-line px-3 text-sm transition-[border-color,transform] duration-150 ease-out hover:border-ink active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40">
+          <Redo2 className="size-4" />
+          <span className="hidden sm:inline">Redo</span>
         </button>
         <button type="button" aria-label="Stand in the lot" onClick={() => setLens(true)} className="inline-flex h-11 items-center gap-2 rounded-md border border-line px-3 text-sm transition-[border-color,transform] duration-150 ease-out hover:border-ink active:scale-[0.96]">
           <Camera className="size-4" />
