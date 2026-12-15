@@ -4890,8 +4890,8 @@ export const PLANTS: Plant[] = [
       { region: "east-asia", nativeStatus: "native" },
       {
         region: "north-carolina",
-        invasiveStatus: "invasive",
-        warning: "NC Extension: invasive in North Carolina; highly flammable.",
+        warning:
+          "NC Extension lists Miscanthus sinensis as invasive in North Carolina and highly flammable; invasive status of the Morning Light cultivar is unverified.",
       },
     ],
     sources: [

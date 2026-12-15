@@ -224,8 +224,11 @@ University Landscape Plants (saguaro), accessed 2026-12-14, `verified`.
 - Documented source-level limitations:
   - golden-barrel: Echinocactus genus page; cultivar-level traits unknown.
 - Regional/status notes recorded, not guessed:
-  - maiden-grass: NC Extension calls it invasive in North Carolina; a
-    North Carolina regional entry records that with a warning.
+  - maiden-grass: NC Extension calls the species invasive in North
+    Carolina and highly flammable. The North Carolina regional entry
+    records that as a warning only; invasiveStatus is omitted because
+    the catalog plant is the 'Morning Light' cultivar and no
+    cultivar-specific evidence was found.
   - red-flowering-currant (follow-up): North Carolina regional warning
     added; Ribes are prohibited in NC as white pine blister rust hosts.
 - Ambiguous facts left absent: ajuga and raspberry leaf habit, raspberry
