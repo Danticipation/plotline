@@ -3,7 +3,7 @@ import { advisePlaced, lotReview } from "@/lib/advice";
 import { getPlace } from "@/lib/climate";
 import { cn } from "@/lib/cn";
 import { formatFt, fromDisplay, snapHalf, toDisplay } from "@/lib/format";
-import { KIND_LABEL, getPlant } from "@/lib/plants";
+import { KIND_LABEL, getPlant, type Plant } from "@/lib/plants";
 import { usePlot } from "@/lib/store";
 import { isBuildingKind, type Spot, type Sun, type Unit, type Verdict } from "@/lib/types";
 import { BudgetBar } from "@/components/budget-bar";
@@ -102,6 +102,31 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
             </p>
           )}
         </div>
+        <PlantCare plant={plant} />
+        {plant.toxicity && (
+          <div className="rounded-lg border border-clay/40 bg-paper-deep/60 p-3">
+            <p className="text-xs tracking-wide text-muted uppercase">Safety</p>
+            <p className="pt-1 text-sm leading-relaxed">{toxicityLine(plant.toxicity)}</p>
+            {plant.toxicity.note && <p className="pt-1 text-sm text-muted">{plant.toxicity.note}</p>}
+            <p className="pt-1 text-xs text-muted">A missing warning means unknown, not safe.</p>
+          </div>
+        )}
+        {plant.regional && plant.regional.length > 0 && (
+          <div className="rounded-lg bg-paper-deep/60 p-3">
+            <p className="text-xs tracking-wide text-muted uppercase">Where it grows</p>
+            <ul className="space-y-1 pt-1 text-sm leading-relaxed">
+              {plant.regional.map((item, index) => (
+                <li key={`${item.region}-${index}`}>{regionalLine(item)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {plant.sources && plant.sources.length > 0 && (
+          <p className="px-1 text-xs text-muted">
+            Facts from {plant.sources.map((source) => source.org).join("; ")}.
+            {plant.sources[0]?.accessed ? ` Accessed ${plant.sources[0].accessed}.` : ""}
+          </p>
+        )}
         <Button variant="clay" onClick={() => removePlant(placed.id)}>
           Pull it out
         </Button>
@@ -343,4 +368,60 @@ function sunWord(sun: Sun) {
   if (sun === "full") return "full sun";
   if (sun === "part") return "part shade";
   return "shade";
+}
+
+function titleCaseWords(value: string) {
+  return value.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function seasonList(seasons: string[]) {
+  return seasons.map((season) => season[0].toUpperCase() + season.slice(1)).join(", ");
+}
+
+function toxicityLine(toxicity: NonNullable<Plant["toxicity"]>) {
+  const groups = [
+    ["people", toxicity.humans],
+    ["dogs", toxicity.dogs],
+    ["cats", toxicity.cats],
+  ]
+    .filter(([, value]) => value === "toxic")
+    .map(([label]) => label);
+  return groups.length ? `Toxic to ${groups.join(", ")}.` : "The source lists no toxic group.";
+}
+
+function regionalLine(item: NonNullable<Plant["regional"]>[number]) {
+  const bits = [titleCaseWords(item.region)];
+  if (item.nativeStatus === "native") bits.push("native");
+  if (item.nativeStatus === "non-native") bits.push("not native");
+  if (item.invasiveStatus === "invasive") bits.push("invasive");
+  if (item.invasiveStatus === "not-invasive") bits.push("not invasive");
+  const head = bits[0] + (bits.length > 1 ? `: ${bits.slice(1).join(", ")}` : "");
+  return item.warning ? `${head} - ${item.warning}` : head;
+}
+
+function PlantCare({ plant }: { plant: Plant }) {
+  const rows: [string, string][] = [];
+  if (plant.leafHabit) rows.push(["Leaves", plant.leafHabit]);
+  if (plant.bloomSeason?.length) rows.push(["Blooms", seasonList(plant.bloomSeason)]);
+  if (plant.growthRate) rows.push(["Growth", plant.growthRate]);
+  if (plant.droughtTolerance) rows.push(["Drought", plant.droughtTolerance]);
+  if (plant.spacingFt != null) rows.push(["Spacing", `${plant.spacingFt} ft`]);
+  if (plant.pollinatorValue) rows.push(["For bees", plant.pollinatorValue]);
+  if (plant.wildlifeValue) rows.push(["For wildlife", plant.wildlifeValue]);
+  if (plant.maintenance) rows.push(["Care", plant.maintenance]);
+  if (plant.pruning) rows.push(["Pruning", plant.pruning]);
+  if (rows.length === 0) return null;
+  return (
+    <div className="rounded-lg bg-paper-deep/60 p-3">
+      <p className="text-xs tracking-wide text-muted uppercase">More about it</p>
+      <dl className="pt-1 text-sm">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-3 py-0.5">
+            <dt className="shrink-0 text-muted">{label}</dt>
+            <dd className="text-right">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
 }
