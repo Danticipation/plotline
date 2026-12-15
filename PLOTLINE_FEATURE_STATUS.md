@@ -75,4 +75,4 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
   - `npm test`
 - **Results:** typecheck pass, 101 tests pass
 - **Blockers:** None
-- **Next action:** Rename from the project list
+- **Next action:** None (rename via lot dialog after row click)
