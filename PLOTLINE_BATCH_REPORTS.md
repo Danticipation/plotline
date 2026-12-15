@@ -244,3 +244,49 @@ University Landscape Plants (saguaro), accessed 2026-12-14, `verified`.
   fruitCharacteristics 16, pollinatorValue 65, wildlifeValue 72,
   toxicity 18, spacingFt 62, pruning 10, maintenance 92,
   seasonalMaintenance 0, regional 99.
+
+## Batch 7 (18 plants)
+
+Plants (catalog indexes 109-126): strawberry, sour-cherry, plant-3
+(white oak), plant-4 (eastern white pine), plant-5 (paper birch),
+plant-12 (ginkgo), plant-13 (american holly), plant-14 (bald cypress),
+plant-17 (Hydrangea macrophylla), plant-21 (witch hazel), plant-25
+(Agave americana), plant-26 (yucca), plant-33 (Sedum spectabile),
+plant-35 (Coreopsis verticillata), plant-38 (bleeding heart), plant-40
+(Vinca minor), plant-43 (goldmoss sedum), plant-45 (blue fescue).
+
+Sources: NC State Extension Plant Toolbox, accessed 2026-12-14,
+`verified` (per-plant URLs in `sources[]`).
+
+- Facts populated (Batch 7): 173 across 17 plants; verified 173.
+- Empty: plant-35 coreopsis. No NC State page was found for
+  Coreopsis verticillata after trying several slugs, so no facts were
+  added despite the review expecting one.
+- Documented name/source limitations:
+  - plant-33: page is Hylotelephium spectabile; Sedum spectabile is the
+    former name (synonym).
+  - plant-38: page is Lamprocapnos spectabilis; Dicentra spectabilis is
+    the former name (synonym).
+- Classification notes:
+  - bald cypress: source says deciduous. Existing `kind: evergreen` kept
+    as instructed; flagged for a separate classification decision.
+    `leafHabit` records deciduous.
+  - Vinca minor: North Carolina regional entry marked invasive
+    (NC Invasive Plant Council), scoped to NC only.
+  - goldmoss sedum: weedy/aggressive caution kept as a regional warning
+    on its native entry; no invasive classification invented.
+- Ambiguous facts left absent: ajuga-style mixed leaf states (goldmoss
+  sedum lists evergreen and deciduous), spacing where several classes
+  are listed (bleeding heart, ginkgo, bald cypress, eastern white pine).
+- Spacing: values follow the documented planting-space-diameter rule,
+  never mature spread or center-to-center spacing.
+
+## Cumulative after Batch 7
+
+- Plants with sources: 121 of 136.
+- growthRate 107, growthCharacteristics 1, soilPreferences 100,
+  soilDrainage 119, droughtTolerance 63, leafHabit 99, bloomSeason 103,
+  flowerCharacteristics 103, foliageCharacteristics 9,
+  fruitCharacteristics 17, pollinatorValue 77, wildlifeValue 83,
+  toxicity 27, spacingFt 71, pruning 11, maintenance 109,
+  seasonalMaintenance 0, regional 116.

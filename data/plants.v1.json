@@ -6225,7 +6225,45 @@
       "avoid": {},
       "caution": {
         "arid": "It fruits with irrigation and afternoon shade. Bare desert sun cooks the berries."
-      }
+      },
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Five-petaled white to reddish-pink flowers with yellow centers.",
+      "pollinatorValue": "moderate",
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "garden-hybrid",
+          "warning": "Accidental hybrid of a North American and a Chilean species."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/fragaria-x-ananassa/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "sour-cherry",
@@ -6242,7 +6280,49 @@
       "avoid": {},
       "caution": {
         "arid": "Cold is right. Dry wind and alkaline soil are hard on the crop."
-      }
+      },
+      "growthRate": "fast",
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "White five-petaled flowers in groups of 3-5, late spring.",
+      "fruitCharacteristics": "Red drupes in summer; tart, used for pies.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "High maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Medium-severity poison per NC Extension: pits contain cyanide compounds."
+      },
+      "regional": [
+        {
+          "region": "europe-western-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/prunus-cerasus/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "fruitCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-3",
@@ -6258,7 +6338,55 @@
       "note": "Majestic slow-growing native oak.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Greenish-yellow pendulous catkins in spring.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Medium maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension (acorns); problem for horses listed."
+      },
+      "regional": [
+        {
+          "region": "eastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/quercus-alba/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-4",
@@ -6274,7 +6402,45 @@
       "note": "Soft-needled native pine.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "No flowers; yellow male and reddish-tinged female cones in spring.",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/pinus-strobus/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-5",
@@ -6290,7 +6456,49 @@
       "note": "Peeling white bark; cool-climate tree.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Tiny monoecious flowers in early spring catkins (yellow-brown male, green female).",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "northern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/betula-papyrifera/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-12",
@@ -6306,7 +6514,43 @@
       "note": "Ancient fan-leaf tree; very tough.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension; contact dermatitis possible."
+      },
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "china",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/ginkgo-biloba/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "toxicity",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-13",
@@ -6322,7 +6566,58 @@
       "note": "Evergreen holly with red winter berries.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Dioecious greenish-white flowers, spring to summer.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension; also listed as a problem for cats, dogs and horses."
+      },
+      "regional": [
+        {
+          "region": "eastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/ilex-opaca/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-14",
@@ -6338,7 +6633,46 @@
       "note": "Deciduous conifer that tolerates wet soil.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Male flowers in long drooping panicles; female at branch ends, March-April.",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/taxodium-distichum/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-17",
@@ -6354,7 +6688,58 @@
       "note": "Mophead summer flowers; likes moisture.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Mop-head or lacecap clusters; color shifts with soil pH (blue in acid, pink in alkaline).",
+      "pollinatorValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Low maintenance (NC Extension).",
+      "pruning": "Prune before August 1; blooms on previous year growth (old wood).",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension."
+      },
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hydrangea-macrophylla/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "spacingFt",
+            "maintenance",
+            "pruning",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-21",
@@ -6370,7 +6755,49 @@
       "note": "Winter fragrant blooms.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "fall",
+        "winter"
+      ],
+      "flowerCharacteristics": "Yellow spidery flowers with four crinkly ribbon-shaped petals, fall to winter.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 24,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "eastern-north-america",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hamamelis-virginiana/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-25",
@@ -6386,7 +6813,49 @@
       "note": "Succulent for hot dry sun.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "slow",
+      "soilPreferences": [
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "When it blooms, a single tall flowering stalk rises from the leaves.",
+      "spacingFt": 12,
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension: calcium oxalate sap; contact dermatitis possible."
+      },
+      "regional": [
+        {
+          "region": "southwestern-us-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/agave-americana/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-26",
@@ -6402,7 +6871,60 @@
       "note": "Spiky evergreen for dry sites.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Waxy creamy-white bell-shaped flowers on 5-6 ft panicles, April onward.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 6,
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "NC Extension lists it as a problem for cats, dogs and horses; no severity detail retrieved."
+      },
+      "regional": [
+        {
+          "region": "southeastern-us",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/yucca-filamentosa/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-33",
@@ -6418,7 +6940,57 @@
       "note": "Succulent for dry sun.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "moderate",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "deciduous",
+      "bloomSeason": [
+        "summer",
+        "fall"
+      ],
+      "flowerCharacteristics": "Flat-topped cymes of small star flowers.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "note": "Low-severity poison per NC Extension (possible gastrointestinal upset)."
+      },
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/hylotelephium-spectabile/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-35",
@@ -6450,7 +7022,49 @@
       "note": "Heart-shaped spring flowers.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Heart-shaped pink to white flowers on arching branches.",
+      "pollinatorValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "toxicity": {
+        "humans": "toxic",
+        "dogs": "toxic",
+        "cats": "toxic",
+        "note": "Low-severity poison per NC Extension."
+      },
+      "regional": [
+        {
+          "region": "east-asia",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/lamprocapnos-spectabilis/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilPreferences",
+            "soilDrainage",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "maintenance",
+            "toxicity",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-40",
@@ -6466,7 +7080,52 @@
       "note": "Trailing evergreen groundcover.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring",
+        "summer"
+      ],
+      "flowerCharacteristics": "Solitary lilac-blue axillary flowers.",
+      "spacingFt": 12,
+      "maintenance": "High maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "europe-caucasus",
+          "nativeStatus": "native"
+        },
+        {
+          "region": "north-carolina",
+          "invasiveStatus": "invasive",
+          "warning": "Classified as invasive by the NC Invasive Plant Council (NC Extension)."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/vinca-minor/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-43",
@@ -6482,7 +7141,48 @@
       "note": "Tiny succulent mat for dry sun.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "sand",
+        "rocky"
+      ],
+      "soilDrainage": "well-drained",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Small terminal clusters of tiny star-shaped yellow flowers.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "europe",
+          "nativeStatus": "native",
+          "warning": "Can be weedy and aggressive in some situations (NC Extension)."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/sedum-acre/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-45",
@@ -6498,7 +7198,42 @@
       "note": "Blue mounded ornamental grass.",
       "tags": [],
       "avoid": {},
-      "caution": {}
+      "caution": {},
+      "soilDrainage": "well-drained",
+      "leafHabit": "semi-evergreen",
+      "bloomSeason": [
+        "summer"
+      ],
+      "flowerCharacteristics": "Green and purple-tinted flowers on terminal panicles, June to July.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "spacingFt": 3,
+      "maintenance": "Medium maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "southern-europe",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/festuca-glauca/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilDrainage",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "spacingFt",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "plant-48",
