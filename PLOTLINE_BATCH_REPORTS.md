@@ -143,10 +143,17 @@ Sources: NC State Extension Plant Toolbox (plant pages plus genus pages
 for malus, rosa, rhododendron), Missouri Botanical Garden Plant Finder
 (deer-grass, meyer-lemon), accessed 2026-12-14, all `verified`.
 
-- Facts populated (Batch 4): 135 across 15 plants; verified 135.
-- Empty, no suitable source found: palo-verde, honey-mesquite,
-  leyland-cypress (no NC State or MBG page located), dwarf-alberta-spruce
-  and nellie-stevens-holly (no NC State page; not searched elsewhere).
+- Facts populated (Batch 4): 160 across 19 plants; verified 160.
+- Empty, no suitable source found: honey-mesquite. USDA PLANTS profile is
+  client-rendered (no readable text), UF/IFAS search returned nothing
+  usable, and no OSU or NC State page exists for it. Left unknown.
+- Correction round (final review): palo-verde filled from OSU
+  (Cercidium floridum page), leyland-cypress and dwarf-alberta-spruce
+  from OSU, nellie-stevens-holly from NC State. All five plants have a
+  documented outcome.
+- OSU sourcing note: Oregon State University Landscape Plants is a
+  university plant database (not an extension service). Facts recorded
+  only where the page states them.
 - Documented source-level limitations (not silent substitution):
   - prairifire-crabapple: Malus genus page only; cultivar traits unknown.
   - knockout-rose: Rosa genus page only; cultivar traits unknown.
@@ -158,13 +165,15 @@ for malus, rosa, rhododendron), Missouri Botanical Garden Plant Finder
   leafHabit (genus lists both evergreen and deciduous).
 - Spirea: page calls it weedy/naturalizing; regional note recorded,
   invasiveStatus left unknown.
+- palo-verde leafHabit: OSU says "drought-deciduous"; mapped to
+  `deciduous` (drops leaves), nuance recorded here.
 
 ## Cumulative after Batch 4
 
-- Plants with sources: 67 of 136.
-- growthRate 61, growthCharacteristics 1, soilPreferences 57,
-  soilDrainage 67, droughtTolerance 36, leafHabit 60, bloomSeason 55,
-  flowerCharacteristics 52, foliageCharacteristics 5,
-  fruitCharacteristics 13, pollinatorValue 40, wildlifeValue 49,
-  toxicity 14, spacingFt 37, pruning 10, maintenance 64,
-  seasonalMaintenance 0, regional 63.
+- Plants with sources: 71 of 136.
+- growthRate 64, growthCharacteristics 1, soilPreferences 58,
+  soilDrainage 69, droughtTolerance 38, leafHabit 64, bloomSeason 56,
+  flowerCharacteristics 54, foliageCharacteristics 8,
+  fruitCharacteristics 14, pollinatorValue 41, wildlifeValue 50,
+  toxicity 14, spacingFt 37, pruning 10, maintenance 65,
+  seasonalMaintenance 0, regional 66.

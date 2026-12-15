@@ -524,7 +524,36 @@
         "continental": "Hard freezes split the trunk.",
         "tropical": "It still wants a dry season."
       },
-      "caution": {}
+      "caution": {},
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "deciduous",
+      "flowerCharacteristics": "Bright yellow flowers, about 12 mm wide, in rounded clusters; upper petal spotted red.",
+      "foliageCharacteristics": "Pinnately compound leaves, usually 2 leaflets, appear only after summer rains.",
+      "fruitCharacteristics": "Straw-colored flat pods, 4-10 cm long, 1-8 seeds each.",
+      "regional": [
+        {
+          "region": "southwestern-us-mexico",
+          "nativeStatus": "native"
+        }
+      ],
+      "sources": [
+        {
+          "org": "Oregon State University Landscape Plants",
+          "url": "https://landscapeplants.oregonstate.edu/plants/cercidium-floridum",
+          "accessed": "2026-12-14",
+          "facts": [
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "flowerCharacteristics",
+            "foliageCharacteristics",
+            "fruitCharacteristics",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "olive",
@@ -3361,7 +3390,30 @@
       "caution": {
         "arid": "Desert heat opens brown holes. Water it while it is young, then give it air.",
         "humid": "Bagworms and canker are the humid-summer tax on a crowded hedge."
-      }
+      },
+      "growthRate": "fast",
+      "leafHabit": "evergreen",
+      "foliageCharacteristics": "Scale-like opposite leaves in 4 rows, green to bluish-green, in flat sprays.",
+      "regional": [
+        {
+          "region": "garden-hybrid",
+          "warning": "Intergeneric hybrid (Cupressus macrocarpa x Chamaecyparis nootkatensis); no native range."
+        }
+      ],
+      "sources": [
+        {
+          "org": "Oregon State University Landscape Plants",
+          "url": "https://landscapeplants.oregonstate.edu/plants/cupressocyparis-leylandii",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "leafHabit",
+            "foliageCharacteristics",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "spartan-juniper",
@@ -3590,7 +3642,23 @@
       "avoid": {},
       "caution": {
         "arid": "Winter sun and dry wind scorch the tight foliage even when the cold is right."
-      }
+      },
+      "growthRate": "slow",
+      "leafHabit": "evergreen",
+      "foliageCharacteristics": "Light green needles 6-12 mm, densely set, radiating around the stem.",
+      "sources": [
+        {
+          "org": "Oregon State University Landscape Plants",
+          "url": "https://landscapeplants.oregonstate.edu/plants/picea-glauca-conica",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "leafHabit",
+            "foliageCharacteristics"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "mugo-pine",
@@ -3713,7 +3781,50 @@
       "avoid": {
         "arid": "Alkaline desert soil and dry wind brown a holly that wants summer rain."
       },
-      "caution": {}
+      "caution": {},
+      "growthRate": "fast",
+      "soilPreferences": [
+        "clay",
+        "loam",
+        "sand"
+      ],
+      "soilDrainage": "well-drained",
+      "droughtTolerance": "high",
+      "leafHabit": "evergreen",
+      "bloomSeason": [
+        "spring"
+      ],
+      "flowerCharacteristics": "Small greenish-white inconspicuous spring flowers.",
+      "pollinatorValue": "moderate",
+      "wildlifeValue": "moderate",
+      "maintenance": "Low maintenance (NC Extension).",
+      "regional": [
+        {
+          "region": "garden-hybrid",
+          "warning": "Hybrid cultivar of Ilex aquifolium and I. cornuta."
+        }
+      ],
+      "sources": [
+        {
+          "org": "North Carolina Extension Gardener Plant Toolbox (NC State University)",
+          "url": "https://plants.ces.ncsu.edu/plants/ilex-x-nellie-r-stevens/",
+          "accessed": "2026-12-14",
+          "facts": [
+            "growthRate",
+            "soilPreferences",
+            "soilDrainage",
+            "droughtTolerance",
+            "leafHabit",
+            "bloomSeason",
+            "flowerCharacteristics",
+            "pollinatorValue",
+            "wildlifeValue",
+            "maintenance",
+            "regional"
+          ],
+          "status": "verified"
+        }
+      ]
     },
     {
       "id": "spirea",
