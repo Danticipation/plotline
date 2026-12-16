@@ -290,3 +290,36 @@ Sources: NC State Extension Plant Toolbox, accessed 2026-12-14,
   fruitCharacteristics 17, pollinatorValue 77, wildlifeValue 83,
   toxicity 27, spacingFt 71, pruning 11, maintenance 109,
   seasonalMaintenance 0, regional 116.
+
+## Batch 8 (15 plants)
+
+Plants: honey-mesquite, peony, moonbeam-coreopsis, angelina-sedum,
+grape, plant-35 (Coreopsis verticillata), plant-48 (little bluestem),
+plant-50 (pear), plant-54 (thyme), plant-55 (mint), plant-56 (lemon),
+plant-57 (lime), plant-58 (orange), plant-59 (Agave azul), plant-60
+(common sage).
+
+Sources: NC State Extension Plant Toolbox, accessed 2026-12-15,
+`verified` (per-plant URLs in `sources[]`).
+
+- Facts populated (Batch 8): 65 across 7 plants; verified 65.
+- Empty after this batch: honey-mesquite, peony, moonbeam-coreopsis,
+  angelina-sedum, grape, plant-35 coreopsis, plant-57 lime, plant-59
+  Agave azul. No usable page was found for these slugs; their facts stay
+  unknown rather than borrowed from related plants.
+- Notes:
+  - Agave azul: the name does not resolve to a verified species page;
+    identity is uncertain, so no facts were added.
+  - Lemon and orange bloom seasons were omitted because the source
+    lists all four seasons.
+- Spacing: values follow the documented planting-space-diameter rule.
+
+## Cumulative after Batch 8
+
+- Plants with sources: 128 of 136.
+- growthRate 113, growthCharacteristics 1, soilPreferences 107,
+  soilDrainage 126, droughtTolerance 66, leafHabit 106, bloomSeason 109,
+  flowerCharacteristics 110, foliageCharacteristics 9,
+  fruitCharacteristics 18, pollinatorValue 84, wildlifeValue 85,
+  toxicity 30, spacingFt 76, pruning 11, maintenance 116,
+  seasonalMaintenance 0, regional 123.

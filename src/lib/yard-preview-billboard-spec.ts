@@ -35,6 +35,7 @@ export const GENERAL_BILLBOARD_FILES = [
   "small-ornamental-tree",
   "desert-succulent",
   "cactus",
+  "golden-barrel-cactus",
 ] as const;
 
 export type GeneralBillboardFile = (typeof GENERAL_BILLBOARD_FILES)[number];
@@ -68,11 +69,18 @@ function isCactus(plant: Plant): boolean {
   return /cactus|echinocactus|opuntia|cereus|mammillaria|saguaro|barrel/.test(hay);
 }
 
+/** Per-plant general PNG overrides, keyed by catalog id. */
+const GENERAL_BY_PLANT_ID: Partial<Record<string, GeneralBillboardFile>> = {
+  "golden-barrel": "golden-barrel-cactus",
+};
+
 /**
  * Picks the closest general billboard PNG for a plant.
  * Returns null only when there is no sensible category image (use procedural).
  */
 export function resolveGeneralBillboardFile(plant: Plant): GeneralBillboardFile | null {
+  const byPlantId = GENERAL_BY_PLANT_ID[plant.id];
+  if (byPlantId) return byPlantId;
   const archetype = plantArchetype(plant);
   if (archetype === "desert-spike") {
     return isCactus(plant) ? "cactus" : "desert-succulent";
