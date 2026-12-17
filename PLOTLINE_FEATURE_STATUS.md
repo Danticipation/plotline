@@ -93,3 +93,19 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
 - **Results:** 104 tests pass; schema audit read-only, no code changes
 - **Blockers:** None
 - **Next action:** Task 4 — populate remaining plants in batches of 15-20 from named sources (Task 3 pilot approved; schema + standards + pilot in PR #34)
+
+## Workstream: Phase Three mature-size audit (2D/3D)
+
+- **Owner:** Core App Agent
+- **Status:** Audited
+- **Scope:** Plan section 6.3: consistent mature height/spread across 2D, placement, advice, 3D
+- **Findings:**
+  - 2D plan circle radius is `spreadFt / 2` (`plan-draw.ts:410`, fallback at 644). Footprint reflects expected spread.
+  - Placement/collision uses `max(spreadFt, 2)` (`place.ts:13`). Same underlying dimension.
+  - Advice canopy checks use `spreadFt / 2` for the plant and its neighbor (`advice.ts:348-356`). Overlap warnings share the same dimensions.
+  - 3D preview uses `heightFt` for height and `spreadFt / 2` for radius (`yard-preview-plants.ts:739-740`). Scale is consistent with 2D.
+  - Building clearance is a heuristic (6-16 ft from `spreadFt * 0.45`, capped), labeled as an estimate, not a measured clearance.
+- **Gaps:** no separate estimate flag exists for unknown dimensions; `spreadFt`/`heightFt` are required catalog values, so "unknown" only appears via fallbacks when a plant record is missing.
+- **Tests run:** none this turn (read-only audit)
+- **Blockers:** None
+- **Next action:** Decide whether to add an estimate/unknown marker for dimensions
