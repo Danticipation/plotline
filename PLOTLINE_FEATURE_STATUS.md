@@ -129,3 +129,5 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
 - **Tests run:** none this turn (read-only audit)
 - **Blockers:** None
 - **Next action:** Implement duplicate for plants and spots as the smallest useful missing tool
+- **Implemented:** Duplicate for plants and spots (`duplicatePlant`, `duplicateSpot`) with undo history; buttons in the inspector.
+- **Verified:** typecheck pass, 111 tests pass, production build pass, lint at baseline.

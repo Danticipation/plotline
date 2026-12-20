@@ -39,10 +39,12 @@ type PlotState = {
   addPlant: (plantId: string, x: number, y: number) => string;
   movePlant: (id: string, x: number, y: number) => void;
   removePlant: (id: string) => void;
+  duplicatePlant: (id: string) => void;
   addSpot: (input: { kind: SpotKind; x: number; y: number; w: number; h: number }) => string;
   updateSpot: (id: string, patch: Partial<Lot["spots"][number]>) => void;
   moveSpot: (id: string, x: number, y: number) => void;
   removeSpot: (id: string) => void;
+  duplicateSpot: (id: string) => void;
   setLotMeta: (
     patch: Partial<
       Pick<
@@ -168,6 +170,27 @@ export const usePlot = create<PlotState>()(
             selected: state.selected?.id === id ? null : state.selected,
           };
         }),
+      duplicatePlant: (id) =>
+        set((state) => {
+          const source = state.lot.placed.find((plant) => plant.id === id);
+          if (!source) return state;
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          const copy = {
+            ...source,
+            id: uid(),
+            x: snapHalf(Math.min(source.x + 2, state.lot.widthFt)),
+            y: snapHalf(Math.min(source.y + 2, state.lot.depthFt)),
+          };
+          return {
+            past,
+            future: [],
+            lot: { ...state.lot, placed: [...state.lot.placed, copy] },
+            selected: { kind: "plant", id: copy.id },
+          };
+        }),
       addSpot: (input) => {
         const id = uid();
         set((state) => {
@@ -241,6 +264,27 @@ export const usePlot = create<PlotState>()(
             future: [],
             lot: { ...state.lot, spots: state.lot.spots.filter((spot) => spot.id !== id) },
             selected: state.selected?.id === id ? null : state.selected,
+          };
+        }),
+      duplicateSpot: (id) =>
+        set((state) => {
+          const source = state.lot.spots.find((spot) => spot.id === id);
+          if (!source) return state;
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          const copy = {
+            ...source,
+            id: uid(),
+            x: snapHalf(Math.min(Math.max(source.x + 2, 0), Math.max(state.lot.widthFt - source.w, 0))),
+            y: snapHalf(Math.min(Math.max(source.y + 2, 0), Math.max(state.lot.depthFt - source.h, 0))),
+          };
+          return {
+            past,
+            future: [],
+            lot: { ...state.lot, spots: [...state.lot.spots, copy] },
+            selected: { kind: "spot", id: copy.id },
           };
         }),
       setLotMeta: (patch) =>
