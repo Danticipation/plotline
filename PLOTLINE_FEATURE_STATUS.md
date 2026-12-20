@@ -109,3 +109,23 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
 - **Tests run:** none this turn (read-only audit)
 - **Blockers:** None
 - **Next action:** Decide whether to add an estimate/unknown marker for dimensions
+
+## Workstream: Phase Three placement-tools audit (6.2)
+
+- **Owner:** Core App Agent
+- **Status:** Audited
+- **Scope:** Plan section 6.2 checklist against current code
+- **Findings:**
+  - Select, move, delete: yes (canvas hit testing, drag, remove actions).
+  - Zoom and pan: yes (2D view and 3D OrbitControls).
+  - Pinch: yes (touch handling present).
+  - Boundary awareness: yes (placements clamped to the lot).
+  - Selection feedback: yes (selected drawing plus inspector panel).
+  - Contextual plant info: yes (inspector).
+  - Duplicate: no.
+  - Rotate as a design action: no; "rotate" hits are 3D camera controls only.
+  - Grid or measurement aids: no; "grid" hits are CSS layout classes.
+  - Alignment and spacing aids: no.
+- **Tests run:** none this turn (read-only audit)
+- **Blockers:** None
+- **Next action:** Implement duplicate for plants and spots as the smallest useful missing tool
