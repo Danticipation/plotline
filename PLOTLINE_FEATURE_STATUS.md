@@ -129,3 +129,24 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
 - **Tests run:** none this turn (read-only audit)
 - **Blockers:** None
 - **Next action:** Implement duplicate for plants and spots as the smallest useful missing tool
+- **Implemented:** Duplicate for plants and spots (`duplicatePlant`, `duplicateSpot`) with undo history; buttons in the inspector.
+- **Verified:** typecheck pass, 111 tests pass, production build pass, lint at baseline.
+
+## Workstream: Phase Three design-workflow review (6.1)
+
+- **Owner:** Core App Agent
+- **Status:** Reviewed
+- **Scope:** Plan section 6.1 eight workflow steps against current UI
+- **Findings:**
+  - Create/open project: lot dialog plus cloud-lot import/replace offers in studio.
+  - Define area and site: lot dialog (size, soil, city, north, budget).
+  - Structures and boundaries: tool row (select plus spot kinds incl. house, shop, shed).
+  - Search plants: plant rail search box.
+  - Place and arrange: tap or drag from rail; move and delete on canvas; duplicate added.
+  - Review size and fit: rail size text, inspector details, yes/marginal/no verdict.
+  - Switch 2D and 3D: View button opens the lens/3D view.
+  - Save and share: autosave for signed-in lots; backup, export and share in lot dialog.
+- **Gaps:** site setup and share live inside one lot dialog, so they are easy to miss; no guided first-run tour.
+- **Tests run:** none this turn (read-only review)
+- **Blockers:** None
+- **Next action:** Improve discoverability of share/export (or continue with 6.4 3D review)

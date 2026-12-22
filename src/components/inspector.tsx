@@ -53,7 +53,9 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
   const unit = usePlot((state) => state.unit);
   const selected = usePlot((state) => state.selected);
   const removePlant = usePlot((state) => state.removePlant);
+  const duplicatePlant = usePlot((state) => state.duplicatePlant);
   const removeSpot = usePlot((state) => state.removeSpot);
+  const duplicateSpot = usePlot((state) => state.duplicateSpot);
   const updateSpot = usePlot((state) => state.updateSpot);
   const select = usePlot((state) => state.select);
   const place = getPlace(lot.placeId);
@@ -127,9 +129,14 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
             {plant.sources[0]?.accessed ? ` Accessed ${plant.sources[0].accessed}.` : ""}
           </p>
         )}
-        <Button variant="clay" onClick={() => removePlant(placed.id)}>
-          Pull it out
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="ghost" className="flex-1" onClick={() => duplicatePlant(placed.id)}>
+            Make a copy
+          </Button>
+          <Button variant="clay" className="flex-1" onClick={() => removePlant(placed.id)}>
+            Pull it out
+          </Button>
+        </div>
       </div>
     );
   }
@@ -183,9 +190,14 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
         <p className="text-sm leading-relaxed text-muted">
           Drag plants into this spot, or drag them back to the list to pull them out. North of the house reads as shade.
         </p>
-        <Button variant="clay" onClick={() => removeSpot(spot.id)}>
-          Remove spot
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="ghost" className="flex-1" onClick={() => duplicateSpot(spot.id)}>
+            Make a copy
+          </Button>
+          <Button variant="clay" className="flex-1" onClick={() => removeSpot(spot.id)}>
+            Remove spot
+          </Button>
+        </div>
       </div>
     );
   }

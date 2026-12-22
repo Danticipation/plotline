@@ -46,4 +46,29 @@ describe("store undo/redo", () => {
     assert.equal(usePlot.getState().lot.spots.length, 1);
     assert.equal(usePlot.getState().lot.spots[0]?.id, spotId);
   });
+
+  it("duplicates a plant as a new record, and undo removes it", () => {
+    configured();
+    const id = state().addPlant("tree", 10, 10);
+    state().duplicatePlant(id);
+    const s = usePlot.getState();
+    assert.equal(s.lot.placed.length, 2);
+    assert.notEqual(s.lot.placed[1]?.id, id);
+    assert.equal(s.lot.placed[1]?.plantId, "tree");
+    usePlot.getState().undo();
+    assert.equal(usePlot.getState().lot.placed.length, 1);
+  });
+
+  it("duplicates a spot and keeps the copy inside the lot", () => {
+    configured();
+    const id = state().addSpot({ kind: "bed", x: 55, y: 75, w: 10, h: 10 });
+    state().duplicateSpot(id);
+    const s = usePlot.getState();
+    assert.equal(s.lot.spots.length, 2);
+    const copy = s.lot.spots[1];
+    assert.ok(copy);
+    assert.ok(copy.x + copy.w <= s.lot.widthFt);
+    assert.ok(copy.y + copy.h <= s.lot.depthFt);
+    assert.notEqual(copy.id, id);
+  });
 });
