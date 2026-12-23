@@ -103,7 +103,7 @@ export function YardPreview3D({
 }: YardPreview3DProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runtimeRef = useRef<Runtime | null>(null);
-  const dragRef = useRef<{ id: string; moved: boolean } | null>(null);
+  const dragRef = useRef<{ id: string; moved: boolean; clientX: number; clientY: number } | null>(null);
   const fittedLotKeyRef = useRef<string | null>(null);
   const overlayPoseRef = useRef<CameraPose | null>(null);
   const overlayViewKeyRef = useRef<string | null>(null);
@@ -270,7 +270,7 @@ export function YardPreview3D({
       return;
     }
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { id, moved: false };
+    dragRef.current = { id, moved: false, clientX: event.clientX, clientY: event.clientY };
     haltOrbit(state.controls);
     onPointerDownPlant(id);
   }
@@ -280,6 +280,13 @@ export function YardPreview3D({
     const state = runtimeRef.current;
     const ndc = ndcFromEvent(event);
     if (!drag || !state || !ndc) return;
+    if (
+      !drag.moved &&
+      Math.abs(event.clientX - drag.clientX) <= 10 &&
+      Math.abs(event.clientY - drag.clientY) <= 10
+    ) {
+      return;
+    }
     const world = state.preview.worldFromScreen(ndc.x, ndc.y, state.camera);
     if (!world) return;
     drag.moved = true;

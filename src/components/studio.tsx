@@ -218,7 +218,7 @@ function Planner() {
             })}
           </div>
           {tool !== "select" && <p className="px-3 pb-1 text-xs text-muted">Drag a rectangle on the lot. North is up.</p>}
-          <PlanCanvas ref={planRef} tool={tool} preview={preview} onLift={setLifting} />
+          <PlanCanvas ref={planRef} tool={tool} preview={preview} onLift={setLifting} onLongPress={() => setSheet(true)} />
           <BudgetBar compact />
           <VerdictBar onOpen={() => setSheet(true)} />
         </div>
@@ -227,7 +227,7 @@ function Planner() {
         </aside>
       </div>
       {sheet && (
-        <div className="fixed inset-0 z-30 flex items-end bg-ink/40 xl:hidden" role="dialog" aria-modal="true" aria-label="Plant notes">
+        <div className="fixed inset-0 z-50 flex items-end bg-ink/40 xl:hidden" role="dialog" aria-modal="true" aria-label="Plant notes">
           <button type="button" aria-label="Close notes" className="absolute inset-0" onClick={() => setSheet(false)} />
           <div className="relative max-h-5/6 w-full overflow-y-auto border-t border-line bg-paper">
             <div className="flex justify-end px-3 pt-3">
@@ -258,7 +258,7 @@ function Planner() {
         />
       )}
       {budgetAsk && <BudgetAskPanel onClose={() => setBudgetAsk(false)} />}
-      {lens && <LensView onClose={() => setLens(false)} />}
+      {lens && <LensView onClose={() => setLens(false)} onLongPressPlant={() => setSheet(true)} />}
       {lotOpen && <LotDialog onClose={() => setLotOpen(false)} lotSync={lotSync} />}
       {lotSync?.importOffer && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="import-title">

@@ -150,3 +150,43 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
 - **Tests run:** none this turn (read-only review)
 - **Blockers:** None
 - **Next action:** Improve discoverability of share/export (or continue with 6.4 3D review)
+
+## Workstream: Phase Three 3D preview review (6.4)
+
+- **Owner:** Core App Agent
+- **Status:** Reviewed
+- **Scope:** Plan section 6.4 checklist against the current Three.js preview
+- **Findings:**
+  - Plant silhouettes: billboard PNGs with archetype and general fallbacks, plus procedural fallback.
+  - Visual variation: per-plant billboards plus archetype grouping; limited where no art exists.
+  - Relative scale: height and spread come from catalog mature dimensions (see 6.3 audit).
+  - Ground, structures, boundary: ground plane, structure kit, lot outline present.
+  - Lighting and camera: hemisphere, ambient, fill and shadow-casting sun; OrbitControls with configured limits.
+  - Selection feedback: selected plant id drives the rebuild; no hover state exists.
+  - Performance: plants drawn with InstancedMesh; shadow map is 2048, which may be heavy on mid-range phones.
+  - Cleanup: geometry, materials, textures, renderer, controls and the pointerdown listener are all disposed or removed (listener add at yard-preview-3d.tsx:174, remove at :180).
+- **Gaps:** no hover feedback; shadow-map cost unmeasured on mobile.
+- **Tests run:** none this turn (read-only review)
+- **Blockers:** None
+- **Next action:** Continue with 6.5 growth-over-time visualization, or add hover feedback
+
+## Workstream: Phase Three mobile interaction (6.6 partial)
+
+- **Status:** Implemented
+- **Scope:** Bigger default lot zoom on phones; long-press assets for actions
+- **Changes:**
+  - Plan canvas seeds zoom 1.8 on screens under 640 px wide (Fit still resets to 1).
+  - 2D long-press (500 ms) on a plant or spot selects it and opens the notes sheet (resize fields for spots, delete actions, drag to move).
+  - 3D (lens) long-press on a plant selects it and opens the same sheet; the sheet now sits above the 3D view.
+- **Limitations:** 3D picking covers plants only, not structures; no pinch zoom in the 2D canvas.
+- **Verified:** typecheck pass, 111 tests pass, production build pass, lint at baseline. No browser check was possible in the worktree.
+
+## Workstream: Spot layer bring-to-front
+
+- **Status:** Implemented
+- **Scope:** Select a spot and reorder it last so 2D draws it on top.
+- **Changes:**
+  - `bringSpotToFront` in `src/lib/store.ts` with undo history; no-op when already last.
+  - "Bring to top" button in the spot inspector beside Make a copy and Remove spot.
+- **Notes:** 3D spot height is set by kind (hardscape sits above lawn), not array order.
+- **Verified:** typecheck pass, 112 tests pass, production build pass, lint at baseline.

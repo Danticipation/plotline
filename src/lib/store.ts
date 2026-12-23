@@ -45,6 +45,7 @@ type PlotState = {
   moveSpot: (id: string, x: number, y: number) => void;
   removeSpot: (id: string) => void;
   duplicateSpot: (id: string) => void;
+  bringSpotToFront: (id: string) => void;
   setLotMeta: (
     patch: Partial<
       Pick<
@@ -285,6 +286,23 @@ export const usePlot = create<PlotState>()(
             future: [],
             lot: { ...state.lot, spots: [...state.lot.spots, copy] },
             selected: { kind: "spot", id: copy.id },
+          };
+        }),
+      bringSpotToFront: (id) =>
+        set((state) => {
+          const source = state.lot.spots.find((spot) => spot.id === id);
+          if (!source || state.lot.spots[state.lot.spots.length - 1]?.id === id) return state;
+          const past = [
+            ...state.past,
+            { configured: state.configured, unit: state.unit, lot: state.lot, selected: state.selected },
+          ];
+          return {
+            past,
+            future: [],
+            lot: {
+              ...state.lot,
+              spots: [...state.lot.spots.filter((spot) => spot.id !== id), source],
+            },
           };
         }),
       setLotMeta: (patch) =>

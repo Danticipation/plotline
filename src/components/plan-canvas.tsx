@@ -10,7 +10,7 @@ import {
   type PreviewPlant,
 } from "@/lib/plan-draw";
 import { usePlot } from "@/lib/store";
-import type { SpotKind, Tool } from "@/lib/types";
+import type { Selection, SpotKind, Tool } from "@/lib/types";
 
 export type PlanHandle = {
   clientToWorld: (clientX: number, clientY: number) => { x: number; y: number } | null;
@@ -22,8 +22,8 @@ type Drag =
   | { type: "pan"; clientX: number; clientY: number; panX: number; panY: number; moved: boolean }
   | { type: "draft"; kind: SpotKind; x0: number; y0: number; x1: number; y1: number };
 
-export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewPlant | null; onLift: (on: boolean) => void }>(
-  function PlanCanvas({ tool, preview, onLift }, ref) {
+export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewPlant | null; onLift: (on: boolean) => void; onLongPress?: (selection: Selection) => void }>(
+  function PlanCanvas({ tool, preview, onLift, onLongPress }, ref) {
     const wrapRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const viewRef = useRef(computeView(300, 300, 60, 80, 1, 0, 0));
@@ -36,6 +36,11 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
     const livePlant = useRef<{ id: string; x: number; y: number } | null>(null);
     const liveSpot = useRef<{ id: string; x: number; y: number } | null>(null);
     const draftRef = useRef<DrawDraft | null>(null);
+    const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const longPressStart = useRef<{ x: number; y: number } | null>(null);
+    const zoomSeeded = useRef(false);
+    const onLongPressRef = useRef(onLongPress);
+    onLongPressRef.current = onLongPress;
     const [tick, setTick] = useState(0);
     const lot = usePlot((state) => state.lot);
     const selected = usePlot((state) => state.selected);
@@ -75,12 +80,37 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
       });
     };
 
+    const clearLongPress = () => {
+      if (longPressRef.current) clearTimeout(longPressRef.current);
+      longPressRef.current = null;
+      longPressStart.current = null;
+    };
+
+    const armLongPress = (selection: Selection, clientX: number, clientY: number) => {
+      clearLongPress();
+      longPressStart.current = { x: clientX, y: clientY };
+      longPressRef.current = setTimeout(() => {
+        longPressRef.current = null;
+        longPressStart.current = null;
+        dragRef.current = null;
+        livePlant.current = null;
+        liveSpot.current = null;
+        onLift(false);
+        paint();
+        onLongPressRef.current?.(selection);
+      }, 500);
+    };
+
     useEffect(() => {
       const wrap = wrapRef.current;
       if (!wrap) return;
       const measure = () => {
         const rect = wrap.getBoundingClientRect();
         sizeRef.current = { w: rect.width, h: rect.height };
+        if (!zoomSeeded.current) {
+          zoomSeeded.current = true;
+          if (rect.width < 640) zoomRef.current = 1.8;
+        }
         setTick((value) => value + 1);
       };
       measure();
@@ -147,6 +177,7 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
           const pos = livePlant.current?.id === plant.id ? livePlant.current : plant;
           dragRef.current = { type: "plant", id: plant.id, dx: point.x - pos.x, dy: point.y - pos.y, x: pos.x, y: pos.y, moved: false };
           state.select({ kind: "plant", id: plant.id });
+          armLongPress({ kind: "plant", id: plant.id }, event.clientX, event.clientY);
           onLift(true);
           return;
         }
@@ -164,6 +195,7 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
             moved: false,
           };
           state.select({ kind: "spot", id: spot.id });
+          armLongPress({ kind: "spot", id: spot.id }, event.clientX, event.clientY);
           return;
         }
         dragRef.current = {
@@ -180,6 +212,13 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
     }
 
     function onPointerMove(event: ReactPointerEvent<HTMLCanvasElement>) {
+      if (
+        longPressStart.current &&
+        (Math.abs(event.clientX - longPressStart.current.x) > 10 ||
+          Math.abs(event.clientY - longPressStart.current.y) > 10)
+      ) {
+        clearLongPress();
+      }
       const drag = dragRef.current;
       const point = worldFromEvent(event);
       if (!drag || !point) return;
@@ -217,6 +256,7 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
     }
 
     function onPointerUp(event: ReactPointerEvent<HTMLCanvasElement>) {
+      clearLongPress();
       const drag = dragRef.current;
       dragRef.current = null;
       onLift(false);

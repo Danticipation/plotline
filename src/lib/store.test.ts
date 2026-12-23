@@ -71,4 +71,15 @@ describe("store undo/redo", () => {
     assert.ok(copy.y + copy.h <= s.lot.depthFt);
     assert.notEqual(copy.id, id);
   });
+
+  it("brings a spot to the top of the draw order with undo", () => {
+    configured();
+    const driveway = state().addSpot({ kind: "driveway", x: 5, y: 5, w: 10, h: 10 });
+    state().addSpot({ kind: "lawn", x: 5, y: 5, w: 10, h: 10 });
+    assert.equal(usePlot.getState().lot.spots[0]?.id, driveway);
+    state().bringSpotToFront(driveway);
+    assert.equal(usePlot.getState().lot.spots[1]?.id, driveway);
+    usePlot.getState().undo();
+    assert.equal(usePlot.getState().lot.spots[0]?.id, driveway);
+  });
 });

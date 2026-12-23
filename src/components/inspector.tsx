@@ -56,6 +56,7 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
   const duplicatePlant = usePlot((state) => state.duplicatePlant);
   const removeSpot = usePlot((state) => state.removeSpot);
   const duplicateSpot = usePlot((state) => state.duplicateSpot);
+  const bringSpotToFront = usePlot((state) => state.bringSpotToFront);
   const updateSpot = usePlot((state) => state.updateSpot);
   const select = usePlot((state) => state.select);
   const place = getPlace(lot.placeId);
@@ -193,6 +194,9 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
         <div className="flex gap-2">
           <Button variant="ghost" className="flex-1" onClick={() => duplicateSpot(spot.id)}>
             Make a copy
+          </Button>
+          <Button variant="ghost" className="flex-1" onClick={() => bringSpotToFront(spot.id)}>
+            Bring to top
           </Button>
           <Button variant="clay" className="flex-1" onClick={() => removeSpot(spot.id)}>
             Remove spot
