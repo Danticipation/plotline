@@ -180,3 +180,13 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
   - 3D (lens) long-press on a plant selects it and opens the same sheet; the sheet now sits above the 3D view.
 - **Limitations:** 3D picking covers plants only, not structures; no pinch zoom in the 2D canvas.
 - **Verified:** typecheck pass, 111 tests pass, production build pass, lint at baseline. No browser check was possible in the worktree.
+
+## Workstream: Spot layer bring-to-front
+
+- **Status:** Implemented
+- **Scope:** Select a spot and reorder it last so 2D draws it on top.
+- **Changes:**
+  - `bringSpotToFront` in `src/lib/store.ts` with undo history; no-op when already last.
+  - "Bring to top" button in the spot inspector beside Make a copy and Remove spot.
+- **Notes:** 3D spot height is set by kind (hardscape sits above lawn), not array order.
+- **Verified:** typecheck pass, 112 tests pass, production build pass, lint at baseline.
