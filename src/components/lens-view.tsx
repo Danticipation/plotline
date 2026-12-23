@@ -19,6 +19,7 @@ export function LensView({ onClose, onLongPressPlant }: { onClose: () => void; o
   const liveCommitRef = useRef<{ id: string; x: number; y: number } | null>(null);
   const dragMovedRef = useRef(false);
   const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ignorePlantDragRef = useRef(false);
 
   useLayoutEffect(() => {
     const wrap = wrapRef.current;
@@ -67,16 +68,22 @@ export function LensView({ onClose, onLongPressPlant }: { onClose: () => void; o
   }
 
   function onPointerDownPlant(id: string) {
+    ignorePlantDragRef.current = false;
     dragMovedRef.current = false;
     usePlot.getState().select({ kind: "plant", id });
     clearPlantLongPress();
     longPressRef.current = setTimeout(() => {
       longPressRef.current = null;
+      ignorePlantDragRef.current = true;
+      liveCommitRef.current = null;
+      setLive(null);
+      dragMovedRef.current = false;
       onLongPressPlant?.(id);
     }, 500);
   }
 
   function onDragPlant(id: string, x: number, y: number) {
+    if (ignorePlantDragRef.current) return;
     clearPlantLongPress();
     dragMovedRef.current = true;
     const snappedX = snapHalf(clamp(x, 0.5, lot.widthFt - 0.5));
@@ -89,9 +96,10 @@ export function LensView({ onClose, onLongPressPlant }: { onClose: () => void; o
   function onDragEnd() {
     clearPlantLongPress();
     const commit = liveCommitRef.current;
-    if (dragMovedRef.current && commit) {
+    if (!ignorePlantDragRef.current && dragMovedRef.current && commit) {
       usePlot.getState().movePlant(commit.id, commit.x, commit.y);
     }
+    ignorePlantDragRef.current = false;
     liveCommitRef.current = null;
     setLive(null);
     dragMovedRef.current = false;

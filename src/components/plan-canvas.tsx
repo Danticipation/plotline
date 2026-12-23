@@ -93,7 +93,10 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
         longPressRef.current = null;
         longPressStart.current = null;
         dragRef.current = null;
+        livePlant.current = null;
+        liveSpot.current = null;
         onLift(false);
+        paint();
         onLongPressRef.current?.(selection);
       }, 500);
     };
