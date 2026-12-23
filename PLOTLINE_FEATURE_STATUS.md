@@ -169,3 +169,14 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
 - **Tests run:** none this turn (read-only review)
 - **Blockers:** None
 - **Next action:** Continue with 6.5 growth-over-time visualization, or add hover feedback
+
+## Workstream: Phase Three mobile interaction (6.6 partial)
+
+- **Status:** Implemented
+- **Scope:** Bigger default lot zoom on phones; long-press assets for actions
+- **Changes:**
+  - Plan canvas seeds zoom 1.8 on screens under 640 px wide (Fit still resets to 1).
+  - 2D long-press (500 ms) on a plant or spot selects it and opens the notes sheet (resize fields for spots, delete actions, drag to move).
+  - 3D (lens) long-press on a plant selects it and opens the same sheet; the sheet now sits above the 3D view.
+- **Limitations:** 3D picking covers plants only, not structures; no pinch zoom in the 2D canvas.
+- **Verified:** typecheck pass, 111 tests pass, production build pass, lint at baseline. No browser check was possible in the worktree.

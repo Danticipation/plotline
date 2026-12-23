@@ -7,7 +7,7 @@ const YardPreview3D = lazy(() =>
   import("@/components/yard-preview-3d").then((mod) => ({ default: mod.YardPreview3D })),
 );
 
-export function LensView({ onClose }: { onClose: () => void }) {
+export function LensView({ onClose, onLongPressPlant }: { onClose: () => void; onLongPressPlant?: (id: string) => void }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -18,6 +18,7 @@ export function LensView({ onClose }: { onClose: () => void }) {
   const [live, setLive] = useState<{ id: string; x: number; y: number } | null>(null);
   const liveCommitRef = useRef<{ id: string; x: number; y: number } | null>(null);
   const dragMovedRef = useRef(false);
+  const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useLayoutEffect(() => {
     const wrap = wrapRef.current;
@@ -60,12 +61,23 @@ export function LensView({ onClose }: { onClose: () => void }) {
     }
   }
 
+  function clearPlantLongPress() {
+    if (longPressRef.current) clearTimeout(longPressRef.current);
+    longPressRef.current = null;
+  }
+
   function onPointerDownPlant(id: string) {
     dragMovedRef.current = false;
     usePlot.getState().select({ kind: "plant", id });
+    clearPlantLongPress();
+    longPressRef.current = setTimeout(() => {
+      longPressRef.current = null;
+      onLongPressPlant?.(id);
+    }, 500);
   }
 
   function onDragPlant(id: string, x: number, y: number) {
+    clearPlantLongPress();
     dragMovedRef.current = true;
     const snappedX = snapHalf(clamp(x, 0.5, lot.widthFt - 0.5));
     const snappedY = snapHalf(clamp(y, 0.5, lot.depthFt - 0.5));
@@ -75,6 +87,7 @@ export function LensView({ onClose }: { onClose: () => void }) {
   }
 
   function onDragEnd() {
+    clearPlantLongPress();
     const commit = liveCommitRef.current;
     if (dragMovedRef.current && commit) {
       usePlot.getState().movePlant(commit.id, commit.x, commit.y);
