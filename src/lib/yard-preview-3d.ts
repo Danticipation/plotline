@@ -23,6 +23,7 @@ import {
   type PerspectiveCamera,
   type WebGLRenderer,
 } from "@/lib/three";
+import { plantGrowthScale, type GrowthView } from "@/lib/growth";
 import { eastVector, northVector } from "@/lib/orientation";
 import { getPlant } from "@/lib/plants";
 import { isBuildingKind, isNoPlantSpotKind, type Lot, Spot, SpotKind } from "@/lib/types";
@@ -104,7 +105,13 @@ export type YardPreviewPalette = {
 export type YardPreview3D = {
   scene: Scene;
   plantMeshes: Map<string, Mesh | Group>;
-  rebuild: (lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) => void;
+  rebuild: (
+    lot: Lot,
+    selectedId: string | null,
+    live: { id: string; x: number; y: number } | null,
+    overlay: boolean,
+    growthView?: GrowthView,
+  ) => void;
   updateBillboards: (camera: PerspectiveCamera) => void;
   bindRenderer: (renderer: WebGLRenderer) => void;
   setOverlay: (overlay: boolean) => void;
@@ -383,8 +390,8 @@ function hardscapeKey(lot: Lot, overlay: boolean): string {
   return `${overlay ? 1 : 0}|${lot.widthFt}x${lot.depthFt}|${spots}`;
 }
 
-function plantsKey(lot: Lot, overlay: boolean): string {
-  return `${overlay ? 1 : 0}|${lot.placed.map((p) => `${p.id}:${p.plantId}`).join(",")}`;
+function plantsKey(lot: Lot, overlay: boolean, growthView: GrowthView): string {
+  return `${overlay ? 1 : 0}|${growthView}|${lot.placed.map((p) => `${p.id}:${p.plantId}`).join(",")}`;
 }
 
 function pointInSpot(x: number, z: number, spot: Spot): boolean {
@@ -656,7 +663,13 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     addInstancedLawnGrass(hardscape, lot, palette, overlay);
   }
 
-  function rebuildPlants(lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) {
+  function rebuildPlants(
+    lot: Lot,
+    selectedId: string | null,
+    live: { id: string; x: number; y: number } | null,
+    overlay: boolean,
+    growthView: GrowthView,
+  ) {
     clearGroup(plantsRoot);
     plantMeshes.clear();
 
@@ -672,6 +685,8 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     for (const row of plants) {
       const group = buildPlantMesh(row.plant, palette, overlay, row.placed.id === selectedId);
       group.position.copy(lotToWorld(row.pos.x, row.pos.y));
+      const growthScale = plantGrowthScale(row.plant, growthView);
+      if (growthScale !== 1) group.scale.setScalar(growthScale);
       group.userData.placedId = row.placed.id;
       group.traverse((node: Object3D) => {
         node.userData.placedId = row.placed.id;
@@ -711,16 +726,22 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     }
   }
 
-  function rebuild(lot: Lot, selectedId: string | null, live: { id: string; x: number; y: number } | null, overlay: boolean) {
+  function rebuild(
+    lot: Lot,
+    selectedId: string | null,
+    live: { id: string; x: number; y: number } | null,
+    overlay: boolean,
+    growthView: GrowthView = "mature",
+  ) {
     const nextHardscape = hardscapeKey(lot, overlay);
     if (nextHardscape !== lastHardscapeKey) {
       rebuildHardscape(lot, live, overlay);
       lastHardscapeKey = nextHardscape;
     }
 
-    const nextPlants = plantsKey(lot, overlay);
+    const nextPlants = plantsKey(lot, overlay, growthView);
     if (nextPlants !== lastPlantsKey) {
-      rebuildPlants(lot, selectedId, live, overlay);
+      rebuildPlants(lot, selectedId, live, overlay, growthView);
       lastPlantsKey = nextPlants;
     }
 

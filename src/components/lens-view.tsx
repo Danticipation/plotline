@@ -1,6 +1,12 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { clamp, snapHalf } from "@/lib/format";
+import {
+  GROWTH_ESTIMATE_NOTE,
+  GROWTH_YEARS,
+  isGrowthEstimate,
+  type GrowthView,
+} from "@/lib/growth";
 import { southEdgeName } from "@/lib/orientation";
 import { usePlot } from "@/lib/store";
 const YardPreview3D = lazy(() =>
@@ -14,6 +20,7 @@ export function LensView({ onClose, onLongPressPlant }: { onClose: () => void; o
   const lot = usePlot((state) => state.lot);
   const selected = usePlot((state) => state.selected);
   const [camera, setCamera] = useState<"off" | "on" | "denied">("off");
+  const [growthView, setGrowthView] = useState<GrowthView>("mature");
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [live, setLive] = useState<{ id: string; x: number; y: number } | null>(null);
   const liveCommitRef = useRef<{ id: string; x: number; y: number } | null>(null);
@@ -119,6 +126,34 @@ export function LensView({ onClose, onLongPressPlant }: { onClose: () => void; o
           <X className="size-4" />
         </button>
       </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line px-3 py-2">
+        <div
+          role="group"
+          aria-label="Plant size over time"
+          className="inline-flex shrink-0 overflow-hidden rounded-md border border-line"
+        >
+          {(["mature", ...GROWTH_YEARS] as const).map((option) => {
+            const active = growthView === option;
+            const label = option === "mature" ? "Mature" : `Year ${option}`;
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setGrowthView(option)}
+                className={`h-11 min-w-11 border-l border-line px-2.5 text-sm transition-[background-color,color,transform] duration-150 ease-out first:border-l-0 active:scale-[0.96] ${active ? "bg-ink text-paper" : "text-ink hover:bg-paper-deep"}`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="min-w-0 flex-1 basis-56 text-xs leading-snug text-muted">
+          {isGrowthEstimate(growthView)
+            ? GROWTH_ESTIMATE_NOTE
+            : "Mature size from the catalog. Pick a year to estimate how the planting may fill in."}
+        </p>
+      </div>
       {camera === "denied" && (
         <p className="px-3 py-2 text-sm text-clay">The camera stayed off. This view still shows the lot, with a person for scale. Nothing is uploaded either way.</p>
       )}
@@ -133,6 +168,7 @@ export function LensView({ onClose, onLongPressPlant }: { onClose: () => void; o
               selectedPlantId={selected?.kind === "plant" ? selected.id : null}
               live={live}
               cameraOverlay={camera === "on"}
+              growthView={growthView}
               onPointerDownPlant={onPointerDownPlant}
               onDragPlant={onDragPlant}
               onDragEnd={onDragEnd}

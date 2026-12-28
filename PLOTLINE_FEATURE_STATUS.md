@@ -190,3 +190,15 @@ Status of the major workstreams from `PLOTLINE_MASTER_DEVELOPMENT_EXECUTION_PLAN
   - "Bring to top" button in the spot inspector beside Make a copy and Remove spot.
 - **Notes:** 3D spot height is set by kind (hardscape sits above lawn), not array order.
 - **Verified:** typecheck pass, 112 tests pass, production build pass, lint at baseline.
+
+## Workstream: Phase Three growth-over-time visualization (6.5)
+
+- **Status:** Implemented
+- **Scope:** Plan section 6.5 — preview the planting at Year 0, 2, 5 and 10 using growth-rate and mature-size data, labeled as an illustrative estimate.
+- **Changes:**
+  - `src/lib/growth.ts`: `growthFraction` (exponential approach to mature size; time constant fast 2.5, moderate 4.5, slow 8 years; all plants start at 10% of mature size) and `plantGrowthScale`. Missing growth rate falls back to moderate.
+  - `src/lib/growth.test.ts`: monotonic, bounded, rate ordering, missing data and view-scale tests.
+  - 3D preview accepts a `GrowthView` (`mature` or 0/2/5/10); the year is part of the plant rebuild key and each plant group scales uniformly from its catalog height/spread.
+  - Lens view gets a "Plant size over time" selector (Mature, Year 0, Year 2, Year 5, Year 10) with an on-screen "illustrative estimate" note whenever a year is chosen.
+- **Limitations:** Not species-specific growth curves; year view applies to the 3D lens preview only (2D plan footprints stay at mature spread); camera framing still uses mature footprints.
+- **Verified:** typecheck pass, 119 tests pass, production build pass, lint clean on touched files.
