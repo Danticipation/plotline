@@ -398,6 +398,19 @@ function pointInSpot(x: number, z: number, spot: Spot): boolean {
   return x >= spot.x && x <= spot.x + spot.w && z >= spot.y && z <= spot.y + spot.h;
 }
 
+/** Stand plants on the yard ground or the hardscape slab underfoot so scaled year views stay visible. */
+function plantStandY(lot: Lot, x: number, z: number): number {
+  let y = GROUND_THICKNESS_FT;
+  for (const spot of lot.spots) {
+    if (isBuildingKind(spot.kind) || !pointInSpot(x, z, spot)) continue;
+    y = Math.max(
+      y,
+      GROUND_THICKNESS_FT + slabLiftAboveGround(spot.kind) + hardscapeSlabThickness(spot.kind),
+    );
+  }
+  return y;
+}
+
 function addInstancedLawnGrass(
   parent: Object3D,
   lot: Lot,
@@ -685,6 +698,7 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
     for (const row of plants) {
       const group = buildPlantMesh(row.plant, palette, overlay, row.placed.id === selectedId);
       group.position.copy(lotToWorld(row.pos.x, row.pos.y));
+      group.position.y = plantStandY(lot, row.pos.x, row.pos.y);
       const growthScale = plantGrowthScale(row.plant, growthView);
       if (growthScale !== 1) group.scale.setScalar(growthScale);
       group.userData.placedId = row.placed.id;
@@ -752,6 +766,7 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
       if (!mesh) continue;
       const pos = live?.id === placed.id ? live : placed;
       mesh.position.copy(lotToWorld(pos.x, pos.y));
+      mesh.position.y = plantStandY(lot, pos.x, pos.y);
     }
   }
 
