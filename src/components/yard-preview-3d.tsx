@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { PerspectiveCamera, WebGLRenderer } from "@/lib/three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { GrowthView } from "@/lib/growth";
 import { readPalette } from "@/lib/plan-draw";
 import type { Lot } from "@/lib/types";
 import {
@@ -18,6 +19,7 @@ export type YardPreview3DProps = {
   selectedPlantId: string | null;
   live: { id: string; x: number; y: number } | null;
   cameraOverlay: boolean;
+  growthView: GrowthView;
   onPointerDownPlant: (id: string) => void;
   onDragPlant: (id: string, x: number, y: number) => void;
   onDragEnd: () => void;
@@ -97,6 +99,7 @@ export function YardPreview3D({
   selectedPlantId,
   live,
   cameraOverlay,
+  growthView,
   onPointerDownPlant,
   onDragPlant,
   onDragEnd,
@@ -206,7 +209,7 @@ export function YardPreview3D({
       viewSizeRef.current = { w: width, h: height };
     }
     renderer.setClearColor(YARD_PREVIEW_SKY, cameraOverlay ? 0 : 1);
-    preview.rebuild(lot, selectedPlantId, live, cameraOverlay);
+    preview.rebuild(lot, selectedPlantId, live, cameraOverlay, growthView);
     configureOrbit(controls, camera, lot);
 
     const key = lotFitKey(lot);
@@ -247,7 +250,7 @@ export function YardPreview3D({
 
     if (dragRef.current) haltOrbit(controls);
     else controls.enabled = true;
-  }, [lot, selectedPlantId, live, cameraOverlay, width, height, runtimeReady]);
+  }, [lot, selectedPlantId, live, cameraOverlay, growthView, width, height, runtimeReady]);
 
   function ndcFromEvent(event: { clientX: number; clientY: number }) {
     const canvas = canvasRef.current;
