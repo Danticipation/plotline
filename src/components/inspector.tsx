@@ -9,6 +9,43 @@ import { isBuildingKind, type Spot, type Sun, type Unit, type Verdict } from "@/
 import { BudgetBar } from "@/components/budget-bar";
 import { Button } from "@/components/ui/button";
 
+function clampNumber(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function NudgePad({ label, onMove }: { label: string; onMove: (dx: number, dy: number) => void }) {
+  const step = 0.5;
+  const buttons: { dir: string; dx: number; dy: number; area: string }[] = [
+    { dir: "up", dx: 0, dy: -step, area: "col-start-2 row-start-1" },
+    { dir: "left", dx: -step, dy: 0, area: "col-start-1 row-start-2" },
+    { dir: "right", dx: step, dy: 0, area: "col-start-3 row-start-2" },
+    { dir: "down", dx: 0, dy: step, area: "col-start-2 row-start-3" },
+  ];
+  return (
+    <div className="flex items-center gap-3">
+      <div className="grid grid-cols-3 grid-rows-3 gap-1" role="group" aria-label={label}>
+        {buttons.map((b) => (
+          <button
+            key={b.dir}
+            type="button"
+            aria-label={`${label} ${b.dir}`}
+            onClick={() => onMove(b.dx, b.dy)}
+            className={cn(
+              "inline-flex size-11 items-center justify-center rounded-md border border-line bg-paper text-base text-ink active:bg-paper-deep",
+              b.area,
+            )}
+          >
+            {b.dir === "up" ? "↑" : b.dir === "down" ? "↓" : b.dir === "left" ? "←" : "→"}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs leading-relaxed text-muted">
+        Fine tune {label.replace("Nudge ", "")} position in half-foot steps.
+      </p>
+    </div>
+  );
+}
+
 const SUNS: { id: Sun; label: string }[] = [
   { id: "full", label: "Full sun" },
   { id: "part", label: "Part shade" },
@@ -54,6 +91,8 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
   const selected = usePlot((state) => state.selected);
   const removePlant = usePlot((state) => state.removePlant);
   const duplicatePlant = usePlot((state) => state.duplicatePlant);
+  const movePlant = usePlot((state) => state.movePlant);
+  const moveSpot = usePlot((state) => state.moveSpot);
   const removeSpot = usePlot((state) => state.removeSpot);
   const duplicateSpot = usePlot((state) => state.duplicateSpot);
   const bringSpotToFront = usePlot((state) => state.bringSpotToFront);
@@ -105,6 +144,14 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
             </p>
           )}
         </div>
+        <NudgePad
+          label="Nudge plant"
+          onMove={(dx, dy) => {
+            const x = snapHalf(clampNumber(placed.x + dx, 0, lot.widthFt));
+            const y = snapHalf(clampNumber(placed.y + dy, 0, lot.depthFt));
+            if (x !== placed.x || y !== placed.y) movePlant(placed.id, x, y);
+          }}
+        />
         <PlantCare plant={plant} />
         {plant.toxicity && (
           <div className="rounded-lg border border-clay/40 bg-paper-deep/60 p-3">
@@ -169,6 +216,14 @@ export function InspectorBody({ onAsk, onBudgetAsk }: { onAsk: () => void; onBud
             {formatFt(spot.w, unit)} wide · {formatFt(spot.h, unit)} deep
           </p>
           <SpotSizeFields key={spot.id} spot={spot} lotW={lot.widthFt} lotD={lot.depthFt} unit={unit} onApply={(patch) => updateSpot(spot.id, patch)} />
+          <NudgePad
+            label="Nudge spot"
+            onMove={(dx, dy) => {
+              const x = snapHalf(clampNumber(spot.x + dx, -spot.w + 2, lot.widthFt - 2));
+              const y = snapHalf(clampNumber(spot.y + dy, -spot.h + 2, lot.depthFt - 2));
+              if (x !== spot.x || y !== spot.y) moveSpot(spot.id, x, y);
+            }}
+          />
         </div>
         {!sunLocked && (
           <div>

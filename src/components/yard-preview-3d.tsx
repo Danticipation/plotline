@@ -30,6 +30,7 @@ type Runtime = {
   camera: PerspectiveCamera;
   preview: ReturnType<typeof createYardPreview3D>;
   controls: OrbitControls;
+  invalidate: (burst?: number) => void;
 };
 
 type CameraPose = {
@@ -152,11 +153,29 @@ export function YardPreview3D({
     controls.target.copy(initCam.target);
     controls.update();
 
-    renderer.setAnimationLoop(() => {
-      if (controls.enabled) controls.update();
+    // Render on demand: idle scenes cost no GPU frames, while orbit damping and
+    // fresh scene/texture changes request the frames they need.
+    let frame = 0;
+    let settleFrames = 0;
+    const tick = () => {
+      frame = 0;
+      let changed = false;
+      if (controls.enabled) changed = controls.update() === true;
       preview.updateBillboards(camera);
       renderer.render(preview.scene, camera);
-    });
+      if (settleFrames > 0) {
+        settleFrames -= 1;
+        changed = true;
+      }
+      if (changed) frame = requestAnimationFrame(tick);
+    };
+    const invalidate = (burst = 0) => {
+      if (burst > settleFrames) settleFrames = burst;
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const onControlsChange = () => invalidate();
+    controls.addEventListener("change", onControlsChange);
+    invalidate(8);
 
     function onPointerDownCapture(event: globalThis.PointerEvent) {
       const state = runtimeRef.current;
@@ -176,12 +195,14 @@ export function YardPreview3D({
     }
     host.addEventListener("pointerdown", onPointerDownCapture, true);
 
-    runtimeRef.current = { renderer, camera, preview, controls };
+    runtimeRef.current = { renderer, camera, preview, controls, invalidate };
     setRuntimeReady(true);
 
     return () => {
       host.removeEventListener("pointerdown", onPointerDownCapture, true);
-      renderer.setAnimationLoop(null);
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      controls.removeEventListener("change", onControlsChange);
       controls.dispose();
       preview.dispose();
       renderer.dispose();
@@ -201,7 +222,7 @@ export function YardPreview3D({
     if (!state || !runtimeReady || width < 2 || height < 2) return;
 
     const aspect = width / height;
-    const { renderer, camera, preview, controls } = state;
+    const { renderer, camera, preview, controls, invalidate } = state;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     if (viewSizeRef.current.w !== width || viewSizeRef.current.h !== height) {
@@ -228,6 +249,7 @@ export function YardPreview3D({
         frameSouthEdge(camera, controls, lot, live, aspect);
         overlayViewKeyRef.current = overlayViewKey;
       }
+      invalidate(8);
       return;
     }
 
@@ -250,6 +272,8 @@ export function YardPreview3D({
 
     if (dragRef.current) haltOrbit(controls);
     else controls.enabled = true;
+    // Covers the rebuild plus billboard textures that finish loading shortly after.
+    invalidate(30);
   }, [lot, selectedPlantId, live, cameraOverlay, growthView, width, height, runtimeReady]);
 
   function ndcFromEvent(event: { clientX: number; clientY: number }) {

@@ -6,6 +6,7 @@ import { SignedIn, SignedOut, UserButton } from "@/lib/auth/gates";
 import { effectiveZone } from "@/lib/advice";
 import { getPlace } from "@/lib/climate";
 import { getPlant } from "@/lib/plants";
+import { plantArchetype } from "@/lib/plant-archetypes";
 import { placeInBestSpot } from "@/lib/place";
 import { snapHalf } from "@/lib/format";
 import { usePlot } from "@/lib/store";
@@ -89,6 +90,7 @@ function Planner() {
   const [tool, setTool] = useState<Tool>("select");
   const [lifting, setLifting] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [railOpen, setRailOpen] = useState(false);
   const [ask, setAsk] = useState(false);
   const [budgetAsk, setBudgetAsk] = useState(false);
   const [lens, setLens] = useState(false);
@@ -197,7 +199,12 @@ function Planner() {
         </SignedOut>
       </header>
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <PlantRail lifting={lifting} onPlantPointerDown={onPlantPointerDown} />
+        <PlantRail
+          lifting={lifting}
+          onPlantPointerDown={onPlantPointerDown}
+          mobileOpen={railOpen}
+          onClose={() => setRailOpen(false)}
+        />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col max-md:order-1 md:order-2">
           <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-line bg-paper-deep/40 px-2 py-2">
             {TOOLS.map((item) => {
@@ -216,9 +223,23 @@ function Planner() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setRailOpen(true)}
+              className="ml-auto inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md border border-line bg-paper px-3 text-sm md:hidden"
+            >
+              + Add plant
+            </button>
           </div>
           {tool !== "select" && <p className="px-3 pb-1 text-xs text-muted">Drag a rectangle on the lot. North is up.</p>}
-          <PlanCanvas ref={planRef} tool={tool} preview={preview} onLift={setLifting} onLongPress={() => setSheet(true)} />
+          <PlanCanvas
+            ref={planRef}
+            tool={tool}
+            preview={preview}
+            onLift={setLifting}
+            onLongPress={() => setSheet(true)}
+            onInspect={() => setSheet(true)}
+          />
           <BudgetBar compact />
           <VerdictBar onOpen={() => setSheet(true)} />
         </div>
@@ -303,7 +324,7 @@ function Planner() {
       )}
       {ghost && ghostPlant && (
         <div className="pointer-events-none fixed z-50 flex items-center gap-2 rounded-md border border-ink bg-paper px-2 py-1 text-sm" style={{ left: ghost.px + 14, top: ghost.py + 14 }}>
-          <PlantMark kind={ghostPlant.kind} className="size-7" />
+          <PlantMark kind={ghostPlant.kind} archetype={plantArchetype(ghostPlant)} className="size-7" />
           {ghostPlant.name}
         </div>
       )}

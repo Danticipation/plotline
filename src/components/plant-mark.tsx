@@ -1,9 +1,20 @@
 import { cn } from "@/lib/cn";
+import { plantAccent } from "@/lib/plan-draw";
+import type { PlantArchetype } from "@/lib/plant-archetypes";
 import type { PlantKind } from "@/lib/types";
 
-export function PlantMark({ kind, className }: { kind: PlantKind; className?: string }) {
+export function PlantMark({
+  kind,
+  archetype,
+  className,
+}: {
+  kind: PlantKind;
+  archetype?: PlantArchetype;
+  className?: string;
+}) {
+  const color = archetype ? plantAccent(archetype) : KIND_TINT[kind];
   return (
-    <svg viewBox="0 0 36 36" className={cn("size-9 shrink-0 text-ink", className)} aria-hidden>
+    <svg viewBox="0 0 36 36" style={{ color }} className={cn("size-9 shrink-0 text-ink", className)} aria-hidden>
       {kind === "tree" && (
         <>
           <circle cx="18" cy="18" r="11" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -50,3 +61,13 @@ export function PlantMark({ kind, className }: { kind: PlantKind; className?: st
     </svg>
   );
 }
+
+const KIND_TINT: Record<PlantKind, string> = {
+  tree: "#356d45",
+  evergreen: "#2f5d3a",
+  shrub: "#4f7a3f",
+  perennial: "#a8506c",
+  grass: "#9c8546",
+  ground: "#4c7d62",
+  edible: "#a85a3a",
+};

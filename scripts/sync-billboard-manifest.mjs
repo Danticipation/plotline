@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Scans public/textures/trees/<slug>/billboard.png and writes folder slugs
+ * Scans public/textures/trees/<slug>/billboard.{webp,png} and writes folder slugs
  * (plant id, archetype name, or _default) for runtime billboard routing.
  *
- * Only directories that contain a real `billboard.png` file are emitted — empty
- * folders or alternate filenames (e.g. ponderosa-pine.png) are ignored so the
- * manifest never lists orphan plant-id slugs that 404 at runtime.
+ * Only directories that contain a real `billboard.webp` (preferred) or `billboard.png`
+ * file are emitted - empty folders or alternate filenames (e.g. ponderosa-pine.png)
+ * are ignored so the manifest never lists orphan plant-id slugs that 404 at runtime.
  */
 import { readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -27,12 +27,19 @@ export function collectBillboardSlugs(treesRoot = treesDir) {
   }
   for (const ent of entries) {
     if (!ent.isDirectory()) continue;
-    const billboard = join(treesRoot, ent.name, "billboard.png");
-    try {
-      if (statSync(billboard).isFile()) slugs.push(ent.name);
-    } catch {
-      // no billboard in this folder
+    const candidates = [join(treesRoot, ent.name, "billboard.webp"), join(treesRoot, ent.name, "billboard.png")];
+    let found = false;
+    for (const billboard of candidates) {
+      try {
+        if (statSync(billboard).isFile()) {
+          found = true;
+          break;
+        }
+      } catch {
+        // try next candidate
+      }
     }
+    if (found) slugs.push(ent.name);
   }
   slugs.sort();
   return slugs;

@@ -22,8 +22,16 @@ type Drag =
   | { type: "pan"; clientX: number; clientY: number; panX: number; panY: number; moved: boolean }
   | { type: "draft"; kind: SpotKind; x0: number; y0: number; x1: number; y1: number };
 
-export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewPlant | null; onLift: (on: boolean) => void; onLongPress?: (selection: Selection) => void }>(
-  function PlanCanvas({ tool, preview, onLift, onLongPress }, ref) {
+export const PlanCanvas = forwardRef<
+  PlanHandle,
+  {
+    tool: Tool;
+    preview: PreviewPlant | null;
+    onLift: (on: boolean) => void;
+    onLongPress?: (selection: Selection) => void;
+    onInspect?: () => void;
+  }
+>(function PlanCanvas({ tool, preview, onLift, onLongPress, onInspect }, ref) {
     const wrapRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const viewRef = useRef(computeView(300, 300, 60, 80, 1, 0, 0));
@@ -42,6 +50,9 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
     const onLongPressRef = useRef(onLongPress);
     onLongPressRef.current = onLongPress;
     const [tick, setTick] = useState(0);
+    const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+    const pinchRef = useRef<{ dist: number; zoom: number; midX: number; midY: number } | null>(null);
+    const touchLiftRef = useRef(false);
     const lot = usePlot((state) => state.lot);
     const selected = usePlot((state) => state.selected);
     const unit = usePlot((state) => state.unit);
@@ -77,6 +88,7 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
         liveSpot: liveSpot.current,
         preview: previewRef.current,
         draft,
+        touchLift: touchLiftRef.current,
       });
     };
 
@@ -150,11 +162,61 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
       };
     }
 
+    function updatePinch() {
+      const pts = [...pointersRef.current.values()];
+      if (pts.length < 2) {
+        pinchRef.current = null;
+        return;
+      }
+      const [a, b] = pts;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const midX = (a.x + b.x) / 2 - rect.left;
+      const midY = (a.y + b.y) / 2 - rect.top;
+      if (!pinchRef.current) {
+        pinchRef.current = { dist, zoom: zoomRef.current, midX, midY };
+        return;
+      }
+      const pinch = pinchRef.current;
+      if (pinch.dist < 1) return;
+      const nextZoom = clamp(pinch.zoom * (dist / pinch.dist), 0.7, 3.5);
+      const size = sizeRef.current;
+      const before = computeView(size.w, size.h, lot.widthFt, lot.depthFt, zoomRef.current, panRef.current.x, panRef.current.y);
+      const anchor = screenToWorld(before, midX, midY);
+      const base = computeView(size.w, size.h, lot.widthFt, lot.depthFt, nextZoom, 0, 0);
+      zoomRef.current = nextZoom;
+      panRef.current = {
+        x: midX - anchor.x * base.ppm - base.ox,
+        y: midY - anchor.y * base.ppm - base.oy,
+      };
+      paint();
+    }
+
     function onPointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
-      if (event.button !== 0) return;
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+      pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      event.currentTarget.setPointerCapture(event.pointerId);
+      if (pointersRef.current.size >= 2) {
+        // Second finger: cancel any drag and enter pinch mode without picking.
+        dragRef.current = null;
+        livePlant.current = null;
+        liveSpot.current = null;
+        draftRef.current = null;
+        pinchRef.current = null;
+        updatePinch();
+        paint();
+        return;
+      }
       const point = worldFromEvent(event);
       if (!point) return;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      // Lift touch targets so the finger does not cover the plant or spot.
+      if (event.pointerType === "touch") {
+        const lift = 44 / viewRef.current.ppm;
+        point.y += lift;
+        point.sy += 44;
+      }
       const state = usePlot.getState();
       const model = {
         lot: state.lot,
@@ -176,6 +238,7 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
         if (plant) {
           const pos = livePlant.current?.id === plant.id ? livePlant.current : plant;
           dragRef.current = { type: "plant", id: plant.id, dx: point.x - pos.x, dy: point.y - pos.y, x: pos.x, y: pos.y, moved: false };
+          if (event.pointerType === "touch") touchLiftRef.current = true;
           state.select({ kind: "plant", id: plant.id });
           armLongPress({ kind: "plant", id: plant.id }, event.clientX, event.clientY);
           onLift(true);
@@ -194,6 +257,7 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
             h: spot.h,
             moved: false,
           };
+          if (event.pointerType === "touch") touchLiftRef.current = true;
           state.select({ kind: "spot", id: spot.id });
           armLongPress({ kind: "spot", id: spot.id }, event.clientX, event.clientY);
           return;
@@ -212,6 +276,13 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
     }
 
     function onPointerMove(event: ReactPointerEvent<HTMLCanvasElement>) {
+      if (pointersRef.current.has(event.pointerId)) {
+        pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      }
+      if (pointersRef.current.size >= 2) {
+        updatePinch();
+        return;
+      }
       if (
         longPressStart.current &&
         (Math.abs(event.clientX - longPressStart.current.x) > 10 ||
@@ -222,6 +293,9 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
       const drag = dragRef.current;
       const point = worldFromEvent(event);
       if (!drag || !point) return;
+      if (event.pointerType === "touch" && (drag.type === "plant" || drag.type === "spot")) {
+        point.y += 44 / viewRef.current.ppm;
+      }
       if (drag.type === "plant") {
         const x = snapHalf(point.x - drag.dx);
         const y = snapHalf(point.y - drag.dy);
@@ -257,8 +331,19 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
 
     function onPointerUp(event: ReactPointerEvent<HTMLCanvasElement>) {
       clearLongPress();
+      pointersRef.current.delete(event.pointerId);
+      if (pointersRef.current.size < 2) pinchRef.current = null;
+      if (pointersRef.current.size > 0) {
+        dragRef.current = null;
+        livePlant.current = null;
+        liveSpot.current = null;
+        draftRef.current = null;
+        paint();
+        return;
+      }
       const drag = dragRef.current;
       dragRef.current = null;
+      touchLiftRef.current = false;
       onLift(false);
       if (!drag) return;
       const state = usePlot.getState();
@@ -270,10 +355,13 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
           if (drag.moved || pull) state.removePlant(drag.id);
         } else if (drag.moved) {
           state.movePlant(drag.id, drag.x, drag.y);
+        } else if (event.pointerType === "touch") {
+          onInspect?.();
         }
       } else if (drag.type === "spot") {
         liveSpot.current = null;
         if (drag.moved) state.moveSpot(drag.id, drag.x, drag.y);
+        else if (event.pointerType === "touch") onInspect?.();
       } else if (drag.type === "pan") {
         if (!drag.moved) state.select(null);
       } else if (drag.type === "draft") {
@@ -310,7 +398,7 @@ export const PlanCanvas = forwardRef<PlanHandle, { tool: Tool; preview: PreviewP
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
         />
-        <div className="absolute top-2 right-2 flex gap-1">
+        <div className="absolute bottom-2 right-2 flex gap-1">
           <button type="button" aria-label="Zoom out" onClick={() => zoomBy(0.9)} className="inline-flex size-11 items-center justify-center rounded-md border border-line bg-paper text-ink">
             <Minus className="size-4" />
           </button>

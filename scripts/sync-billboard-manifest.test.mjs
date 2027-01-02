@@ -73,7 +73,7 @@ describe("sync-billboard-manifest", () => {
     assert.match(readFileSync(outPath, "utf8"), /saucer-magnolia/);
   });
 
-  it("committed BILLBOARD_TEXTURE_SLUGS matches disk billboard.png files only", () => {
+  it("commits billboard.webp files and matches the committed manifest", () => {
     const onDisk = collectBillboardSlugs(committedTrees);
     const expected = formatBillboardManifestSource(onDisk);
     const actual = readFileSync(committedManifest, "utf8");
@@ -84,9 +84,9 @@ describe("sync-billboard-manifest", () => {
     );
     for (const slug of onDisk) {
       assert.equal(
-        existsSync(join(committedTrees, slug, "billboard.png")),
+        existsSync(join(committedTrees, slug, "billboard.webp")),
         true,
-        `missing public/textures/trees/${slug}/billboard.png`,
+        `missing public/textures/trees/${slug}/billboard.webp`,
       );
     }
     // Guard the historic failure mode: plant-id folders without billboard.png

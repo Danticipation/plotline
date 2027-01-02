@@ -13,6 +13,7 @@ import {
   MeshStandardMaterial,
   Object3D,
   PCFSoftShadowMap,
+  PlaneGeometry,
   PMREMGenerator,
   Raycaster,
   Scene,
@@ -272,7 +273,7 @@ function slabLiftAboveGround(kind: SpotKind): number {
     case "lawn":
       return 0.02;
     case "bed":
-      return 0.028;
+      return 0.088;
     case "water":
       return 0.034;
     case "driveway":
@@ -320,6 +321,33 @@ function addFlatSpotMesh(
   mesh.userData.spotId = spot.id;
   parent.add(mesh);
 
+  if (spot.kind === "bed") {
+    const borderH = thickness + 0.015;
+    const borderMat = new MeshStandardMaterial({
+      color: new Color(0x5b4733),
+      roughness: 0.9,
+      metalness: 0,
+      transparent: overlay,
+      opacity: overlay ? 0.5 : 1,
+    });
+    const y = GROUND_THICKNESS_FT + lift + thickness / 2 - borderH / 2 + 0.01;
+    const bw = 0.16;
+    const strips: [number, number, number, number][] = [
+      [w + bw, bw, 0, -d / 2],
+      [w + bw, bw, 0, d / 2],
+      [bw, d + bw, -w / 2, 0],
+      [bw, d + bw, w / 2, 0],
+    ];
+    for (const [sw, sd, sx, sz] of strips) {
+      const strip = new Mesh(new BoxGeometry(sw, borderH, sd), borderMat);
+      strip.position.set(pos.x + sx, y, pos.z + sz);
+      strip.castShadow = false;
+      strip.receiveShadow = true;
+      strip.renderOrder = 2.5;
+      parent.add(strip);
+    }
+  }
+
   if (spot.kind === "driveway" || spot.kind === "path" || spot.kind === "patio" || spot.kind === "gravel") {
     const edgeH = thickness * 0.42;
     const slabBottom = GROUND_THICKNESS_FT + lift;
@@ -364,6 +392,22 @@ function addSpotMesh(
     structure.position.copy(pos);
     structure.position.y = GROUND_THICKNESS_FT;
     parent.add(structure);
+    // Soft contact skirt around the foundation mimics ambient occlusion at zero shader cost.
+    const skirt = new Mesh(
+      new PlaneGeometry(spot.w * FT + 1.1, spot.h * FT + 1.1),
+      new MeshStandardMaterial({
+        color: new Color(0x2a2c24),
+        roughness: 1,
+        metalness: 0,
+        transparent: true,
+        opacity: overlay ? 0.08 : 0.2,
+        depthWrite: false,
+      }),
+    );
+    skirt.rotation.x = -Math.PI / 2;
+    skirt.position.set(pos.x, GROUND_THICKNESS_FT + 0.045, pos.z);
+    skirt.renderOrder = 1;
+    parent.add(skirt);
     return;
   }
 
@@ -547,7 +591,8 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
   scene.add(fill);
   const sun = new DirectionalLight(0xfff3dc, 1.85);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const shadowSize = isHandheldDevice() ? 1024 : 2048;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   sun.shadow.bias = -0.0008;
   sun.shadow.normalBias = 0.065;
   sun.shadow.radius = 1.5;
@@ -697,6 +742,11 @@ export function createYardPreview3D(palette: YardPreviewPalette): YardPreview3D 
 
     for (const row of plants) {
       const group = buildPlantMesh(row.plant, palette, overlay, row.placed.id === selectedId);
+      // Slight size variance per placed ID so duplicate trees do not look cloned.
+      let h = 2166136261;
+      for (let i = 0; i < row.placed.id.length; i++) h = Math.imul(h ^ row.placed.id.charCodeAt(i), 16777619);
+      const variance = 0.94 + ((h >>> 0) % 1000) / 1000 * 0.12;
+      group.scale.setScalar(variance);
       group.position.copy(lotToWorld(row.pos.x, row.pos.y));
       group.position.y = plantStandY(lot, row.pos.x, row.pos.y);
       const growthScale = plantGrowthScale(row.plant, growthView);
@@ -1186,10 +1236,16 @@ export function southApronDepthFt(
   return Math.max(MIN_SOUTH_APRON_FT, position.z - lot.depthFt + 8);
 }
 
+export function isHandheldDevice() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(pointer: coarse), (max-width: 820px)").matches;
+}
+
 export function configureRenderer(renderer: WebGLRenderer) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const cap = isHandheldDevice() ? 1.5 : 2;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;

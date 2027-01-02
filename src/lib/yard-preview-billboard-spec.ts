@@ -4,7 +4,7 @@ import { BILLBOARD_TEXTURE_SLUGS } from "./yard-preview-billboard-manifest.gener
 
 /** Per-plant texture paths that override id / archetype folder resolution. */
 export const BILLBOARD_TEXTURE_PATH_OVERRIDES: Record<string, string> = {
-  "japanese-maple": "/textures/trees/japanese-maple/billboard.png",
+  "japanese-maple": "/textures/trees/japanese-maple/billboard.webp",
 };
 
 /** @deprecated Use resolveBillboardTextureUrl; kept for tests and introspection. */
@@ -61,7 +61,7 @@ const GENERAL_BY_ARCHETYPE: Record<PlantArchetype, GeneralBillboardFile | null> 
 };
 
 function generalBillboardUrl(file: GeneralBillboardFile): string {
-  return `${GENERAL_BILLBOARD_DIR}/${file}.png`;
+  return `${GENERAL_BILLBOARD_DIR}/${file}.webp`;
 }
 
 function isCactus(plant: Plant): boolean {
@@ -115,7 +115,7 @@ export function resolveGeneralBillboardUrl(plant: Plant): string | null {
 }
 
 function textureUrlForSlug(slug: string): string {
-  return `/textures/trees/${slug}/billboard.png`;
+  return `/textures/trees/${slug}/billboard.webp`;
 }
 
 type BillboardSlugSet = ReadonlySet<string>;

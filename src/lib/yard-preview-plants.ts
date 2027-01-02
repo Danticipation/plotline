@@ -814,13 +814,19 @@ export function buildPlantMesh(
   overlay: boolean,
   selected: boolean,
 ): Group {
-  if (plantUsesBillboard(plant)) {
-    return buildBillboardPlantMesh(plant, {
-      overlay,
-      selected,
-      palette,
-      buildFallback: () => buildProceduralPlantMesh(plant, palette, overlay, selected),
+  const group = plantUsesBillboard(plant)
+    ? buildBillboardPlantMesh(plant, {
+        overlay,
+        selected,
+        palette,
+        buildFallback: () => buildProceduralPlantMesh(plant, palette, overlay, selected),
+      })
+    : buildProceduralPlantMesh(plant, palette, overlay, selected);
+  // Small plants do not need to enter the shadow map; their contact shadow blob carries them.
+  if (plant.heightFt < 2 || plant.spreadFt < 2) {
+    group.traverse((node) => {
+      node.castShadow = false;
     });
   }
-  return buildProceduralPlantMesh(plant, palette, overlay, selected);
+  return group;
 }
