@@ -3,6 +3,7 @@ import { climateVerdict } from "@/lib/advice";
 import { cn } from "@/lib/cn";
 import { formatFt } from "@/lib/format";
 import { FILTERS, PLANTS } from "@/lib/plants";
+import { plantArchetype } from "@/lib/plant-archetypes";
 import { PlantMark } from "@/components/plant-mark";
 import { usePlot } from "@/lib/store";
 import type { PlantKind, Verdict } from "@/lib/types";
@@ -10,9 +11,13 @@ import type { PlantKind, Verdict } from "@/lib/types";
 export function PlantRail({
   lifting,
   onPlantPointerDown,
+  mobileOpen = true,
+  onClose,
 }: {
   lifting: boolean;
   onPlantPointerDown: (event: PointerEvent<HTMLButtonElement>, plantId: string) => void;
+  mobileOpen?: boolean;
+  onClose?: () => void;
 }) {
   const lot = usePlot((state) => state.lot);
   const unit = usePlot((state) => state.unit);
@@ -40,17 +45,31 @@ export function PlantRail({
       className={cn(
         "flex min-h-0 shrink-0 flex-col border-line bg-paper",
         "max-md:order-2 max-md:border-t md:order-1 md:w-72 md:border-r",
+        mobileOpen
+          ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:h-[58dvh] max-md:rounded-t-xl max-md:border-t max-md:shadow-card"
+          : "max-md:hidden",
         lifting && "bg-paper-deep",
       )}
     >
       <div className="flex items-center gap-2 px-3 pt-3">
         <h2 className="font-display text-xl leading-none tracking-tight">{lifting ? "Pull out" : "Plants"}</h2>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="ml-auto h-10 rounded-md border border-line px-3 text-sm md:hidden"
+          >
+            Done
+          </button>
+        )}
         <button
           type="button"
           aria-pressed={fitsOnly}
           onClick={() => setFitsOnly((value) => !value)}
           className={cn(
-            "ml-auto h-10 rounded-md px-3 text-sm transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.96]",
+            "h-10 rounded-md px-3 text-sm transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.96]",
+            onClose ? "max-md:ml-0" : "ml-auto",
+            "md:ml-auto",
             fitsOnly ? "bg-moss text-paper" : "border border-line text-ink hover:border-ink",
           )}
         >
@@ -121,7 +140,7 @@ export function PlantRail({
             onPointerDown={(event) => onPlantPointerDown(event, plant.id)}
             className="flex w-40 shrink-0 items-center gap-2 rounded-lg border border-line bg-paper p-2 text-left shadow-card transition-[box-shadow,border-color,transform] duration-150 ease-out hover:border-ink/40 hover:shadow-card-hover active:scale-[0.99] md:w-auto"
           >
-            <PlantMark kind={plant.kind} />
+            <PlantMark kind={plant.kind} archetype={plantArchetype(plant)} />
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium">{plant.name}</span>
               <span className="block text-xs text-muted tabular-nums">

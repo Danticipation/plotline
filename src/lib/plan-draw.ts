@@ -22,6 +22,7 @@ export type DrawModel = {
   liveSpot: { id: string; x: number; y: number } | null;
   preview: PreviewPlant | null;
   draft: { kind: SpotKind; x: number; y: number; w: number; h: number } | null;
+  touchLift?: boolean;
 };
 
 type Palette = {
@@ -80,6 +81,174 @@ function spotRect(spot: Spot, live: DrawModel["liveSpot"]) {
   return spot;
 }
 
+type FillPatterns = {
+  lawn: CanvasPattern | null;
+  gravel: CanvasPattern | null;
+  mulch: CanvasPattern | null;
+  pavers: CanvasPattern | null;
+};
+
+let patternCache: { key: string; patterns: FillPatterns } | null = null;
+
+function makeTile(size: number, draw: (ctx: CanvasRenderingContext2D, size: number) => void): HTMLCanvasElement | null {
+  if (typeof document === "undefined") return null;
+  const tile = document.createElement("canvas");
+  tile.width = size;
+  tile.height = size;
+  const ctx = tile.getContext("2d");
+  if (!ctx) return null;
+  draw(ctx, size);
+  return tile;
+}
+
+function tileHash(x: number, y: number) {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function ensurePatterns(ctx: CanvasRenderingContext2D, colors: Palette): FillPatterns {
+  const key = `${colors.moss}|${colors.mossDeep}|${colors.clay}|${colors.paperDeep}|${colors.line}|${colors.ink}`;
+  if (patternCache?.key === key) return patternCache.patterns;
+  const create = (tile: HTMLCanvasElement | null) => (tile ? ctx.createPattern(tile, "repeat") : null);
+
+  const lawnTile = makeTile(32, (c, size) => {
+    c.clearRect(0, 0, size, size);
+    c.fillStyle = `${colors.moss}26`;
+    c.fillRect(0, 0, size, size);
+    c.strokeStyle = `${colors.mossDeep}33`;
+    c.lineWidth = 2;
+    for (let i = -size; i < size * 2; i += 10) {
+      c.beginPath();
+      c.moveTo(i, 0);
+      c.lineTo(i + size * 0.65, size);
+      c.stroke();
+    }
+    c.fillStyle = `${colors.moss}55`;
+    for (let i = 0; i < 26; i++) {
+      const x = tileHash(i, 1) * size;
+      const y = tileHash(i, 2) * size;
+      c.fillRect(x, y, 1, 3);
+    }
+  });
+
+  const gravelTile = makeTile(40, (c, size) => {
+    c.clearRect(0, 0, size, size);
+    c.fillStyle = `${colors.paperDeep}dd`;
+    c.fillRect(0, 0, size, size);
+    c.fillStyle = `${colors.ink}66`;
+    for (let i = 0; i < 90; i++) {
+      const r = 0.6 + tileHash(i, 3) * 1.3;
+      c.globalAlpha = 0.2 + tileHash(i, 4) * 0.45;
+      c.beginPath();
+      c.arc(tileHash(i, 5) * size, tileHash(i, 6) * size, r, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  });
+
+  const mulchTile = makeTile(36, (c, size) => {
+    c.clearRect(0, 0, size, size);
+    c.fillStyle = `${colors.clay}aa`;
+    c.fillRect(0, 0, size, size);
+    c.strokeStyle = `${colors.ink}33`;
+    c.lineWidth = 1;
+    for (let i = 0; i < 34; i++) {
+      const x = tileHash(i, 7) * size;
+      const y = tileHash(i, 8) * size;
+      const len = 2 + tileHash(i, 9) * 4;
+      const a = tileHash(i, 10) * Math.PI;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      c.stroke();
+    }
+  });
+
+  const paverTile = makeTile(32, (c, size) => {
+    c.clearRect(0, 0, size, size);
+    c.fillStyle = colors.paperDeep;
+    c.fillRect(0, 0, size, size);
+    c.strokeStyle = colors.line;
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(0.5, 0);
+    c.lineTo(0.5, size);
+    c.moveTo(0, 0.5);
+    c.lineTo(size, 0.5);
+    c.stroke();
+  });
+
+  const patterns: FillPatterns = {
+    lawn: create(lawnTile),
+    gravel: create(gravelTile),
+    mulch: create(mulchTile),
+    pavers: create(paverTile),
+  };
+  patternCache = { key, patterns };
+  return patterns;
+}
+
+const accentCache = new Map<PlantArchetype, string>();
+
+/** Species-tinted symbol colors keyed by plant archetype. */
+export function plantAccent(archetype: PlantArchetype): string {
+  const cached = accentCache.get(archetype);
+  if (cached) return cached;
+  let color: string;
+  switch (archetype) {
+    case "upright-pine":
+    case "spreading-cedar":
+    case "columnar-cypress":
+      color = "#2f5d3a";
+      break;
+    case "desert-spike":
+      color = "#7d8f5c";
+      break;
+    case "ornamental-flower":
+      color = "#a8506c";
+      break;
+    case "ornamental-grass":
+      color = "#9c8546";
+      break;
+    case "clipped-hedge":
+      color = "#3f7a4c";
+      break;
+    case "groundcover":
+      color = "#4c7d62";
+      break;
+    case "broad-oak":
+    case "open-canopy":
+    case "round-magnolia":
+      color = "#356d45";
+      break;
+    case "lace-maple":
+    case "fruit-tree":
+      color = "#5f7f3c";
+      break;
+    default:
+      color = "#2c6a42";
+  }
+  accentCache.set(archetype, color);
+  return color;
+}
+
+type AdviceCacheEntry = { sig: string; verdict: Verdict | null };
+const adviceCache = new WeakMap<Lot, Map<string, AdviceCacheEntry>>();
+
+function cachedVerdict(lot: Lot, plantId: string, placedId: string, x: number, y: number): Verdict | null {
+  let lotCache = adviceCache.get(lot);
+  if (!lotCache) {
+    lotCache = new Map();
+    adviceCache.set(lot, lotCache);
+  }
+  const sig = `${plantId}|${x.toFixed(2)}|${y.toFixed(2)}`;
+  const hit = lotCache.get(placedId);
+  if (hit && hit.sig === sig) return hit.verdict;
+  const verdict = adviseAt(plantId, x, y, lot, placedId)?.verdict ?? null;
+  lotCache.set(placedId, { sig, verdict });
+  return verdict;
+}
+
 function mulchGradient(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, colors: Palette) {
   const g = ctx.createLinearGradient(x, y, x + w * 0.2, y + h);
   g.addColorStop(0, `${colors.clay}cc`);
@@ -95,7 +264,7 @@ function lawnFill(ctx: CanvasRenderingContext2D, x: number, y: number, w: number
   return g;
 }
 
-function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors: Palette, selected: boolean) {
+function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors: Palette, selected: boolean, patterns: FillPatterns) {
   const a = worldToScreen(view, spot.x, spot.y);
   const w = spot.w * view.ppm;
   const h = spot.h * view.ppm;
@@ -154,27 +323,11 @@ function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors:
     ctx.save();
     roundRect(ctx, a.sx, a.sy, w, h, Math.min(3, radius * 0.6));
     ctx.clip();
-    ctx.fillStyle = `${colors.paperDeep}dd`;
+    ctx.fillStyle = patterns.gravel ?? `${colors.paperDeep}dd`;
     ctx.fillRect(a.sx, a.sy, w, h);
-    ctx.fillStyle = `${colors.ink}55`;
-    const step = 7;
-    let seed = Math.round(spot.x * 31 + spot.y * 57 + spot.w * 7 + spot.h * 13);
-    const rand = () => {
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      return seed / 0x7fffffff;
-    };
-    for (let gy = a.sy + step / 2; gy < a.sy + h; gy += step) {
-      for (let gx = a.sx + step / 2; gx < a.sx + w; gx += step) {
-        ctx.globalAlpha = 0.25 + rand() * 0.4;
-        ctx.beginPath();
-        ctx.arc(gx + (rand() - 0.5) * 3, gy + (rand() - 0.5) * 3, 0.8 + rand() * 1.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
     ctx.restore();
     ctx.strokeStyle = `${colors.ink}55`;
-    ctx.lineWidth = 0.9;
+    ctx.lineWidth = 1.2;
     roundRect(ctx, a.sx + 0.5, a.sy + 0.5, w - 1, h - 1, Math.min(3, radius * 0.6));
     ctx.stroke();
   } else if (spot.kind === "driveway") {
@@ -198,57 +351,30 @@ function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors:
     ctx.clip();
     ctx.fillStyle = lawnFill(ctx, a.sx, a.sy, w, h, colors);
     ctx.fillRect(a.sx, a.sy, w, h);
-    ctx.strokeStyle = `${colors.mossDeep}55`;
-    ctx.globalAlpha = 0.22;
-    ctx.lineWidth = 1;
-    for (let i = -h; i < w + h; i += 7) {
-      ctx.beginPath();
-      ctx.moveTo(a.sx + i, a.sy);
-      ctx.lineTo(a.sx + i + h * 0.65, a.sy + h);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 0.14;
-    ctx.strokeStyle = colors.moss;
-    for (let j = 0; j < h; j += 11) {
-      ctx.beginPath();
-      ctx.moveTo(a.sx, a.sy + j);
-      ctx.lineTo(a.sx + w, a.sy + j);
-      ctx.stroke();
+    if (patterns.lawn) {
+      ctx.fillStyle = patterns.lawn;
+      ctx.fillRect(a.sx, a.sy, w, h);
     }
     ctx.restore();
   } else if (spot.kind === "bed") {
-    ctx.globalAlpha = 0.92;
-    ctx.fillStyle = mulchGradient(ctx, a.sx, a.sy, w, h, colors);
+    ctx.save();
     roundRect(ctx, a.sx, a.sy, w, h, radius);
-    ctx.fill();
-    ctx.globalAlpha = 0.18;
-    ctx.fillStyle = colors.clay;
-    for (let row = 6; row < h; row += 9) {
-      for (let col = 5; col < w; col += 14) {
-        ctx.beginPath();
-        ctx.arc(a.sx + col, a.sy + row + (col % 3), 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
+    ctx.clip();
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = patterns.mulch ?? mulchGradient(ctx, a.sx, a.sy, w, h, colors);
+    ctx.fillRect(a.sx, a.sy, w, h);
+    ctx.restore();
   } else if (spot.kind === "patio") {
+    ctx.save();
+    roundRect(ctx, a.sx, a.sy, w, h, Math.min(3, radius * 0.6));
+    ctx.clip();
     ctx.fillStyle = colors.paperDeep;
     ctx.fillRect(a.sx, a.sy, w, h);
-    ctx.strokeStyle = colors.line;
-    ctx.lineWidth = 1;
-    const step = 14;
-    for (let x = step; x < w; x += step) {
-      ctx.beginPath();
-      ctx.moveTo(a.sx + x, a.sy);
-      ctx.lineTo(a.sx + x, a.sy + h);
-      ctx.stroke();
+    if (patterns.pavers) {
+      ctx.fillStyle = patterns.pavers;
+      ctx.fillRect(a.sx, a.sy, w, h);
     }
-    for (let y = step; y < h; y += step) {
-      ctx.beginPath();
-      ctx.moveTo(a.sx, a.sy + y);
-      ctx.lineTo(a.sx + w, a.sy + y);
-      ctx.stroke();
-    }
+    ctx.restore();
   } else if (spot.kind === "path") {
     ctx.strokeStyle = colors.ink;
     ctx.globalAlpha = 0.45;
@@ -280,8 +406,8 @@ function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors:
     }
     ctx.globalAlpha = 1;
   }
-  ctx.strokeStyle = selected ? colors.clay : `${colors.ink}99`;
-  ctx.lineWidth = selected ? 2 : 0.9;
+  ctx.strokeStyle = selected ? colors.clay : spot.kind === "bed" ? `${colors.mossDeep}aa` : `${colors.ink}99`;
+  ctx.lineWidth = selected ? 2 : spot.kind === "bed" || !isBuildingKind(spot.kind) ? 1.6 : 0.9;
   roundRect(ctx, a.sx + 0.5, a.sy + 0.5, w - 1, h - 1, radius);
   ctx.stroke();
   if (w > 46 && h > 18) {
@@ -289,12 +415,13 @@ function drawSpot(ctx: CanvasRenderingContext2D, view: View, spot: Spot, colors:
     ctx.font = "500 12px Outfit, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(spot.name, a.sx + w / 2, a.sy + Math.min(h / 2, 16));
+    if (view.ppm >= 6) ctx.fillText(spot.name, a.sx + w / 2, a.sy + Math.min(h / 2, 16));
   }
   ctx.restore();
 }
 
-function drawKindMark(ctx: CanvasRenderingContext2D, kind: PlantKind, r: number) {
+function drawKindMark(ctx: CanvasRenderingContext2D, kind: PlantKind, r: number, accent: string) {
+  ctx.strokeStyle = accent;
   ctx.beginPath();
   if (kind === "tree") {
     ctx.moveTo(-r * 0.7, 0);
@@ -405,31 +532,81 @@ function drawPlant(
   colors: Palette,
   selected: boolean,
   verdict: Verdict | null,
+  northDeg = 0,
 ) {
   const c = worldToScreen(view, x, y);
   const r = Math.max(3, (plant.spreadFt / 2) * view.ppm);
   const archetype = plantArchetype(plant);
+  const accent = plantAccent(archetype);
   ctx.save();
   ctx.translate(c.sx, c.sy);
-  const canopy = ctx.createRadialGradient(-r * 0.15, -r * 0.2, r * 0.08, 0, 0, r);
-  canopy.addColorStop(0, `${colors.moss}70`);
-  canopy.addColorStop(0.55, `${colors.moss}38`);
-  canopy.addColorStop(1, `${colors.mossDeep}24`);
+
+  // Directional drop shadow offset opposite the sun, tied to lot north.
+  const shadowAngle = ((northDeg + 215) * Math.PI) / 180;
+  const shDx = Math.cos(shadowAngle) * r * 0.32;
+  const shDy = Math.sin(shadowAngle) * r * 0.32;
+  ctx.save();
+  ctx.translate(shDx, shDy);
+  ctx.fillStyle = `${colors.ink}1c`;
+  canopyOutline(ctx, archetype, r * 1.02);
+  ctx.fill();
+  ctx.restore();
+
+  // Outer spread ring for depth.
+  ctx.strokeStyle = `${colors.mossDeep}33`;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  if (verdict) {
+    ctx.save();
+    ctx.strokeStyle = verdict === "no" ? colors.clay : verdict === "marginal" ? "#b5852e" : colors.moss;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 3.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Multi-lobe canopy: base radial gradient plus a lit inner lobe.
+  const canopy = ctx.createRadialGradient(-r * 0.18, -r * 0.24, r * 0.06, 0, 0, r);
+  canopy.addColorStop(0, `${accent}d0`);
+  canopy.addColorStop(0.55, `${accent}66`);
+  canopy.addColorStop(1, `${colors.mossDeep}30`);
   ctx.fillStyle = canopy;
   canopyOutline(ctx, archetype, r);
   ctx.fill();
-  ctx.strokeStyle = `${colors.mossDeep}99`;
+  const lobeCount = archetype === "clipped-hedge" ? 1 : 3;
+  for (let i = 0; i < lobeCount; i++) {
+    const a = (i / Math.max(1, lobeCount)) * Math.PI * 2 + 0.6;
+    const lx = Math.cos(a) * r * 0.32;
+    const ly = Math.sin(a) * r * 0.32;
+    const lobe = ctx.createRadialGradient(lx, ly, 0, lx, ly, r * 0.5);
+    lobe.addColorStop(0, `${accent}55`);
+    lobe.addColorStop(1, `${accent}00`);
+    ctx.fillStyle = lobe;
+    ctx.beginPath();
+    ctx.arc(lx, ly, r * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = `${accent}`;
+  ctx.globalAlpha = 0.75;
   ctx.lineWidth = selected ? 1.75 : 1.15;
+  canopyOutline(ctx, archetype, r);
   ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // Trunk dot.
   ctx.fillStyle = colors.mossDeep;
-  ctx.globalAlpha = 0.55;
+  ctx.globalAlpha = 0.7;
   ctx.beginPath();
   ctx.arc(0, 0, Math.max(2.5, r * 0.1), 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 0.85;
-  ctx.strokeStyle = `${colors.ink}bb`;
   ctx.lineWidth = 1;
-  drawKindMark(ctx, plant.kind, r);
+  drawKindMark(ctx, plant.kind, r, accent);
   if (verdict === "no") {
     ctx.fillStyle = colors.clay;
     ctx.beginPath();
@@ -522,9 +699,31 @@ export function drawPlan(ctx: CanvasRenderingContext2D, model: DrawModel) {
   ctx.restore();
 
   const step = model.unit === "ft" ? 5 : 2 * FT_PER_M;
+  const patterns = ensurePatterns(ctx, colors);
+  // Minor 1 ft sub-grid only when zoomed in enough to read it.
+  if (model.unit === "ft" && view.ppm > 12) {
+    ctx.beginPath();
+    ctx.strokeStyle = `${colors.line}88`;
+    ctx.lineWidth = 0.5;
+    for (let x = 1; x <= lot.widthFt + 0.01; x += 1) {
+      if (x % 5 === 0) continue;
+      const a = worldToScreen(view, x, 0);
+      const b = worldToScreen(view, x, lot.depthFt);
+      ctx.moveTo(a.sx, a.sy);
+      ctx.lineTo(b.sx, b.sy);
+    }
+    for (let y = 1; y <= lot.depthFt + 0.01; y += 1) {
+      if (y % 5 === 0) continue;
+      const a = worldToScreen(view, 0, y);
+      const b = worldToScreen(view, lot.widthFt, y);
+      ctx.moveTo(a.sx, a.sy);
+      ctx.lineTo(b.sx, b.sy);
+    }
+    ctx.stroke();
+  }
   ctx.beginPath();
   ctx.strokeStyle = colors.line;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = view.ppm > 12 ? 1.2 : 1;
   for (let x = 0; x <= lot.widthFt + 0.01; x += step) {
     const a = worldToScreen(view, x, 0);
     const b = worldToScreen(view, x, lot.depthFt);
@@ -539,7 +738,7 @@ export function drawPlan(ctx: CanvasRenderingContext2D, model: DrawModel) {
   }
   ctx.stroke();
 
-  for (const spot of lot.spots) drawSpot(ctx, view, spotRect(spot, model.liveSpot), colors, model.selected?.kind === "spot" && model.selected.id === spot.id);
+  for (const spot of lot.spots) drawSpot(ctx, view, spotRect(spot, model.liveSpot), colors, model.selected?.kind === "spot" && model.selected.id === spot.id, patterns);
 
   if (model.draft && model.draft.w > 0 && model.draft.h > 0) {
     const a = worldToScreen(view, model.draft.x, model.draft.y);
@@ -560,7 +759,7 @@ export function drawPlan(ctx: CanvasRenderingContext2D, model: DrawModel) {
     const plant = getPlant(placed.plantId);
     if (!plant) continue;
     const pos = model.livePlant?.id === placed.id ? model.livePlant : placed;
-    const advice = adviseAt(plant.id, pos.x, pos.y, lot, placed.id);
+    const verdict = cachedVerdict(lot, plant.id, placed.id, pos.x, pos.y);
     drawPlant(
       ctx,
       view,
@@ -569,19 +768,68 @@ export function drawPlan(ctx: CanvasRenderingContext2D, model: DrawModel) {
       pos.y,
       colors,
       model.selected?.kind === "plant" && model.selected.id === placed.id,
-      advice?.verdict ?? null,
+      verdict,
+      lot.northDeg ?? 0,
     );
   }
 
   if (model.preview) {
     const plant = getPlant(model.preview.plantId);
     if (plant) {
-      const advice = adviseAt(plant.id, model.preview.x, model.preview.y, lot);
+      const verdict = cachedVerdict(lot, plant.id, "__preview__", model.preview.x, model.preview.y);
       ctx.save();
       ctx.globalAlpha = 0.85;
-      drawPlant(ctx, view, plant, model.preview.x, model.preview.y, colors, true, advice?.verdict ?? null);
+      drawPlant(ctx, view, plant, model.preview.x, model.preview.y, colors, true, verdict, lot.northDeg ?? 0);
       ctx.restore();
     }
+  }
+
+  // Live spacing radii while dragging: dashed clearance rings around nearby woody plants.
+  const activePos = model.livePlant ?? model.preview;
+  const activePlantId = model.livePlant?.id ?? model.preview?.plantId;
+  const activePlant = activePlantId ? getPlant(activePlantId) : null;
+  if (activePos && activePlant) {
+    const activeR = activePlant.spreadFt / 2;
+    const activeCenter = worldToScreen(view, activePos.x, activePos.y);
+    for (const other of lot.placed) {
+      if (model.livePlant && other.id === model.livePlant.id) continue;
+      const otherPlant = getPlant(other.plantId);
+      if (!otherPlant) continue;
+      const dist = Math.hypot(other.x - activePos.x, other.y - activePos.y);
+      const gap = dist - activeR - otherPlant.spreadFt / 2;
+      if (gap >= 2) continue;
+      const otherCenter = worldToScreen(view, other.x, other.y);
+      ctx.save();
+      ctx.strokeStyle = gap < 0 ? `${colors.clay}cc` : "#b5852ecc";
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(otherCenter.sx, otherCenter.sy, otherPlant.spreadFt * 0.5 * view.ppm + 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(activeCenter.sx, activeCenter.sy);
+      ctx.lineTo(otherCenter.sx, otherCenter.sy);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Finger stalk: show where the touch actually is when the plant is lifted above it.
+  if (model.touchLift && activePos && !model.preview) {
+    const c = worldToScreen(view, activePos.x, activePos.y);
+    ctx.save();
+    ctx.strokeStyle = `${colors.ink}88`;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(c.sx, c.sy);
+    ctx.lineTo(c.sx, c.sy + 44);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(c.sx, c.sy + 44, 6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   }
 
   drawNorth(ctx, origin.sx + 22, origin.sy + 22, colors.ink, colors.paper, lot.northDeg ?? 0);

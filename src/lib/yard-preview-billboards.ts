@@ -281,6 +281,16 @@ export function buildBillboardPlantMesh(plant: Plant, opts: BillboardMeshOptions
   cross.receiveShadow = true;
   g.add(cross);
 
+  // Third tilted crown card closes the X-seam when seen from above.
+  const crown = new Mesh(new PlaneGeometry(w * 0.82, h * 0.82), mat);
+  crown.position.y = h * 0.56;
+  crown.rotation.x = -0.42;
+  crown.userData.billboardY = true;
+  crown.userData.billboardYOffset = -Math.PI / 3;
+  crown.castShadow = true;
+  crown.receiveShadow = true;
+  g.add(crown);
+
   const shadow = new Mesh(
     new CircleGeometry(w * 0.38, 16),
     new MeshStandardMaterial({

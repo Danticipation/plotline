@@ -27,10 +27,10 @@ import { PLANTS } from "./plants.generated.ts";
 const treesRoot = join(dirname(fileURLToPath(import.meta.url)), "../../public/textures/trees");
 
 describe("yard-preview billboard spec", () => {
-  it("every BILLBOARD_TEXTURE_SLUGS entry has a committed billboard.png", () => {
+  it("every BILLBOARD_TEXTURE_SLUGS entry has a committed billboard.webp", () => {
     assert.ok(BILLBOARD_TEXTURE_SLUGS.size > 0);
     for (const slug of BILLBOARD_TEXTURE_SLUGS) {
-      const png = join(treesRoot, slug, "billboard.png");
+      const png = join(treesRoot, slug, "billboard.webp");
       assert.equal(existsSync(png), true, `orphan manifest slug missing PNG: ${slug}`);
     }
   });
@@ -44,7 +44,7 @@ describe("yard-preview billboard spec", () => {
     assert.equal(billboardPlantIds(PLANTS).length, PLANTS.length);
   });
 
-  it("saucer-magnolia uses its committed plant-id billboard.png", () => {
+  it("saucer-magnolia uses its committed plant-id billboard.webp", () => {
     const saucer = PLANTS.find((p) => p.id === "saucer-magnolia");
     assert.ok(saucer);
     assert.equal(plantArchetype(saucer), "round-magnolia");
@@ -52,7 +52,7 @@ describe("yard-preview billboard spec", () => {
     assert.equal(saucer.spreadFt, 20);
     assert.equal(
       resolveBillboardTextureUrl(saucer),
-      "/textures/trees/saucer-magnolia/billboard.png",
+      "/textures/trees/saucer-magnolia/billboard.webp",
     );
     assert.equal(plantUsesBillboard(saucer), true);
   });
@@ -62,11 +62,11 @@ describe("yard-preview billboard spec", () => {
     assert.ok(japanese);
     assert.equal(
       resolveBillboardTextureUrl(japanese),
-      "/textures/trees/japanese-maple/billboard.png",
+      "/textures/trees/japanese-maple/billboard.webp",
     );
     assert.equal(
       BILLBOARD_TEXTURE_PATH_OVERRIDES["japanese-maple"],
-      "/textures/trees/japanese-maple/billboard.png",
+      "/textures/trees/japanese-maple/billboard.webp",
     );
   });
 
@@ -82,10 +82,10 @@ describe("yard-preview billboard spec", () => {
     // then archetype, then _default so the loader can fall through on 404.
     const orphanSlugs = new Set(["leyland-cypress", "spreading-cedar", "_default"]);
     assert.deepEqual(resolveBillboardTextureUrlCandidates(leyland, orphanSlugs, {}), [
-      "/textures/trees/leyland-cypress/billboard.png",
-      `${GENERAL_BILLBOARD_DIR}/conifer-pine.png`,
-      "/textures/trees/spreading-cedar/billboard.png",
-      "/textures/trees/_default/billboard.png",
+      "/textures/trees/leyland-cypress/billboard.webp",
+      `${GENERAL_BILLBOARD_DIR}/conifer-pine.webp`,
+      "/textures/trees/spreading-cedar/billboard.webp",
+      "/textures/trees/_default/billboard.webp",
     ]);
   });
 
@@ -109,7 +109,7 @@ describe("yard-preview billboard spec", () => {
       const p = PLANTS.find((x) => x.id === id);
       assert.ok(p, id);
       assert.equal(resolveGeneralBillboardFile(p), expected, id);
-      assert.equal(resolveGeneralBillboardUrl(p), `${GENERAL_BILLBOARD_DIR}/${expected}.png`, id);
+      assert.equal(resolveGeneralBillboardUrl(p), `${GENERAL_BILLBOARD_DIR}/${expected}.webp`, id);
     }
   });
 
@@ -119,7 +119,7 @@ describe("yard-preview billboard spec", () => {
       assert.ok(file, `${plant.id} should map to a general billboard`);
       assert.ok((GENERAL_BILLBOARD_FILES as readonly string[]).includes(file));
       const url = resolveGeneralBillboardUrl(plant);
-      assert.match(url!, /^\/textures\/trees\/general\/.+\.png$/);
+      assert.match(url!, /^\/textures\/trees\/general\/.+\.webp$/);
     }
   });
 
@@ -128,10 +128,10 @@ describe("yard-preview billboard spec", () => {
     const mapleA = { map: null as string | null };
     const mapleB = { map: null as string | null };
     const pine = { map: null as string | null };
-    const url = "/textures/trees/japanese-maple/billboard.png";
+    const url = "/textures/trees/japanese-maple/billboard.webp";
     waits.add(url, mapleA);
     waits.add(url, mapleB);
-    waits.add("/textures/trees/ponderosa-pine/billboard.png", pine);
+    waits.add("/textures/trees/ponderosa-pine/billboard.webp", pine);
 
     waits.resolve(url, (mat) => {
       mat.map = url;
@@ -141,10 +141,10 @@ describe("yard-preview billboard spec", () => {
     assert.equal(mapleB.map, url);
     assert.equal(pine.map, null);
     assert.equal(waits.pendingCount(url), 0);
-    assert.equal(waits.pendingCount("/textures/trees/ponderosa-pine/billboard.png"), 1);
+    assert.equal(waits.pendingCount("/textures/trees/ponderosa-pine/billboard.webp"), 1);
 
     waits.clear();
-    assert.equal(waits.pendingCount("/textures/trees/ponderosa-pine/billboard.png"), 0);
+    assert.equal(waits.pendingCount("/textures/trees/ponderosa-pine/billboard.webp"), 0);
 
     waits.add(url, mapleA);
     waits.discard(url, (mat) => {
